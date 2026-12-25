@@ -93,6 +93,10 @@ export class AcessoHttp implements ServicoDeAcesso {
     await this.api.alterar('PUT', '/auth/password', { senhaAtual, novaSenha })
   }
 
+  async encerrarConta() {
+    await this.api.alterar('DELETE', '/users/me')
+  }
+
   async pedirNovaSenha(email: string) {
     await this.api.alterar('POST', '/auth/password/forgot', { email })
   }

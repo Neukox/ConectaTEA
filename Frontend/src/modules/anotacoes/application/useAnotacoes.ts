@@ -1,11 +1,13 @@
 import {
   useComando,
   useConsulta,
+  useConsultaSolta,
   useOcupado,
 } from '~/shared/application/consultas'
 import { criarPorta, usePorta } from '~/shared/application/portas'
 import type { EdicaoDeAnotacao, NovaAnotacao } from '../domain/anotacao'
 import type {
+  HistoricoDeAnotacoes,
   RepositorioDeAnotacoes,
   RepositorioDeAnotacoesCompartilhadas,
 } from '../domain/RepositorioDeAnotacoes'
@@ -17,6 +19,9 @@ export const portaDeAnotacoesCompartilhadas =
   criarPorta<RepositorioDeAnotacoesCompartilhadas>(
     'RepositorioDeAnotacoesCompartilhadas',
   )
+export const portaDoHistorico = criarPorta<HistoricoDeAnotacoes>(
+  'HistoricoDeAnotacoes',
+)
 
 const CHAVE = ['anotacoes']
 
@@ -24,6 +29,20 @@ export function useAnotacoes(crianca: string) {
   const repositorio = usePorta(portaDeAnotacoes)
   return useConsulta([...CHAVE, 'lista', crianca], () =>
     repositorio.listar(crianca),
+  )
+}
+
+export function useArquivo() {
+  const repositorio = usePorta(portaDeAnotacoes)
+  return useConsulta([...CHAVE, 'arquivo'], () => repositorio.listarArquivo())
+}
+
+export function useVersoes(id: string) {
+  const historico = usePorta(portaDoHistorico)
+  return useConsultaSolta(
+    [...CHAVE, 'versoes', id],
+    () => historico.listarVersoes(id),
+    true,
   )
 }
 

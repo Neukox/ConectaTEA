@@ -10,6 +10,13 @@ export const rotasDeAnotacoes: RotasDoModulo = {
         () => import('./presentation/paginas/AnotacoesProfissional'),
       ),
     },
+    {
+      path: rotas.prof.arquivoDeAnotacoes,
+      Component: tela(
+        'ArquivoDeAnotacoes',
+        () => import('./presentation/paginas/ArquivoDeAnotacoes'),
+      ),
+    },
   ],
   responsavel: [
     {

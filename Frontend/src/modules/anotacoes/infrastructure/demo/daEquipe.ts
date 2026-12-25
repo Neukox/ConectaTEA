@@ -8,7 +8,12 @@ import camila from '~/assets/avatar/camila-topo.webp'
 import juliana from '~/assets/avatar/juliana.webp'
 import mariana from '~/assets/avatar/mariana.webp'
 import rafael from '~/assets/avatar/rafael.webp'
-import type { Anotacao, Leitor, ResumoDeAnotacao } from '../../domain/anotacao'
+import type {
+  Anotacao,
+  AnotacaoArquivada,
+  Leitor,
+  ResumoDeAnotacao,
+} from '../../domain/anotacao'
 
 /** Anotações que o profissional vê: as dele e as da equipe. */
 export const anotacoesIniciais: Array<Omit<Anotacao, 'podeEditar'>> = [
@@ -62,6 +67,32 @@ export const anotacoesIniciais: Array<Omit<Anotacao, 'podeEditar'>> = [
       { nome: 'Comunicação', tom: 'azul' },
       { nome: 'Interação social', tom: 'roxo' },
     ],
+  },
+]
+
+/** O que o profissional da demonstração já escreveu, até de quem não acompanha mais. */
+export const arquivoInicial: AnotacaoArquivada[] = [
+  {
+    id: 'arquivo-2',
+    crianca: 'Lucas Silva',
+    quando: '08/05  •  15:10',
+    visibilidade: 'Compartilhada',
+    titulo: 'Pausa combinada antes da troca de atividade',
+    texto: [
+      'Combinamos um aviso de dois minutos antes de trocar de atividade. Lucas aceitou a mudança com tranquilidade.',
+    ],
+    temas: [{ nome: 'Rotina', tom: 'azul' }],
+  },
+  {
+    id: 'arquivo-1',
+    crianca: 'Helena Souza',
+    quando: '20/11/2024  •  09:30',
+    visibilidade: 'Privada',
+    titulo: 'Encerramento do acompanhamento',
+    texto: [
+      'Última sessão antes da mudança de cidade. Deixei com a família as estratégias que mais funcionaram.',
+    ],
+    temas: [{ nome: 'Encerramento', tom: 'roxo' }],
   },
 ]
 

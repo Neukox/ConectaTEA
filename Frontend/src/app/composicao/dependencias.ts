@@ -1,6 +1,7 @@
 import {
   portaDeAnotacoes,
   portaDeAnotacoesCompartilhadas,
+  portaDoHistorico,
 } from '~/modules/anotacoes'
 import {
   AnotacoesCompartilhadasHttp,
@@ -83,10 +84,12 @@ const relogio: Relogio = { hoje: () => diaEHora(new Date().toISOString()).dia }
 /** Todos os módulos conversam com a mesma API. */
 function dependenciasDaApi(endereco: string): Ligacao[] {
   const api = new ClienteHttp(endereco)
+  const anotacoes = new AnotacoesHttp(api, relogio)
   return [
     ligar(portaDoRelogio, relogio),
     ligar(portaDeAcesso, new AcessoHttp(api)),
-    ligar(portaDeAnotacoes, new AnotacoesHttp(api, relogio)),
+    ligar(portaDeAnotacoes, anotacoes),
+    ligar(portaDoHistorico, anotacoes),
     ligar(
       portaDeAnotacoesCompartilhadas,
       new AnotacoesCompartilhadasHttp(api, relogio),

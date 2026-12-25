@@ -17,6 +17,7 @@ import { comTransicao } from '~/shared/lib/transicao'
 import { Avatar, Botao, Cartao, EstadoVazio } from '~/shared/ui'
 import { useAnotacoes } from '../../application/useAnotacoes'
 import type { Anotacao, Visibilidade } from '../../domain/anotacao'
+import { AtalhoDoArquivo } from '../componentes/AtalhoDoArquivo'
 import { BoasPraticas } from '../componentes/BoasPraticas'
 import { CartaoDeAnotacao } from '../componentes/CartaoDeAnotacao'
 import { EditarAnotacao } from '../componentes/EditarAnotacao'
@@ -28,6 +29,7 @@ export function AnotacoesProfissional() {
     <ComCriancaEmFoco
       perfil='profissional'
       titulo='Anotações'
+      extra={<AtalhoDoArquivo className='mt-14' />}
     >
       {(crianca) => <AnotacoesDaCrianca crianca={crianca} />}
     </ComCriancaEmFoco>
@@ -173,6 +175,7 @@ function AnotacoesDaCrianca({ crianca }: { crianca: CriancaEmFoco }) {
               </div>
             </Cartao>
             <BoasPraticas />
+            <AtalhoDoArquivo />
           </div>
         </div>
       </div>

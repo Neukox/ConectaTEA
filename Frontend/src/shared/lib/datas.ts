@@ -163,6 +163,10 @@ export function quandoFoi(instante: string, hoje: string) {
   }
 }
 
+/** Para o meio de uma frase: `hoje`, `ontem` ou `em 15/05`. */
+export const noDia = (dia: string) =>
+  /^\d/.test(dia) ? `em ${dia}` : dia.toLowerCase()
+
 /** O dia e o horário locais como um instante que a API entende. */
 export const emInstante = (dia: string, hora: string) =>
   new Date(`${dia}T${hora}`).toISOString()

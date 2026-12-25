@@ -24,6 +24,8 @@ export const rotas = {
     progresso: '/profissional/progresso',
     sessoes: '/profissional/sessoes',
     anotacoes: '/profissional/anotacoes',
+    /** Tudo o que a própria pessoa escreveu. */
+    arquivoDeAnotacoes: '/profissional/anotacoes/arquivo',
     notificacoes: '/profissional/notificacoes',
     configuracoes: '/profissional/configuracoes',
     rede: '/profissional/profissionais',

@@ -1,4 +1,5 @@
 import { Bell, Lock, Settings, UserRound } from 'lucide-react'
+import { EncerrarConta } from '~/modules/autenticacao'
 import { AppShell } from '~/shared/layout/AppShell'
 import { CapiResponsavel } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina } from '~/shared/layout/Pagina'
@@ -64,6 +65,7 @@ export function ConfiguracoesResponsavel() {
           <EscolherAvisos className={abas.em('avisos')} />
           <PrecisaDeAjuda className={abas.em('seguranca', 'avisos')} />
         </div>
+        <EncerrarConta className={abas.em('seguranca')} />
       </div>
     </AppShell>
   )

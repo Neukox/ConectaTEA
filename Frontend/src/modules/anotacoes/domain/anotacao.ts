@@ -20,6 +20,27 @@ export interface Anotacao extends Autoria {
   temas: Tema[]
   /** Só quem escreveu muda a anotação. */
   podeEditar: boolean
+  /** O texto mudou depois de escrito; na compartilhada, a versão antiga fica guardada. */
+  alterada?: boolean
+}
+
+/** O texto de antes de uma correção, com o motivo que quem escreveu informou. */
+export interface VersaoAnterior {
+  numero: number
+  titulo: string
+  texto: string
+  motivo?: string
+  /** Quando a correção entrou no lugar deste texto. */
+  trocadaEm: string
+}
+
+/** Cópia do que a própria pessoa escreveu, mesmo de crianças que ela não acompanha mais. */
+export type AnotacaoArquivada = Pick<
+  Anotacao,
+  'id' | 'quando' | 'visibilidade' | 'titulo' | 'texto' | 'temas'
+> & {
+  /** Nome da criança quando a anotação foi escrita. */
+  crianca: string
 }
 
 /** Uma palavra solta não ajuda quem lê depois. */
@@ -64,6 +85,7 @@ export interface AnotacaoCompartilhada extends Autoria {
   titulo: string
   texto: string[]
   temas: Tema[]
+  alterada?: boolean
 }
 
 /** Linha do painel do profissional. */

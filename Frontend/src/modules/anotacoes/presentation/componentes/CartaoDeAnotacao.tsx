@@ -3,6 +3,7 @@ import { cx } from '~/shared/lib/cx'
 import { Avatar, Cartao, Etiqueta } from '~/shared/ui'
 import { DuoIcon } from '~/shared/ui/icones'
 import type { Anotacao } from '../../domain/anotacao'
+import { VersoesAnteriores } from './VersoesAnteriores'
 
 const botaoRedondo =
   'z-1 -mr-6 grid size-44 shrink-0 place-items-center rounded-full transition-colors hover:bg-[#e6f0ff]'
@@ -125,6 +126,9 @@ export function CartaoDeAnotacao({
       >
         {anotacao.texto.join(' ')}
       </p>
+      {!privada && anotacao.alterada && (
+        <VersoesAnteriores anotacao={anotacao} />
+      )}
       {anotacao.temas.length > 0 && (
         <ul
           aria-label='Temas'
