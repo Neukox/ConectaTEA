@@ -53,7 +53,13 @@ export const extras: Record<Perfil, ItemMenu[]> = {
   profissional: [
     { para: rotas.prof.rede, rotulo: 'Rede de profissionais', icone: Contact },
   ],
-  responsavel: [],
+  responsavel: [
+    {
+      para: rotas.resp.configuracoes,
+      rotulo: 'Configurações',
+      icone: Settings,
+    },
+  ],
 }
 
 /** Quatro destinos principais do menu de baixo; o restante fica em "Mais". */

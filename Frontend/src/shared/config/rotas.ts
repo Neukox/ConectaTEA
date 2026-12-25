@@ -39,6 +39,7 @@ export const rotas = {
     anotacoes: '/responsavel/anotacoes',
     notificacoes: '/responsavel/notificacoes',
     busca: '/responsavel/busca',
+    configuracoes: '/responsavel/configuracoes',
   },
 } as const
 

@@ -21,13 +21,18 @@ export function useConsultaSolta<T>(
   buscar: () => Promise<T>,
   pronta: boolean,
 ) {
-  const { data, error, isFetching } = useQuery({
+  const { data, error, isFetching, refetch } = useQuery({
     queryKey: chave,
     queryFn: buscar,
     enabled: pronta,
     retry: false,
   })
-  return { dado: data, falha: error, buscando: isFetching }
+  return {
+    dado: data,
+    falha: error,
+    buscando: isFetching,
+    tentarDeNovo: () => void refetch(),
+  }
 }
 
 interface Pedido<Entrada, Saida> {

@@ -1,5 +1,7 @@
 import { act, fireEvent, screen, within } from '@testing-library/react'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { VinculosDemo } from '~/modules/vinculos/infrastructure/demo/VinculosDemo'
+import { FalhaDoServidor } from '~/shared/application/FalhaDoServidor'
 import { rotas } from '~/shared/config/rotas'
 import { mudarPreferencias } from '~/shared/lib/preferencias'
 import { abrir, agir, aviso, tocar } from './apoio'
@@ -109,6 +111,38 @@ describe('Vínculo', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     await agir(() => fireEvent.click(screen.getByRole('checkbox')))
     await agir(() => fireEvent.submit(form))
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('sem o e-mail confirmado, mostra a saída e confere de novo', async () => {
+    const conferir = vi
+      .spyOn(VinculosDemo.prototype, 'conferir')
+      .mockRejectedValueOnce(
+        new FalhaDoServidor(409, 'EMAIL_NOT_CONFIRMED', 'Confirme seu e-mail'),
+      )
+    await abrir(rotas.resp.vincular)
+    expect(
+      screen.getByRole('link', { name: 'Pedir um novo link' }),
+    ).toHaveAttribute('href', rotas.confirmarEmail)
+    await tocar('Já confirmei')
+    expect(
+      screen.getByText('Código válido! Criança encontrada.'),
+    ).toBeInTheDocument()
+    conferir.mockRestore()
+  })
+})
+
+describe('Configurações da família', () => {
+  it('abre pelo menu do perfil', async () => {
+    await abrir(rotas.resp.dashboard)
+    await tocar(/Responsável/)
+    await agir(() =>
+      fireEvent.click(screen.getByRole('link', { name: 'Configurações' })),
+    )
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Configurações' }),
+    ).toBeInTheDocument()
+    await tocar('Alterar senha')
     expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 })

@@ -2,11 +2,13 @@ import { Check, CircleCheck } from 'lucide-react'
 import { cx } from '~/shared/lib/cx'
 import { limparCodigo } from '../../domain/convite'
 import { LeitorDeQr } from './LeitorDeQr'
+import { FaltaConfirmarEmail } from './FaltaConfirmarEmail'
 import { Passo } from './Passo'
 
 /** O que a pessoa lê embaixo do código. */
 export type SituacaoDoCodigo =
-  { tipo: 'encontrado' } | { tipo: 'espera' | 'falha'; texto: string }
+  | { tipo: 'encontrado' | 'emailPendente' }
+  | { tipo: 'espera' | 'falha'; texto: string }
 
 export function InformarCodigo({
   aba,
@@ -15,6 +17,8 @@ export function InformarCodigo({
   aoMudarCodigo,
   aoLerQr,
   situacao,
+  conferindo,
+  aoConferirDeNovo,
 }: {
   aba: 'codigo' | 'qr'
   className?: string
@@ -22,8 +26,11 @@ export function InformarCodigo({
   aoMudarCodigo: (valor: string) => void
   aoLerQr: (codigo: string) => void
   situacao: SituacaoDoCodigo
+  conferindo: boolean
+  aoConferirDeNovo: () => void
 }) {
   const encontrado = situacao.tipo === 'encontrado'
+  const emailPendente = situacao.tipo === 'emailPendente'
   return (
     <div
       role='tabpanel'
@@ -75,7 +82,7 @@ export function InformarCodigo({
               situacao.tipo === 'falha' && 'text-rose',
             )}
           >
-            {encontrado ? (
+            {encontrado && (
               <>
                 <CircleCheck
                   aria-hidden='true'
@@ -83,10 +90,17 @@ export function InformarCodigo({
                 />
                 Código válido! Criança encontrada.
               </>
-            ) : (
-              situacao.texto
             )}
+            {emailPendente &&
+              'Falta confirmar o seu e-mail para usar este convite.'}
+            {'texto' in situacao && situacao.texto}
           </p>
+          {emailPendente && (
+            <FaltaConfirmarEmail
+              conferindo={conferindo}
+              aoConferirDeNovo={aoConferirDeNovo}
+            />
+          )}
         </Passo>
       ) : (
         <Passo
