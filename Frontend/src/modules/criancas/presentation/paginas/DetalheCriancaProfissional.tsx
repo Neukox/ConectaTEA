@@ -1,0 +1,152 @@
+import { ArrowLeft, Clock, UserRound } from 'lucide-react'
+import { useState } from 'react'
+import { Link, useParams } from 'react-router'
+import { Folha, usePassaporte } from '~/modules/passaporte'
+import { rotas } from '~/shared/config/rotas'
+import { AppShell } from '~/shared/layout/AppShell'
+import { CapiProfissional } from '~/shared/layout/CapiMenu'
+import { cx } from '~/shared/lib/cx'
+import { useTitulo } from '~/shared/lib/useTitulo'
+import { Cartao, Selo } from '~/shared/ui'
+import { AbasMoveis } from '~/shared/ui/AbasMoveis'
+import { GroupIcon, HeartIcon } from '~/shared/ui/icones'
+import { Painel } from '~/shared/ui/Painel'
+import { useAbas } from '~/shared/ui/useAbas'
+import { useFichaDaEquipe } from '../../application/useCriancas'
+import { AgendaDaCrianca } from '../componentes/AgendaDaCrianca'
+import { AtalhosDaCrianca } from '../componentes/AtalhosDaCrianca'
+import { CicloDaCrianca } from '../componentes/CicloDaCrianca'
+import { InformacoesDaCrianca } from '../componentes/InformacoesDaCrianca'
+import { ResponsaveisVinculados } from '../componentes/ResponsaveisVinculados'
+import { ResumoDaCrianca } from '../componentes/ResumoDaCrianca'
+import { UltimaAtividade } from '../componentes/UltimaAtividade'
+
+export function DetalheCriancaProfissional() {
+  const { crianca = '' } = useParams()
+  const ficha = useFichaDaEquipe(crianca)
+  useTitulo(ficha.nome)
+  const passaporte = usePassaporte()
+  const [passaporteAberto, setPassaporteAberto] = useState(false)
+  const abas = useAbas<'agora' | 'equipe' | 'dados'>('agora')
+
+  return (
+    <AppShell
+      perfil='profissional'
+      capi={
+        <CapiProfissional
+          linhas={[
+            'Estou aqui para',
+            'apoiar o seu dia a dia',
+            'no ConectaTEA.',
+          ]}
+        />
+      }
+    >
+      <div className='lg:pr-28 lg:pl-23'>
+        <Link
+          to={rotas.prof.criancas}
+          className='fs-16.5 group text-primary inline-flex h-44 items-center gap-12 rounded-md font-medium hover:underline lg:h-60 lg:pl-3'
+        >
+          <ArrowLeft
+            aria-hidden='true'
+            className='size-18 transition-transform group-hover:-translate-x-3'
+          />
+          Voltar para crianças
+        </Link>
+
+        <ResumoDaCrianca
+          ficha={ficha}
+          aoAbrirPassaporte={() => setPassaporteAberto(true)}
+        />
+
+        <AtalhosDaCrianca />
+
+        <AbasMoveis
+          rotulo='Partes do perfil'
+          className='mt-10'
+          abas={abas}
+          itens={[
+            { id: 'agora', rotulo: 'Agora', icone: Clock },
+            { id: 'equipe', rotulo: 'Equipe', icone: GroupIcon },
+            { id: 'dados', rotulo: 'Dados', icone: UserRound },
+          ]}
+        />
+        <div className='grid gap-13 lg:mt-17 lg:grid-cols-[385fr_538fr_415fr]'>
+          <div className='grid content-start gap-13'>
+            <InformacoesDaCrianca
+              className={abas.em('dados')}
+              ficha={ficha}
+            />
+            <ResponsaveisVinculados
+              className={abas.em('dados')}
+              ficha={ficha}
+            />
+          </div>
+
+          <Cartao
+            className={cx(
+              'atraso-2 animate-surgir px-13 pt-8 pb-16 lg:h-546',
+              abas.em('equipe'),
+            )}
+          >
+            <div className='flex gap-16'>
+              <Selo
+                tom='gelo'
+                icone={HeartIcon}
+                className='size-40 [&_svg]:text-[#ff9d16]'
+              />
+              <div>
+                <h2 className='fs-18.25 leading-24 lg:mt-7'>
+                  Ciclo de cuidado do Lucas
+                </h2>
+                <p className='fs-15.75 leading-22'>
+                  Trabalho colaborativo para um desenvolvimento integral
+                </p>
+              </div>
+            </div>
+            <div className='mt-14 lg:mt-12'>
+              <CicloDaCrianca
+                ficha={ficha}
+                relacoes={[
+                  [
+                    'Participa ativamente',
+                    'e traz informações',
+                    'do contexto familiar',
+                  ],
+                  ['Compartilha', 'observações do dia a dia'],
+                  ['Orienta estratégias', 'e acompanha', 'o desenvolvimento'],
+                  ['Compartilha avanços', 'e desafios da comunicação'],
+                ]}
+              />
+            </div>
+          </Cartao>
+
+          <div className='grid content-start gap-13'>
+            <UltimaAtividade
+              className={abas.em('agora')}
+              ficha={ficha}
+            />
+            <AgendaDaCrianca
+              className={abas.em('agora')}
+              ficha={ficha}
+            />
+          </div>
+        </div>
+      </div>
+      {passaporteAberto && (
+        <Painel
+          titulo='Passaporte do Lucas'
+          subtitulo='Montado pela família para quem cuida dele.'
+          aoFechar={() => setPassaporteAberto(false)}
+          largura='sm:max-w-860'
+        >
+          <Folha
+            equipe
+            passaporte={passaporte}
+            className='pt-4'
+          />
+        </Painel>
+      )}
+    </AppShell>
+  )
+}

@@ -1,0 +1,167 @@
+import { ChevronRight, Lightbulb } from 'lucide-react'
+import { useState } from 'react'
+import lucas from '~/assets/avatar/lucas-compart.webp'
+import brilhos from '~/assets/decor/brilhos-resp.webp'
+import { Capi } from '~/shared/capi/Capi'
+import { rotas } from '~/shared/config/rotas'
+import { AppShell } from '~/shared/layout/AppShell'
+import { CapiResponsavel } from '~/shared/layout/CapiMenu'
+import { CabecalhoPagina } from '~/shared/layout/Pagina'
+import { contem } from '~/shared/lib/texto'
+import { Avatar, BotaoLink, Cartao, EstadoVazio, Linhas } from '~/shared/ui'
+import { useVoz } from '~/shared/voz'
+import { useAnotacoesCompartilhadas } from '../../application/useAnotacoes'
+import { CartaoCompartilhado } from '../componentes/CartaoCompartilhado'
+import { FiltrosDaFamilia } from '../componentes/FiltrosDaFamilia'
+
+export function AnotacoesResponsavel() {
+  const anotacoes = useAnotacoesCompartilhadas()
+  const [busca, setBusca] = useState('')
+  const [periodo, setPeriodo] = useState('')
+  const [autor, setAutor] = useState('')
+  const [tema, setTema] = useState('')
+  const [aberta, setAberta] = useState<number | null>(null)
+  const voz = useVoz()
+
+  const visiveis = anotacoes.filter(
+    (a) =>
+      contem([a.titulo, a.autor, ...a.texto].join(' '), busca) &&
+      (!autor || a.autor === autor) &&
+      (!tema || a.temas.some((t) => t.nome === tema)) &&
+      (!periodo ||
+        (periodo === 'maio' ? !a.dia.endsWith('/04') : a.dia.endsWith('/04'))),
+  )
+
+  return (
+    <AppShell
+      perfil='responsavel'
+      capi={
+        <CapiResponsavel
+          linhas={[
+            'Aqui você acompanha',
+            'tudo o que os profissionais',
+            'compartilham sobre',
+            'o desenvolvimento',
+            'do seu filho.',
+          ]}
+        />
+      }
+    >
+      <div className='lg:pr-26 lg:pl-22'>
+        <CabecalhoPagina
+          titulo='Anotações compartilhadas'
+          subtitulo={
+            <Linhas>
+              {[
+                'Registros e observações dos profissionais sobre o desenvolvimento',
+                'de Lucas no ConectaTEA.',
+              ]}
+            </Linhas>
+          }
+          tituloClassName='fs-41'
+          subtituloClassName='fs-19 leading-22.25'
+          className='lg:h-122 lg:pt-17 lg:pl-15'
+        />
+        <div className='relative'>
+          <Cartao
+            aria-label='Criança'
+            className='animate-surgir flex items-center gap-12 px-18 py-8 max-lg:hidden lg:h-113 lg:w-641 lg:py-0'
+          >
+            <Avatar
+              src={lucas}
+              className='size-99'
+            />
+            <div>
+              <h2 className='fs-23.75 leading-30'>Lucas Silva</h2>
+              <p className='fs-17 leading-24'>8 anos</p>
+            </div>
+            <BotaoLink
+              to={rotas.resp.crianca}
+              variante='suave'
+              className='fs-16 ml-auto h-45 gap-12 rounded-full px-22 font-medium lg:w-157'
+            >
+              Ver detalhes
+              <ChevronRight
+                aria-hidden='true'
+                className='size-19'
+                strokeWidth={2.5}
+              />
+            </BotaoLink>
+          </Cartao>
+          <div className='animate-surgir mt-14 hidden lg:absolute lg:-top-23 lg:right-0 lg:mt-0 lg:flex'>
+            <img
+              src={brilhos}
+              alt=''
+              className='absolute top-12 -left-152 hidden w-44 -scale-x-100 rotate-[14deg] lg:block'
+            />
+            <Capi
+              gesto='explicar'
+              className='relative z-1 hidden w-124 self-end sm:block lg:absolute lg:top-26 lg:-left-134 lg:w-124'
+            />
+            <div className='rd-24 shadow-card border border-white bg-[linear-gradient(110deg,#eaf3ff,#e6eefd)] px-20 py-16 lg:h-137 lg:w-518 lg:pt-20 lg:pl-73'>
+              <Lightbulb
+                aria-hidden='true'
+                className='text-primary absolute top-15 left-28 hidden size-32 lg:block'
+              />
+              <h2 className='fs-18.25 leading-25 text-[#0a4df5]'>
+                Dica do Capi
+              </h2>
+              <p className='fs-15.75 mt-7 leading-21.75'>
+                <Linhas>
+                  {[
+                    'As anotações compartilhadas ajudam toda a família',
+                    'a acompanhar a evolução de Lucas e mantêm todos',
+                    'no time de cuidado alinhados.',
+                  ]}
+                </Linhas>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <FiltrosDaFamilia
+          busca={busca}
+          aoBuscar={setBusca}
+          periodo={periodo}
+          autor={autor}
+          tema={tema}
+          aoMudarPeriodo={setPeriodo}
+          aoMudarAutor={setAutor}
+          aoMudarTema={setTema}
+          anotacoes={anotacoes}
+        />
+
+        <p
+          className='sr-only'
+          role='status'
+        >
+          {visiveis.length} anotações encontradas
+        </p>
+        <ul className='mt-11 grid gap-8 lg:gap-1'>
+          {visiveis.map((a, i) => (
+            <li
+              key={a.id}
+              className='animate-surgir'
+              style={{ animationDelay: `${i * 60}ms` }}
+            >
+              <CartaoCompartilhado
+                anotacao={a}
+                primeira={i === 0}
+                aberta={aberta === a.id}
+                aoAlternar={() => setAberta((v) => (v === a.id ? null : a.id))}
+                voz={voz}
+              />
+            </li>
+          ))}
+        </ul>
+        {visiveis.length === 0 && (
+          <Cartao>
+            <EstadoVazio>
+              Nenhuma anotação encontrada com esses filtros.
+            </EstadoVazio>
+          </Cartao>
+        )}
+      </div>
+    </AppShell>
+  )
+}

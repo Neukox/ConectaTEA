@@ -1,0 +1,4 @@
+export { portaDeAcesso, useAcesso, useUsuario } from './application/useAcesso'
+export type { ServicoDeAcesso } from './domain/ServicoDeAcesso'
+export type { Usuario } from './domain/usuario'
+export { rotasDeAutenticacao } from './rotas'
