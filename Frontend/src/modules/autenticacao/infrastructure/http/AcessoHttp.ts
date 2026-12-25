@@ -8,6 +8,7 @@ type PerfilDaApi = 'PROFISSIONAL' | 'RESPONSAVEL'
 
 interface ContaDaApi {
   nome: string
+  email: string
   perfil: PerfilDaApi
   profissao: string | null
   fotoUrl: string | null
@@ -27,12 +28,13 @@ const papelSemProfissao: Record<Perfil, string> = {
 }
 
 const paraUsuario = (
-  { nome, perfil, profissao, fotoUrl }: ContaDaApi,
+  { nome, email, perfil, profissao, fotoUrl }: ContaDaApi,
   enderecoDe: (caminho: string) => string,
 ): Usuario => {
   const area = perfilDaConta[perfil]
   return {
     nome,
+    email,
     perfil: area,
     papel: profissao ?? papelSemProfissao[area],
     foto: fotoUrl ? enderecoDe(fotoUrl) : undefined,

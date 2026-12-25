@@ -1,6 +1,7 @@
 export {
   portaDeAcesso,
   useAcesso,
+  useLinksPorEmail,
   useSessao,
   useUsuario,
 } from './application/useAcesso'

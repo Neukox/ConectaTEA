@@ -3,7 +3,12 @@ import { useState } from 'react'
 import { Botao } from '~/shared/ui'
 import { Entrada, Escolha, Formulario, Salvar } from '~/shared/ui/formulario'
 import { useMudarCirculo } from '../../application/useVinculos'
-import type { ConviteCriado } from '../../domain/circulo'
+import {
+  convitePara,
+  type ConviteCriado,
+  type ConviteEnviado,
+  type NovoConvite,
+} from '../../domain/circulo'
 import type { PapelNoCirculo } from '../../domain/convite'
 import { nomeDoPapel } from './papeis'
 import { QrDoConvite } from './QrDoConvite'
@@ -51,20 +56,88 @@ function CodigoDoConvite({
   )
 }
 
+/** O código antigo não pode ser mostrado de novo: a saída é trocar o convite. */
+function JaConvidado({
+  anterior,
+  ocupado,
+  aoTrocar,
+  aoVoltar,
+}: {
+  anterior: ConviteEnviado
+  ocupado: boolean
+  aoTrocar: () => void
+  aoVoltar: () => void
+}) {
+  return (
+    <div className='rd-18 animate-surgir grid gap-14 bg-[#fff7e6] px-18 py-18'>
+      <p
+        role='status'
+        className='fs-16 leading-23'
+      >
+        <strong className='text-navy block break-words'>
+          {anterior.email} já tem um convite
+        </strong>
+        Ele vale até {anterior.ate}. Se a pessoa perdeu o código, crie outro: o
+        antigo deixa de funcionar.
+      </p>
+      <div className='flex flex-wrap gap-10'>
+        <Botao
+          className='fs-16 rd-13 h-48 px-18'
+          disabled={ocupado}
+          onClick={aoTrocar}
+        >
+          Cancelar o antigo e criar outro
+        </Botao>
+        <Botao
+          variante='contorno'
+          className='fs-16 rd-13 h-48 px-18'
+          disabled={ocupado}
+          onClick={aoVoltar}
+        >
+          Voltar
+        </Botao>
+      </div>
+    </div>
+  )
+}
+
 export function ConvidarPessoa({
   crianca,
   papeis,
+  convites,
 }: {
   crianca: string
   papeis: PapelNoCirculo[]
+  /** Convites sem resposta. */
+  convites: ConviteEnviado[]
 }) {
-  const { convidar, ocupado } = useMudarCirculo(crianca)
+  const { convidar, cancelarConvite, ocupado } = useMudarCirculo(crianca)
   const [criado, setCriado] = useState<
     (ConviteCriado & { email: string }) | null
   >(null)
+  const [repetido, setRepetido] = useState<{
+    anterior: ConviteEnviado
+    novo: NovoConvite
+  } | null>(null)
+  const criar = (convite: NovoConvite) =>
+    convidar(convite, (novo) => setCriado({ ...novo, email: convite.email }))
   const soGestor = papeis[0] === 'gestor'
 
   if (criado) return <CodigoDoConvite convite={criado} />
+  if (repetido)
+    return (
+      <JaConvidado
+        anterior={repetido.anterior}
+        ocupado={ocupado}
+        aoVoltar={() => setRepetido(null)}
+        aoTrocar={() =>
+          cancelarConvite(repetido.anterior.id, () => {
+            setRepetido(null)
+            criar(repetido.novo)
+          })
+        }
+      />
+    )
   return (
     <>
       {soGestor && (
@@ -81,9 +154,9 @@ export function ConvidarPessoa({
             papel: papel as PapelNoCirculo,
             email: email.trim(),
           }
-          convidar(convite, (novo) =>
-            setCriado({ ...novo, email: convite.email }),
-          )
+          const anterior = convite.email && convitePara(convites, convite.email)
+          if (anterior) setRepetido({ anterior, novo: convite })
+          else criar(convite)
         }}
       >
         <Escolha
