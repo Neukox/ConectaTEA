@@ -12,7 +12,7 @@ const semMedicoes: Historico = {
 }
 
 export class ProgressoDemo implements RepositorioDeProgresso {
-  async obterHistorico(crianca = LUCAS) {
+  async obterHistorico(crianca: string) {
     return crianca === LUCAS ? historicoDoLucas : semMedicoes
   }
 

@@ -3,7 +3,7 @@ import type { ChangeEvent } from 'react'
 import { BotaoInterpretar } from '~/modules/interpretador'
 import { TituloCartao } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
-import { Cartao, Seletor, Selo } from '~/shared/ui'
+import { Cartao, EstadoVazio, Seletor, Selo } from '~/shared/ui'
 import type { Historico, Periodo } from '../../domain/historico'
 import { EvolucaoHabilidades } from './EvolucaoHabilidades'
 import { selecao } from './estilos'
@@ -66,7 +66,13 @@ export function CartaoDeHabilidades({
         data-treino='grafico-evolucao'
         className='mt-14 lg:mt-24'
       >
-        <EvolucaoHabilidades historico={historico} />
+        {historico.habilidades.length ? (
+          <EvolucaoHabilidades historico={historico} />
+        ) : (
+          <EstadoVazio>
+            A evolução aparece aqui depois da primeira meta.
+          </EstadoVazio>
+        )}
       </div>
       <BotaoInterpretar
         contexto='Evolução geral nas habilidades'

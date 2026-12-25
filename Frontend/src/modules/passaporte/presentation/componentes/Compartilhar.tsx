@@ -27,14 +27,17 @@ const prazos = [
 
 /** Duas escolhas, a conferência do que vai aparecer e o link pronto. */
 export function Compartilhar({
+  crianca,
   aoFechar,
   aoAbrir,
 }: {
+  /** Id da criança. */
+  crianca: string
   aoFechar: () => void
   aoAbrir: (codigo: string) => void
 }) {
-  const passaporte = usePassaporte()
-  const criarLink = useCriarLink()
+  const passaporte = usePassaporte(crianca)
+  const criarLink = useCriarLink(crianca)
   const [destino, setDestino] = useState<Destino>('Escola')
   const [dias, setDias] = useState(7)
   const [link, setLink] = useState<LinkDoPassaporte | null>(null)
@@ -42,16 +45,17 @@ export function Compartilhar({
   const partes = passaporte.filter((s) => s.itens.length)
   const visiveis = partes.filter((s) => s.visivel)
 
-  async function copiar(codigo: string) {
+  async function copiar(texto: string) {
     try {
-      await navigator.clipboard.writeText(codigo)
+      await navigator.clipboard.writeText(texto)
       setCopiado(true)
     } catch {
       // Sem permissão para copiar, o código continua na tela para a pessoa selecionar.
     }
   }
 
-  if (link)
+  if (link) {
+    const { codigo = '', endereco } = link
     return (
       <Painel
         titulo='Link criado!'
@@ -61,7 +65,7 @@ export function Compartilhar({
         rodape={
           <Botao
             className='fs-17 rd-15 h-54 w-full'
-            onClick={() => aoAbrir(link.codigo)}
+            onClick={() => aoAbrir(codigo)}
           >
             Ver a página de quem recebe
           </Botao>
@@ -81,11 +85,11 @@ export function Compartilhar({
           </p>
           <p className='rd-15 border-line flex w-full items-center gap-8 border bg-[#f4f8ff] py-6 pr-6 pl-16'>
             <span className='fs-18 text-navy min-w-0 flex-1 truncate text-left font-semibold tracking-wide select-all'>
-              {link.codigo}
+              {endereco ?? codigo}
             </span>
             <Botao
               variante='neutro'
-              onClick={() => copiar(link.codigo)}
+              onClick={() => copiar(endereco ?? codigo)}
               className='fs-15 rd-12 h-46 gap-8 px-14'
             >
               {copiado ? (
@@ -100,17 +104,23 @@ export function Compartilhar({
                 />
               )}
               <span aria-live='polite'>
-                {copiado ? 'Copiado' : 'Copiar código'}
+                {copiado
+                  ? 'Copiado'
+                  : endereco
+                    ? 'Copiar link'
+                    : 'Copiar código'}
               </span>
             </Botao>
           </p>
           <p className='fs-14.5 leading-20'>
-            Nesta demonstração o código não abre fora daqui. Na versão final,
-            ele vira um link para enviar por mensagem.
+            {endereco
+              ? 'Copie agora e envie por mensagem. Por segurança, o link não aparece de novo depois.'
+              : 'Nesta demonstração o código não abre fora daqui. Na versão final, ele vira um link para enviar por mensagem.'}
           </p>
         </div>
       </Painel>
     )
+  }
 
   return (
     <Painel

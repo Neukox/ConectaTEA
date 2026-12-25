@@ -2,7 +2,7 @@ import type { AvisoDaFamilia } from '../../domain/notificacao'
 
 export const avisosDaFamilia: AvisoDaFamilia[] = [
   {
-    id: 1,
+    id: '1',
     tipo: 'nova',
     titulo: 'Nova anotação compartilhada',
     texto: [
@@ -14,7 +14,7 @@ export const avisosDaFamilia: AvisoDaFamilia[] = [
     lida: false,
   },
   {
-    id: 2,
+    id: '2',
     tipo: 'atualizada',
     titulo: 'Anotação compartilhada atualizada',
     texto: [
@@ -26,7 +26,7 @@ export const avisosDaFamilia: AvisoDaFamilia[] = [
     lida: false,
   },
   {
-    id: 3,
+    id: '3',
     tipo: 'removida',
     titulo: 'Anotação compartilhada removida',
     texto: [
@@ -38,7 +38,7 @@ export const avisosDaFamilia: AvisoDaFamilia[] = [
     lida: true,
   },
   {
-    id: 4,
+    id: '4',
     tipo: 'compartilhada',
     titulo: 'Visibilidade alterada para compartilhada',
     texto: [
@@ -51,7 +51,7 @@ export const avisosDaFamilia: AvisoDaFamilia[] = [
     lida: true,
   },
   {
-    id: 5,
+    id: '5',
     tipo: 'privada',
     titulo: 'Visibilidade alterada de compartilhada para privada',
     texto: [

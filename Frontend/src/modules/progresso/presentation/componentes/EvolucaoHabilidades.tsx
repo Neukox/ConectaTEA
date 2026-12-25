@@ -5,7 +5,7 @@ import { curva, useToqueNoMes } from '~/shared/ui/grafico'
 import { Tabela } from '~/shared/ui/Tabela'
 import { rotuloDoMes, type OpcoesDeGrafico } from './opcoesDeGrafico'
 
-const CORES = ['#0b78f5', '#9a55f2', '#0ca696', '#f08c00']
+const CORES = ['#0b78f5', '#9a55f2', '#0ca696', '#f08c00', '#d6336c', '#5c6b8a']
 
 /**
  * Uma linha por habilidade. No computador segue o quadro de 1672 px; no celular é mais alto e com
@@ -32,7 +32,8 @@ export function EvolucaoHabilidades({
     setUltimaFrase(frase)
     setDestaque(null)
   }
-  const destaque = escolhida ?? foco?.serie ?? null
+  const pedida = series.find((s) => s.nome === foco?.serie)?.nome
+  const destaque = escolhida ?? pedida ?? null
   const [W, H, x0, x1, topo, base] = pequena
     ? [350, 236, 40, 326, 14, 204]
     : [690, 164, 58, 659, 7, 134]
@@ -123,7 +124,10 @@ export function EvolucaoHabilidades({
         )}
         {series.map((s, i) => {
           const { valores } = s
-          const linha = curva(valores.map((v, j) => [X[j]!, Y(v)]))
+          const pontos = valores.flatMap((v, j) =>
+            v === null ? [] : [{ mes: j, x: X[j]!, y: Y(v) }],
+          )
+          const linha = curva(pontos.map(({ x, y }) => [x, y]))
           const apagada = destaque !== null && destaque !== s.nome
           return (
             <g
@@ -132,7 +136,7 @@ export function EvolucaoHabilidades({
               style={{ opacity: apagada ? 0.14 : 1 }}
             >
               <path
-                d={`${linha}V${base}H${x0}Z`}
+                d={linha && `${linha}V${base}H${pontos[0]!.x}Z`}
                 fill={`url(#${id}-${i})`}
                 className='animate-aparecer'
                 style={{ animationDelay: `${600 + i * 120}ms` }}
@@ -147,11 +151,11 @@ export function EvolucaoHabilidades({
                 stroke={s.cor}
                 strokeWidth={destaque === s.nome ? 3.4 : 2.2}
               />
-              {valores.map((v, j) => (
+              {pontos.map(({ mes: j, x, y }) => (
                 <circle
                   key={rotulos[j]}
-                  cx={X[j]}
-                  cy={Y(v)}
+                  cx={x}
+                  cy={y}
                   r={mes === j ? 8 : pequena ? 5 : 6}
                   fill={s.cor}
                   stroke='#fff'
@@ -198,7 +202,7 @@ export function EvolucaoHabilidades({
               />
               {s.nome}
               <strong className='text-navy ml-auto font-bold tabular-nums lg:ml-4'>
-                {s.valores[lido]}%
+                {s.valores[lido] == null ? '–' : `${s.valores[lido]}%`}
               </strong>
             </button>
           ))}

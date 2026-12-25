@@ -2,6 +2,8 @@ import { FalhaDoServidor } from '../application/FalhaDoServidor'
 
 type Alteracao = 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
+type Filtros = Record<string, string | number | boolean | undefined>
+
 interface CorpoDoErro {
   code?: string
   message?: string
@@ -37,8 +39,13 @@ export class ClienteHttp {
     return new URL(caminho, new URL(this.base, window.location.href)).href
   }
 
-  ler<T>(caminho: string): Promise<T> {
-    return this.pedir<T>(caminho, {})
+  /** Filtros sem valor ficam de fora do endereço. */
+  ler<T>(caminho: string, filtros: Filtros = {}): Promise<T> {
+    const usados = Object.entries(filtros).flatMap(([nome, valor]) =>
+      valor === undefined ? [] : [[nome, String(valor)]],
+    )
+    const busca = new URLSearchParams(usados).toString()
+    return this.pedir<T>(busca ? `${caminho}?${busca}` : caminho, {})
   }
 
   async alterar<T = void>(

@@ -1,39 +1,53 @@
+import type { Tema } from '~/shared/domain/tema'
+import { diasAte, paraBr } from '~/shared/lib/datas'
+
 export type StatusMeta = 'Em andamento' | 'Pausada' | 'Concluída'
-export type TemaMeta = 'comunicacao' | 'rotina' | 'social' | 'atencao'
 
 export interface Meta {
-  id: number
+  id: string
   titulo: string
   texto: string[]
   area: string
-  tema: TemaMeta
+  tema: Tema
   status: StatusMeta
+  /** `AAAA-MM-DD`. */
   prazo: string
   /** Percentual concluído, de 0 a 100. */
   valor: number
+  /** Só quem criou a meta pode mudá-la. */
+  podeEditar: boolean
+  motivoDaPausa?: string
 }
 
+/** Onde a meta deve chegar. O motivo acompanha uma pausa. */
+export type Situacao = Pick<Meta, 'status' | 'valor' | 'motivoDaPausa'>
+
 export interface NovaMeta {
+  /** Id da criança. */
+  crianca: string
   titulo: string
   texto: string
-  tema: TemaMeta
+  tema: Tema
   prazo: string
 }
 
 export interface Prazo {
+  id: string
   titulo: string
   falta: string
   data: string
-  tema: TemaMeta
+  tema: Tema
 }
 
 export type ContagemDeMetas = Record<StatusMeta, number>
 
-export const areaDoTema: Record<TemaMeta, string> = {
+export const areaDoTema: Record<Tema, string> = {
   comunicacao: 'Comunicação e linguagem',
   rotina: 'Autonomia e vida diária',
   social: 'Habilidades sociais',
   atencao: 'Funções executivas',
+  regulacao: 'Regulação emocional',
+  motora: 'Coordenação motora',
 }
 
 const PASSO = 10
@@ -46,11 +60,37 @@ export function avancar(
   return { valor, status: valor === 100 ? 'Concluída' : 'Em andamento' }
 }
 
-export const alternarPausa = ({
-  status,
-}: Pick<Meta, 'status'>): Pick<Meta, 'status'> => ({
-  status: status === 'Pausada' ? 'Em andamento' : 'Pausada',
-})
+export const MOTIVOS_DE_PAUSA = [
+  'Férias',
+  'Rever a estratégia',
+  'Outra meta vem primeiro',
+  'Mudança na rotina',
+]
+
+export const estaAtrasada = (
+  { status, prazo }: Pick<Meta, 'status' | 'prazo'>,
+  hoje: string,
+) => status !== 'Concluída' && prazo < hoje
+
+function quantoFalta(dias: number) {
+  if (dias === 0) return 'Vence hoje'
+  const quantos = `${Math.abs(dias)} ${Math.abs(dias) === 1 ? 'dia' : 'dias'}`
+  return dias < 0 ? `Atrasada há ${quantos}` : `Prazo em ${quantos}`
+}
+
+/** As três metas abertas que vencem primeiro. */
+export const proximosPrazos = (metas: readonly Meta[], hoje: string): Prazo[] =>
+  metas
+    .filter(({ status }) => status !== 'Concluída')
+    .sort((a, b) => a.prazo.localeCompare(b.prazo))
+    .slice(0, 3)
+    .map(({ id, titulo, tema, prazo }) => ({
+      id,
+      titulo,
+      tema,
+      falta: quantoFalta(diasAte(prazo, hoje)),
+      data: paraBr(prazo),
+    }))
 
 export function contarMetas(
   metas: ReadonlyArray<Pick<Meta, 'status'>>,

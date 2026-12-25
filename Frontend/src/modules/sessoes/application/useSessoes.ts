@@ -1,7 +1,7 @@
 import { useComando, useConsulta } from '~/shared/application/consultas'
 import { criarPorta, usePorta } from '~/shared/application/portas'
 import type { RepositorioDeSessoes } from '../domain/RepositorioDeSessoes'
-import type { NovaSessao } from '../domain/sessao'
+import type { NovaSessao, Registro } from '../domain/sessao'
 
 export const portaDeSessoes = criarPorta<RepositorioDeSessoes>(
   'RepositorioDeSessoes',
@@ -14,9 +14,9 @@ export function useSessoes() {
   return useConsulta([...CHAVE, 'lista'], () => repositorio.listar())
 }
 
-export function useSessoesDeHoje() {
+export function useProximasSessoes() {
   const repositorio = usePorta(portaDeSessoes)
-  return useConsulta([...CHAVE, 'hoje'], () => repositorio.listarDeHoje())
+  return useConsulta([...CHAVE, 'proximas'], () => repositorio.listarProximas())
 }
 
 export function useAgendarSessao() {
@@ -28,20 +28,23 @@ export function useReagendarSessao() {
   const repositorio = usePorta(portaDeSessoes)
   return useComando(
     CHAVE,
-    ({ id, data, hora }: { id: number; data: string; hora: string }) =>
+    ({ id, data, hora }: { id: string; data: string; hora: string }) =>
       repositorio.reagendar(id, data, hora),
   )
 }
 
 export function useConcluirSessao() {
   const repositorio = usePorta(portaDeSessoes)
-  return useComando(CHAVE, (id: number) => repositorio.concluir(id))
+  return useComando(CHAVE, ({ id, ...registro }: Registro & { id: string }) =>
+    repositorio.concluir(id, registro),
+  )
 }
 
-export function useCancelarSessao() {
+export function useDesmarcarSessao() {
   const repositorio = usePorta(portaDeSessoes)
   return {
-    cancelar: useComando(CHAVE, (id: number) => repositorio.cancelar(id)),
-    restaurar: useComando(CHAVE, (id: number) => repositorio.restaurar(id)),
+    cancelar: useComando(CHAVE, (id: string) => repositorio.cancelar(id)),
+    marcarFalta: useComando(CHAVE, (id: string) => repositorio.marcarFalta(id)),
+    restaurar: useComando(CHAVE, (id: string) => repositorio.restaurar(id)),
   }
 }

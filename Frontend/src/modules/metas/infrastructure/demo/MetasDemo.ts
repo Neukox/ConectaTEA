@@ -1,9 +1,9 @@
-import { emData } from '~/shared/lib/datas'
 import {
   areaDoTema,
   contarMetas,
   type Meta,
   type NovaMeta,
+  type Situacao,
 } from '../../domain/meta'
 import type { RepositorioDeMetas } from '../../domain/RepositorioDeMetas'
 import { metasDeOutrasCriancas, metasIniciais, prazosIniciais } from './dados'
@@ -25,24 +25,21 @@ export class MetasDemo implements RepositorioDeMetas {
 
   async criar({ titulo, texto, tema, prazo }: NovaMeta) {
     const meta: Meta = {
-      id: Date.now(),
+      id: String(Date.now()),
       titulo,
       texto: [texto],
       area: areaDoTema[tema],
       tema,
       status: 'Em andamento',
-      prazo: emData(prazo).toLocaleDateString('pt-BR', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-      }),
+      prazo,
       valor: 0,
+      podeEditar: true,
     }
     this.metas = [meta, ...this.metas]
     return meta
   }
 
-  async alterar(id: number, mudanca: Partial<Meta>) {
-    this.metas = this.metas.map((m) => (m.id === id ? { ...m, ...mudanca } : m))
+  async mudar({ id }: Meta, para: Situacao) {
+    this.metas = this.metas.map((m) => (m.id === id ? { ...m, ...para } : m))
   }
 }

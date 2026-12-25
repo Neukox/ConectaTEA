@@ -1,6 +1,6 @@
 import { useAviso } from '~/shared/ui/useAviso'
-import { useMissaoAtual, useResponderHoje } from '../../application/useMissoes'
-import { respostaDeHoje, type Resposta } from '../../domain/missao'
+import { useResponderHoje } from '../../application/useMissoes'
+import { respostaDeHoje, type Missao, type Resposta } from '../../domain/missao'
 
 const retorno: Record<Resposta, string> = {
   conseguiu: 'Registrado! A equipe já consegue ver.',
@@ -9,9 +9,8 @@ const retorno: Record<Resposta, string> = {
 }
 
 /** Registra a resposta do dia e avisa, com a chance de desfazer. Repetir a resposta limpa o dia. */
-export function useResponder() {
-  const missao = useMissaoAtual()
-  const responder = useResponderHoje()
+export function useResponder(missao: Missao) {
+  const responder = useResponderHoje(missao.id)
   const avisar = useAviso()
   return (resposta: Resposta) => {
     const antes = respostaDeHoje(missao)

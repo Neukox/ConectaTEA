@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cx } from '~/shared/lib/cx'
+import { mesDeAno } from '~/shared/lib/datas'
 import { CampoBusca, Cartao, type Icone } from '~/shared/ui'
 import { FiltrosExtras } from '~/shared/ui/Filtros'
 import type { AnotacaoCompartilhada } from '../../domain/anotacao'
@@ -77,6 +78,7 @@ export function FiltrosDaFamilia({
   aoMudarTema: (valor: string) => void
   anotacoes: AnotacaoCompartilhada[]
 }) {
+  const meses = [...new Set(anotacoes.map((a) => a.mes))]
   const autores = [...new Set(anotacoes.map((a) => a.autor))]
   const temas = [
     ...new Set(anotacoes.flatMap((a) => a.temas.map((t) => t.nome))),
@@ -105,8 +107,14 @@ export function FiltrosDaFamilia({
           className='lg:w-249'
         >
           <option value=''>Todos os períodos</option>
-          <option value='maio'>Maio de 2025</option>
-          <option value='abril'>Abril de 2025</option>
+          {meses.map((mes) => (
+            <option
+              key={mes}
+              value={mes}
+            >
+              {mesDeAno(mes)}
+            </option>
+          ))}
         </Filtro>
         <Filtro
           rotulo='Profissional'

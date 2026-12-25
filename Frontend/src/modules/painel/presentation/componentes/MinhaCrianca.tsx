@@ -1,14 +1,11 @@
 import { ChevronRight } from 'lucide-react'
-import { rotas } from '~/shared/config/rotas'
+import { retratoNa, type CriancaEmFoco } from '~/modules/foco'
+import { fichaDe } from '~/shared/config/rotas'
 import { Avatar, BotaoLink, Cartao } from '~/shared/ui'
 import { GroupIcon } from '~/shared/ui/icones'
 import { Titulo } from './Titulo'
 
-export function MinhaCrianca({
-  crianca,
-}: {
-  crianca: { nome: string; anos: number; foto: string }
-}) {
+export function MinhaCrianca({ crianca }: { crianca: CriancaEmFoco }) {
   return (
     <Cartao
       data-treino='minha-crianca'
@@ -24,7 +21,7 @@ export function MinhaCrianca({
       />
       <div className='rd-16 lg:border-line flex items-center gap-14 lg:mt-13 lg:h-113 lg:gap-0 lg:border lg:py-0 lg:pr-10 lg:pl-15'>
         <Avatar
-          src={crianca.foto}
+          src={retratoNa(crianca, 'painel')}
           className='size-66 lg:size-98'
         />
         <div className='lg:ml-17'>
@@ -36,7 +33,7 @@ export function MinhaCrianca({
           </p>
         </div>
         <BotaoLink
-          to={rotas.resp.crianca}
+          to={fichaDe('responsavel', crianca.id)}
           variante='suave'
           className='fs-16 ml-auto h-44 w-152 shrink-0 gap-13 rounded-full font-medium max-sm:w-44'
         >

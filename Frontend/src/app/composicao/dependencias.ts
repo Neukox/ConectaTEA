@@ -1,3 +1,27 @@
+import {
+  portaDeAnotacoes,
+  portaDeAnotacoesCompartilhadas,
+} from '~/modules/anotacoes'
+import {
+  AnotacoesCompartilhadasHttp,
+  AnotacoesHttp,
+} from '~/modules/anotacoes/infrastructure/http/AnotacoesHttp'
+import { portaDeNotificacoes } from '~/modules/notificacoes'
+import { criarCaixasHttp } from '~/modules/notificacoes/infrastructure/http/CaixasHttp'
+import { portaDoPainel } from '~/modules/painel'
+import { PainelHttp } from '~/modules/painel/infrastructure/http/PainelHttp'
+import {
+  portaDeLinks,
+  portaDePassaporte,
+  portaDoLeitorDePassaporte,
+} from '~/modules/passaporte'
+import {
+  LeitorHttp,
+  LinksHttp,
+  PassaporteHttp,
+} from '~/modules/passaporte/infrastructure/http/PassaporteHttp'
+import { portaDeSessoes } from '~/modules/sessoes'
+import { SessoesHttp } from '~/modules/sessoes/infrastructure/http/SessoesHttp'
 import { portaDeAcesso } from '~/modules/autenticacao'
 import { AcessoHttp } from '~/modules/autenticacao/infrastructure/http/AcessoHttp'
 import {
@@ -10,6 +34,14 @@ import {
   CriancasDaFamiliaHttp,
   CriancasHttp,
 } from '~/modules/criancas/infrastructure/http/CriancasHttp'
+import { portaDaListaDeCriancas } from '~/modules/foco'
+import { ListaHttp } from '~/modules/foco/infrastructure/http/ListaHttp'
+import { portaDeMetas } from '~/modules/metas'
+import { MetasHttp } from '~/modules/metas/infrastructure/http/MetasHttp'
+import { portaDeMissoes } from '~/modules/missoes'
+import { MissoesHttp } from '~/modules/missoes/infrastructure/http/MissoesHttp'
+import { portaDeProgresso } from '~/modules/progresso'
+import { ProgressoHttp } from '~/modules/progresso/infrastructure/http/ProgressoHttp'
 import { portaDeCirculos, portaDeVinculos } from '~/modules/vinculos'
 import {
   CirculosHttp,
@@ -20,23 +52,42 @@ import {
   portaDoRelogio,
   type Ligacao,
 } from '~/shared/application/portas'
+import { rotas } from '~/shared/config/rotas'
 import type { Relogio } from '~/shared/domain/relogio'
 import { ClienteHttp } from '~/shared/infrastructure/ClienteHttp'
 import { diaEHora } from '~/shared/lib/datas'
 import { dependenciasDeDemonstracao } from './demonstracao'
 
+const enderecoDoPassaporte = (codigo: string) =>
+  `${window.location.origin}${rotas.passaporte}/${codigo}`
+
 const relogio: Relogio = { hoje: () => diaEHora(new Date().toISOString()).dia }
 
-/** Módulos que já usam a API. Os outros continuam com os dados de demonstração. */
+/** Todos os módulos conversam com a mesma API. */
 function dependenciasDaApi(endereco: string): Ligacao[] {
   const api = new ClienteHttp(endereco)
   return [
     ligar(portaDoRelogio, relogio),
     ligar(portaDeAcesso, new AcessoHttp(api)),
+    ligar(portaDeAnotacoes, new AnotacoesHttp(api, relogio)),
+    ligar(
+      portaDeAnotacoesCompartilhadas,
+      new AnotacoesCompartilhadasHttp(api, relogio),
+    ),
     ligar(portaDeCirculos, new CirculosHttp(api)),
     ligar(portaDeCriancas, new CriancasHttp(api, relogio)),
     ligar(portaDeCriancasDaFamilia, new CriancasDaFamiliaHttp(api, relogio)),
+    ligar(portaDaListaDeCriancas, new ListaHttp(api, relogio)),
+    ligar(portaDeMetas, new MetasHttp(api, relogio)),
+    ligar(portaDeMissoes, new MissoesHttp(api)),
+    ligar(portaDeLinks, new LinksHttp(api, enderecoDoPassaporte)),
+    ligar(portaDeNotificacoes, criarCaixasHttp(api, relogio)),
+    ligar(portaDePassaporte, new PassaporteHttp(api)),
+    ligar(portaDeProgresso, new ProgressoHttp(api)),
     ligar(portaDeVinculos, new VinculosHttp(api)),
+    ligar(portaDeSessoes, new SessoesHttp(api, relogio)),
+    ligar(portaDoLeitorDePassaporte, new LeitorHttp(api)),
+    ligar(portaDoPainel, new PainelHttp(api, relogio)),
     ligar(portaDoCadastro, new CadastroHttp(api)),
   ]
 }

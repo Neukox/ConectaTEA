@@ -1,10 +1,10 @@
 import { UserPlus } from 'lucide-react'
 import { Link } from 'react-router'
 import { rotas } from '~/shared/config/rotas'
+import { chamar } from '~/shared/lib/chamar'
 import { cx } from '~/shared/lib/cx'
 import { Avatar, Cartao, EstadoVazio, Selo, SetaCircular } from '~/shared/ui'
 import { GroupIcon } from '~/shared/ui/icones'
-import { chamar } from '../../domain/crianca'
 import type { FichaDaFamilia } from '../../domain/ficha'
 
 export function ProfissionaisEnvolvidos({

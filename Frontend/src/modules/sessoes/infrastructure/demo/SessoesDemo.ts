@@ -1,12 +1,12 @@
 import type { Relogio } from '~/shared/domain/relogio'
 import type { RepositorioDeSessoes } from '../../domain/RepositorioDeSessoes'
 import { horario, type NovaSessao, type Sessao } from '../../domain/sessao'
-import { sessoesDeHoje, sessoesIniciais } from './dados'
+import { padrao, proximasSessoes, sessoesIniciais } from './dados'
 
 export class SessoesDemo implements RepositorioDeSessoes {
   private sessoes = sessoesIniciais
   /** Guardar as canceladas à parte deixa o "Desfazer" devolver a sessão ao mesmo lugar. */
-  private readonly canceladas = new Set<number>()
+  private readonly canceladas = new Set<string>()
   private readonly relogio: Relogio
   private readonly profissional: Sessao['prof']
 
@@ -19,42 +19,49 @@ export class SessoesDemo implements RepositorioDeSessoes {
     return this.sessoes.filter((s) => !this.canceladas.has(s.id))
   }
 
-  async listarDeHoje() {
-    return sessoesDeHoje
+  async listarProximas() {
+    return proximasSessoes
   }
 
-  async agendar({ crianca, data, hora, tipo }: NovaSessao) {
+  async agendar({ crianca, data, hora, tipo, online }: NovaSessao) {
     const sessao: Sessao = {
-      id: Date.now(),
+      ...padrao,
+      id: String(Date.now()),
+      criancaId: crianca.id,
       crianca: crianca.nome,
       anos: crianca.anos,
       foto: crianca.foto,
       ...horario(data, hora, this.relogio.hoje()),
       prof: this.profissional,
       tipo,
+      online,
       status: 'Agendada',
     }
     this.sessoes = [...this.sessoes, sessao]
     return sessao
   }
 
-  async reagendar(id: number, data: string, hora: string) {
+  async reagendar(id: string, data: string, hora: string) {
     this.alterar(id, horario(data, hora, this.relogio.hoje()))
   }
 
-  async concluir(id: number) {
+  async concluir(id: string) {
     this.alterar(id, { status: 'Concluída' })
   }
 
-  async cancelar(id: number) {
+  async marcarFalta(id: string) {
+    this.alterar(id, { status: 'Faltou' })
+  }
+
+  async cancelar(id: string) {
     this.canceladas.add(id)
   }
 
-  async restaurar(id: number) {
-    this.canceladas.delete(id)
+  async restaurar(id: string) {
+    if (!this.canceladas.delete(id)) this.alterar(id, { status: 'Agendada' })
   }
 
-  private alterar(id: number, mudanca: Partial<Sessao>) {
+  private alterar(id: string, mudanca: Partial<Sessao>) {
     this.sessoes = this.sessoes.map((s) =>
       s.id === id ? { ...s, ...mudanca } : s,
     )

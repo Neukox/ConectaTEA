@@ -18,8 +18,8 @@ export function TabelaDeSessoes({
   sessoes: Sessao[]
   ordem: Ordem
   aoOrdenar: (ordem: Ordem) => void
-  selecionada: number
-  aoAbrir: (id: number) => void
+  selecionada?: string
+  aoAbrir: (id: string) => void
 }) {
   const destaque = useDestaque()
   return (
@@ -107,7 +107,7 @@ export function TabelaDeSessoes({
         </div>
       </div>
       {sessoes.length === 0 && (
-        <EstadoVazio>As sessões concluídas aparecerão aqui.</EstadoVazio>
+        <EstadoVazio>Nenhuma sessão nesta lista.</EstadoVazio>
       )}
     </Cartao>
   )

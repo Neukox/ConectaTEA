@@ -1,20 +1,24 @@
 import { useComando, useConsulta } from '~/shared/application/consultas'
 import { criarPorta, usePorta } from '~/shared/application/portas'
-import type { Meta, NovaMeta } from '../domain/meta'
+import type { Meta, NovaMeta, Situacao } from '../domain/meta'
 import type { RepositorioDeMetas } from '../domain/RepositorioDeMetas'
 
 export const portaDeMetas = criarPorta<RepositorioDeMetas>('RepositorioDeMetas')
 
 const CHAVE = ['metas']
 
-export function useMetas() {
+export function useMetas(crianca: string) {
   const repositorio = usePorta(portaDeMetas)
-  return useConsulta([...CHAVE, 'lista'], () => repositorio.listar())
+  return useConsulta([...CHAVE, 'lista', crianca], () =>
+    repositorio.listar(crianca),
+  )
 }
 
-export function usePrazos() {
+export function usePrazos(crianca: string) {
   const repositorio = usePorta(portaDeMetas)
-  return useConsulta([...CHAVE, 'prazos'], () => repositorio.listarPrazos())
+  return useConsulta([...CHAVE, 'prazos', crianca], () =>
+    repositorio.listarPrazos(crianca),
+  )
 }
 
 export function useContagemDeMetas() {
@@ -27,11 +31,9 @@ export function useCriarMeta() {
   return useComando(CHAVE, (meta: NovaMeta) => repositorio.criar(meta))
 }
 
-export function useAlterarMeta() {
+export function useMudarMeta() {
   const repositorio = usePorta(portaDeMetas)
-  return useComando(
-    CHAVE,
-    ({ id, ...mudanca }: Pick<Meta, 'id'> & Partial<Meta>) =>
-      repositorio.alterar(id, mudanca),
+  return useComando(CHAVE, ({ meta, para }: { meta: Meta; para: Situacao }) =>
+    repositorio.mudar(meta, para),
   )
 }

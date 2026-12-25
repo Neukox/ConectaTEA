@@ -4,24 +4,31 @@ import { Realce } from '~/shared/ui/Realce'
 import type { AvisoDaFamilia } from '../../domain/notificacao'
 import { estiloDoAviso } from './estilos'
 
-const alturas = ['lg:h-118', 'lg:h-119', 'lg:h-121', 'lg:h-131', 'lg:h-109']
+const alturas = [
+  'lg:min-h-118',
+  'lg:min-h-119',
+  'lg:min-h-121',
+  'lg:min-h-131',
+  'lg:min-h-109',
+]
 
 export function ItemDeAviso({
   aviso,
-  primeiro,
+  posicao,
   aoAbrir,
 }: {
   aviso: AvisoDaFamilia
-  primeiro: boolean
+  /** Lugar na lista. */
+  posicao: number
   aoAbrir: () => void
 }) {
   return (
     <li
-      data-treino={primeiro ? 'aviso' : undefined}
+      data-treino={posicao === 0 ? 'aviso' : undefined}
       style={{ viewTransitionName: `aviso-${aviso.id}` }}
       className={cx(
         'group linha-interativa rd-18 border-line relative flex items-start gap-10 border p-12 lg:gap-0 lg:py-0 lg:pr-24 lg:pl-9',
-        alturas[aviso.id - 1],
+        alturas[posicao % alturas.length],
       )}
     >
       <span

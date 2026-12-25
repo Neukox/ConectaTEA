@@ -8,6 +8,7 @@ import {
   UserRound,
   Venus,
 } from 'lucide-react'
+import { chamar } from '~/shared/lib/chamar'
 import { cx } from '~/shared/lib/cx'
 import {
   Avatar,
@@ -18,7 +19,7 @@ import {
   type Icone,
   type Tom,
 } from '~/shared/ui'
-import { anosPorExtenso, chamar } from '../../domain/crianca'
+import { anosPorExtenso } from '../../domain/crianca'
 import type { FichaDaEquipe } from '../../domain/ficha'
 
 const iconeDoGenero: Record<string, Icone> = {

@@ -1,36 +1,68 @@
 import { paraBr, rotuloDoDia, somarMinutos } from '~/shared/lib/datas'
 
-export type StatusSessao = 'Em andamento' | 'Agendada' | 'Concluída'
-export type TipoSessao = 'individual' | 'grupo' | 'ocupacional'
+export type StatusSessao =
+  | 'Em andamento'
+  | 'Agendada'
+  /** O horário passou e o registro ainda não foi feito. */
+  | 'A registrar'
+  | 'Concluída'
+  | 'Faltou'
+export type TipoSessao =
+  'individual' | 'grupo' | 'ocupacional' | 'fonoaudiologia' | 'avaliacao'
 
 export interface Sessao {
-  id: number
+  id: string
+  criancaId: string
   crianca: string
   anos: number
+  /** Ex.: "TEA Nível 1". */
+  nivel?: string
   foto: string
+  /** Foto maior, para os detalhes. */
+  retrato?: string
   data: string
   /** Dia por extenso: "Hoje", "Amanhã" ou o dia da semana. */
   dia: string
   hora: string
   fim: string
+  /** Em minutos. */
+  duracao: number
   prof: { nome: string; area: string; foto: string }
   tipo: TipoSessao
+  online: boolean
   status: StatusSessao
+  /** O que foi trabalhado ou, antes do registro, o que dá para trabalhar. */
+  objetivos: string[]
+  /** Só quem atende muda a sessão. */
+  podeEditar: boolean
+  podeRegistrar: boolean
 }
 
 export interface NovaSessao {
-  crianca: { nome: string; anos: number; foto: string }
+  crianca: { id: string; nome: string; anos: number; foto: string }
   /** `AAAA-MM-DD`. */
   data: string
   hora: string
   tipo: TipoSessao
+  online: boolean
 }
 
-/** Linha da agenda de hoje no painel. */
-export type SessaoDeHoje = Pick<Sessao, 'hora' | 'foto'> & {
-  nome: string
-  tipo: string
+export interface Registro {
+  comoFoi: string
+  objetivos: string[]
 }
+
+/** Linha da agenda no painel. */
+export type ProximaSessao = Pick<Sessao, 'id' | 'hora' | 'foto'> & {
+  nome: string
+  /** Tipo da sessão, com o dia na frente quando não é hoje. */
+  descricao: string
+  agora: boolean
+}
+
+/** Não espera mais nada de quem atende. */
+export const encerrada = ({ status }: Pick<Sessao, 'status'>) =>
+  status === 'Concluída' || status === 'Faltou'
 
 export const DURACAO_EM_MINUTOS = 50
 
@@ -39,17 +71,13 @@ export function horario(
   data: string,
   hora: string,
   hoje: string,
-): Pick<Sessao, 'data' | 'dia' | 'hora' | 'fim'> {
+  duracao = DURACAO_EM_MINUTOS,
+): Pick<Sessao, 'data' | 'dia' | 'hora' | 'fim' | 'duracao'> {
   return {
     data: paraBr(data),
     dia: rotuloDoDia(data, hoje),
     hora,
-    fim: somarMinutos(hora, DURACAO_EM_MINUTOS),
+    fim: somarMinutos(hora, duracao),
+    duracao,
   }
 }
-
-export const OBJETIVOS_DA_SESSAO = [
-  'Trabalhar a comunicação funcional',
-  'Estimular a interação social',
-  'Praticar estratégias de regulação emocional',
-]

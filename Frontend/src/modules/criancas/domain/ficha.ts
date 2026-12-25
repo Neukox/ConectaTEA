@@ -50,14 +50,18 @@ export interface Contato {
   foto: string
 }
 
+export type TipoDeAtividade = 'sessao' | 'anotacao' | 'meta' | 'familia'
+
 export interface AtividadeDaEquipe {
-  tipo: 'sessao' | 'anotacao' | 'meta' | 'familia'
+  id: string
+  tipo: TipoDeAtividade
   titulo: string[]
   nota: string
   quando: string
 }
 
 export interface SessaoDaEquipe {
+  id: string
   hora: string
   data: string
   nome: string
@@ -73,13 +77,15 @@ export interface FichaDaEquipe extends Ficha {
 }
 
 export interface AtividadeDaFamilia {
-  tipo: 'evolucao' | 'sessao' | 'grupo'
+  id: string
+  tipo: TipoDeAtividade
   titulo: string
   nota: string
   quando: string
 }
 
 export interface SessaoDaFamilia {
+  id: string
   dia: [semana: string, numero: string]
   mes: string
   horario: string
@@ -87,6 +93,7 @@ export interface SessaoDaFamilia {
   nome: string
   foto: string
   local: string
+  online: boolean
 }
 
 export interface FichaDaFamilia extends Ficha {

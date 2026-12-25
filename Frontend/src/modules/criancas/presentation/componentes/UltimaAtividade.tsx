@@ -73,7 +73,7 @@ export function UltimaAtividade({
         {ficha.atividades.map((a, i) => {
           const { icone, tom, para } = estiloDaAtividade[a.tipo]
           return (
-            <li key={a.quando}>
+            <li key={a.id}>
               <Link
                 to={para}
                 className={cx(

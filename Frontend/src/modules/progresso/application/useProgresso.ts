@@ -8,15 +8,16 @@ export const portaDeProgresso = criarPorta<RepositorioDeProgresso>(
 
 const CHAVE = ['progresso']
 
-/** Sem criança informada, o histórico da criança em destaque. */
-export function useHistorico(crianca?: string) {
+export function useHistorico(crianca: string) {
   const repositorio = usePorta(portaDeProgresso)
-  return useConsulta([...CHAVE, 'historico', crianca ?? 'destaque'], () =>
+  return useConsulta([...CHAVE, 'historico', crianca], () =>
     repositorio.obterHistorico(crianca),
   )
 }
 
-export function useResumoDoProgresso() {
+export function useResumoDoProgresso(crianca: string) {
   const repositorio = usePorta(portaDeProgresso)
-  return useConsulta([...CHAVE, 'resumo'], () => repositorio.obterResumo())
+  return useConsulta([...CHAVE, 'resumo', crianca], () =>
+    repositorio.obterResumo(crianca),
+  )
 }

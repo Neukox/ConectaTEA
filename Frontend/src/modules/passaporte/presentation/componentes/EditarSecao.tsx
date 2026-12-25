@@ -7,8 +7,15 @@ import { useMudarSecao } from '../../application/usePassaporte'
 import type { SecaoDoPassaporte } from '../../domain/passaporte'
 import { secoes } from './secoes'
 
-export function Secao({ secao }: { secao: SecaoDoPassaporte }) {
-  const mudar = useMudarSecao(secao.id)
+export function Secao({
+  crianca,
+  secao,
+}: {
+  /** Id da criança. */
+  crianca: string
+  secao: SecaoDoPassaporte
+}) {
+  const mudar = useMudarSecao(crianca, secao.id)
   const avisar = useAviso()
   const [novo, setNovo] = useState('')
   const [escrevendo, setEscrevendo] = useState(false)

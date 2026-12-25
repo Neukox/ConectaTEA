@@ -1,6 +1,6 @@
 import { useComando, useConsulta } from '~/shared/application/consultas'
 import { criarPorta, usePorta } from '~/shared/application/portas'
-import type { ModeloDeMissao, Resposta } from '../domain/missao'
+import type { NovaMissao, Resposta } from '../domain/missao'
 import type { RepositorioDeMissoes } from '../domain/RepositorioDeMissoes'
 
 export const portaDeMissoes = criarPorta<RepositorioDeMissoes>(
@@ -9,15 +9,17 @@ export const portaDeMissoes = criarPorta<RepositorioDeMissoes>(
 
 const CHAVE = ['missoes']
 
-export function useMissaoAtual() {
+export function useMissaoAtual(crianca: string) {
   const repositorio = usePorta(portaDeMissoes)
-  return useConsulta([...CHAVE, 'atual'], () => repositorio.obterAtual())
+  return useConsulta([...CHAVE, 'atual', crianca], () =>
+    repositorio.obterAtual(crianca),
+  )
 }
 
-export function useMissoesAnteriores() {
+export function useMissoesAnteriores(crianca: string) {
   const repositorio = usePorta(portaDeMissoes)
-  return useConsulta([...CHAVE, 'anteriores'], () =>
-    repositorio.listarAnteriores(),
+  return useConsulta([...CHAVE, 'anteriores', crianca], () =>
+    repositorio.listarAnteriores(crianca),
   )
 }
 
@@ -26,21 +28,21 @@ export function useModelosDeMissao() {
   return useConsulta([...CHAVE, 'modelos'], () => repositorio.listarModelos())
 }
 
-export function useResponderHoje() {
+export function useResponderHoje(missao: string) {
   const repositorio = usePorta(portaDeMissoes)
   return useComando(CHAVE, (resposta: Resposta | undefined) =>
-    repositorio.responderHoje(resposta),
+    repositorio.responderHoje(missao, resposta),
   )
 }
 
-export function useDeixarRecado() {
+export function useDeixarRecado(missao: string) {
   const repositorio = usePorta(portaDeMissoes)
-  return useComando(CHAVE, (recado: string) => repositorio.deixarRecado(recado))
+  return useComando(CHAVE, (recado: string) =>
+    repositorio.deixarRecado(missao, recado),
+  )
 }
 
 export function useEnviarMissao() {
   const repositorio = usePorta(portaDeMissoes)
-  return useComando(CHAVE, (modelo: ModeloDeMissao) =>
-    repositorio.enviar(modelo),
-  )
+  return useComando(CHAVE, (missao: NovaMissao) => repositorio.enviar(missao))
 }

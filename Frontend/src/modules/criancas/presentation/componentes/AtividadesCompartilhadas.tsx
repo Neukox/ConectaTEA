@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { rotas } from '~/shared/config/rotas'
+import { chamar } from '~/shared/lib/chamar'
 import { cx } from '~/shared/lib/cx'
 import {
   Cartao,
@@ -10,17 +11,22 @@ import {
   type Icone,
   type Tom,
 } from '~/shared/ui'
-import { CalendarSolidIcon, DocIcon, GroupIcon } from '~/shared/ui/icones'
-import { chamar } from '../../domain/crianca'
+import {
+  CalendarSolidIcon,
+  DocIcon,
+  GroupIcon,
+  TargetIcon,
+} from '~/shared/ui/icones'
 import type { AtividadeDaFamilia, FichaDaFamilia } from '../../domain/ficha'
 
 const estiloDaAtividade: Record<
   AtividadeDaFamilia['tipo'],
   { icone: Icone; tom: Tom }
 > = {
-  evolucao: { icone: CalendarSolidIcon, tom: 'roxo' },
-  sessao: { icone: DocIcon, tom: 'teal' },
-  grupo: { icone: GroupIcon, tom: 'ambar' },
+  sessao: { icone: CalendarSolidIcon, tom: 'roxo' },
+  anotacao: { icone: DocIcon, tom: 'teal' },
+  meta: { icone: TargetIcon, tom: 'teal' },
+  familia: { icone: GroupIcon, tom: 'ambar' },
 }
 
 export function AtividadesCompartilhadas({
@@ -65,10 +71,10 @@ export function AtividadesCompartilhadas({
       <ul className='mt-11'>
         {ficha.atividades.map((a, i) => (
           <li
-            key={a.titulo}
+            key={a.id}
             className='relative pl-5'
           >
-            {i < 2 && (
+            {i < ficha.atividades.length - 1 && (
               <span
                 aria-hidden='true'
                 className='absolute top-25 left-9 h-50 w-2 bg-[#dbe7fc]'
@@ -90,10 +96,12 @@ export function AtividadesCompartilhadas({
                 className='ml-13 size-43'
               />
               <span className='ml-14 min-w-0 flex-1'>
-                <span className='fs-14 text-navy block leading-18 font-semibold'>
+                <span className='fs-14 text-navy line-clamp-1 leading-18 font-semibold'>
                   {a.titulo}
                 </span>
-                <span className='fs-13.5 block leading-19'>{a.nota}</span>
+                <span className='fs-13.5 line-clamp-1 leading-19'>
+                  {a.nota}
+                </span>
               </span>
               <span className='fs-12.75 mr-9 hidden whitespace-nowrap sm:block'>
                 {a.quando}

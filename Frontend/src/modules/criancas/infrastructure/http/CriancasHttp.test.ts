@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { ClienteHttp } from '~/shared/infrastructure/ClienteHttp'
+import { emInstante } from '~/shared/lib/datas'
 import {
   CadastroHttp,
   CriancasDaFamiliaHttp,
@@ -68,12 +69,38 @@ describe('CriancasHttp', () => {
 
   it('monta a ficha com o círculo, começando o ciclo pela família', async () => {
     const { api, cliente } = montar()
-    api.ler.mockResolvedValueOnce(completa).mockResolvedValueOnce({
-      membros: [
-        membro('PROFISSIONAL', { nome: 'Lia', profissao: 'Fonoaudióloga' }),
-        membro('RESPONSAVEL_GESTOR', { nome: 'Ana', parentesco: 'Mãe' }),
+    const respostas: Record<string, unknown> = {
+      '/criancas/7': completa,
+      '/criancas/7/circulo': {
+        membros: [
+          membro('PROFISSIONAL', { nome: 'Lia', profissao: 'Fonoaudióloga' }),
+          membro('RESPONSAVEL_GESTOR', { nome: 'Ana', parentesco: 'Mãe' }),
+        ],
+      },
+      '/sessoes': [
+        {
+          id: '1',
+          profissional: { nome: 'Lia', profissao: null, fotoUrl: null },
+          inicio: emInstante('2026-12-28', '10:00'),
+          duracao: 50,
+          tipo: 'GRUPO',
+          modalidade: 'PRESENCIAL',
+          local: null,
+        },
       ],
-    })
+      '/atividades': [
+        {
+          id: '2',
+          tipo: 'ANOTACAO_CRIADA',
+          titulo: 'Bom dia',
+          resumo: null,
+          data: emInstante('2026-12-25', '09:00'),
+          ator: null,
+          recurso: { tipo: 'ANOTACAO', id: '3' },
+        },
+      ],
+    }
+    api.ler.mockImplementation(async (caminho: string) => respostas[caminho])
     const ficha = await new CriancasHttp(cliente, relogio).obterFicha('7')
     expect(ficha).toMatchObject({
       diagnostico: 'TEA - Nível 2',
@@ -82,6 +109,17 @@ describe('CriancasHttp', () => {
       podeEditar: false,
       responsaveis: [
         { nome: 'Ana', papel: 'Mãe  •  Responsável principal', telefone: '' },
+      ],
+      sessoes: [
+        { hora: '10:00', data: 'Seg, 28/12', tipo: 'Grupo de habilidades' },
+      ],
+      atividades: [
+        {
+          tipo: 'anotacao',
+          titulo: ['Nova anotação compartilhada'],
+          nota: 'Bom dia',
+          quando: 'Hoje  •  09:00',
+        },
       ],
     })
     expect(ficha.cuidado.map(({ nome, area }) => [nome, area])).toEqual([

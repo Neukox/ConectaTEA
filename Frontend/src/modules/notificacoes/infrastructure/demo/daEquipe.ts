@@ -6,7 +6,7 @@ import type { NotificacaoDaEquipe } from '../../domain/notificacao'
 
 export const notificacoesDaEquipe: NotificacaoDaEquipe[] = [
   {
-    id: 1,
+    id: '1',
     tipo: 'nova',
     foto: julianaNotif,
     titulo: [
@@ -22,7 +22,7 @@ export const notificacoesDaEquipe: NotificacaoDaEquipe[] = [
     lida: false,
   },
   {
-    id: 2,
+    id: '2',
     tipo: 'atualizada',
     foto: rafaelNotif,
     titulo: [
@@ -35,7 +35,7 @@ export const notificacoesDaEquipe: NotificacaoDaEquipe[] = [
     lida: false,
   },
   {
-    id: 3,
+    id: '3',
     tipo: 'visibilidade',
     foto: anaNotif,
     titulo: [
@@ -51,7 +51,7 @@ export const notificacoesDaEquipe: NotificacaoDaEquipe[] = [
     lida: false,
   },
   {
-    id: 4,
+    id: '4',
     tipo: 'removida',
     foto: carlosNotif,
     titulo: [
@@ -64,7 +64,7 @@ export const notificacoesDaEquipe: NotificacaoDaEquipe[] = [
     lida: false,
   },
   {
-    id: 5,
+    id: '5',
     tipo: 'sessao',
     foto: julianaNotif,
     titulo: [
@@ -77,7 +77,7 @@ export const notificacoesDaEquipe: NotificacaoDaEquipe[] = [
     lida: true,
   },
   {
-    id: 6,
+    id: '6',
     tipo: 'equipe',
     foto: rafaelNotif,
     titulo: ['*Rafael Costa* adicionou um novo *compartilhamento*'],

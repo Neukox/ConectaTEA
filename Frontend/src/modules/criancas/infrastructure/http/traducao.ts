@@ -1,5 +1,5 @@
+import { fotoDe } from '~/shared/infrastructure/contrato'
 import { diaEHora, idadeEm, paraBr } from '~/shared/lib/datas'
-import { retrato } from '~/shared/lib/retrato'
 import { normalizar } from '~/shared/lib/texto'
 import {
   descrever,
@@ -26,6 +26,11 @@ import type {
   MembroDaApi,
   StatusDaApi,
 } from './contrato'
+import {
+  novidadesDaEquipe,
+  novidadesDaFamilia,
+  type Novidades,
+} from './novidades'
 
 export interface Contexto {
   hoje: string
@@ -52,11 +57,6 @@ export const paraStatusDaApi = (status: StatusCrianca) =>
   (Object.keys(statusDaCrianca) as StatusDaApi[]).find(
     (chave) => statusDaCrianca[chave] === status,
   )!
-
-const fotoDe = (
-  { nome, fotoUrl }: { nome: string; fotoUrl: string | null },
-  { enderecoDe }: Contexto,
-) => (fotoUrl ? enderecoDe(fotoUrl) : retrato(nome))
 
 export function paraCrianca(
   dados: CriancaResumidaDaApi,
@@ -180,19 +180,18 @@ function paraFicha(
     foto: fotoDe(crianca, contexto),
     podeEditar: crianca.podeEditar,
     cuidado: escolherParaOCiclo(cuidado),
-    // As sessões e as atividades entram junto com os módulos delas.
-    atividades: [],
-    sessoes: [],
   }
 }
 
 export function paraFichaDaEquipe(
   crianca: CriancaDaApi,
   circulo: CirculoDaApi,
+  novidades: Novidades,
   contexto: Contexto,
 ): FichaDaEquipe {
   return {
     ...paraFicha(crianca, circulo, contexto),
+    ...novidadesDaEquipe(novidades, contexto, contexto.hoje),
     responsaveis: circulo.membros
       .filter(({ papel }) => papel !== 'PROFISSIONAL')
       .map((membro) => ({
@@ -211,10 +210,12 @@ export function paraFichaDaEquipe(
 export function paraFichaDaFamilia(
   crianca: CriancaDaApi,
   circulo: CirculoDaApi,
+  novidades: Novidades,
   contexto: Contexto,
 ): FichaDaFamilia {
   return {
     ...paraFicha(crianca, circulo, contexto),
+    ...novidadesDaFamilia(novidades, contexto, contexto.hoje),
     equipe: circulo.membros
       .filter(({ papel }) => papel === 'PROFISSIONAL')
       .map((membro) => ({

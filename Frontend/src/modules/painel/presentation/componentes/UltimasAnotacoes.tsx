@@ -1,14 +1,21 @@
 import { Link } from 'react-router'
 import { useUltimasCompartilhadas } from '~/modules/anotacoes'
+import type { CriancaEmFoco } from '~/modules/foco'
 import { rotas } from '~/shared/config/rotas'
 import { cx } from '~/shared/lib/cx'
-import { Avatar, Cartao, Linhas, SetaCircular } from '~/shared/ui'
+import { Avatar, Cartao, EstadoVazio, Linhas, SetaCircular } from '~/shared/ui'
 import { DocIcon } from '~/shared/ui/icones'
 import { Titulo } from './Titulo'
 import { VerTodas } from './VerTodas'
 
-export function UltimasAnotacoes({ className }: { className?: string }) {
-  const ultimasAnotacoes = useUltimasCompartilhadas()
+export function UltimasAnotacoes({
+  crianca,
+  className,
+}: {
+  crianca: CriancaEmFoco
+  className?: string
+}) {
+  const ultimasAnotacoes = useUltimasCompartilhadas(crianca.id)
   return (
     <Cartao
       className={cx(
@@ -20,7 +27,7 @@ export function UltimasAnotacoes({ className }: { className?: string }) {
         icone={DocIcon}
         tom='azul'
         titulo='Últimas anotações compartilhadas'
-        texto='Registros e observações dos profissionais sobre o Lucas.'
+        texto={`Registros e observações dos profissionais sobre ${crianca.o}.`}
         selo='size-59'
         className='lg:-mr-3'
         acao={
@@ -30,6 +37,11 @@ export function UltimasAnotacoes({ className }: { className?: string }) {
           />
         }
       />
+      {!ultimasAnotacoes.length && (
+        <EstadoVazio>
+          Quando a equipe compartilhar uma anotação, ela aparece aqui.
+        </EstadoVazio>
+      )}
       <ul className='mt-11 grid gap-8'>
         {ultimasAnotacoes.map((a, i) => (
           <li key={a.id}>
@@ -56,10 +68,10 @@ export function UltimasAnotacoes({ className }: { className?: string }) {
                   </span>
                   {a.area}
                 </span>
-                <span className='fs-16.25 text-navy mt-3 block leading-22 font-semibold'>
+                <span className='fs-16.25 text-navy mt-3 line-clamp-1 leading-22 font-semibold'>
                   {a.titulo}
                 </span>
-                <span className='fs-15 block leading-19.5 max-lg:line-clamp-2'>
+                <span className='fs-15 line-clamp-2 leading-19.5'>
                   <Linhas>{a.texto}</Linhas>
                 </span>
               </span>

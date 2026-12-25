@@ -62,7 +62,8 @@ export function Avancos({
   crianca,
   compacto = false,
 }: {
-  crianca?: string
+  /** Id da criança. */
+  crianca: string
   compacto?: boolean
 }) {
   const historico = useHistorico(crianca)

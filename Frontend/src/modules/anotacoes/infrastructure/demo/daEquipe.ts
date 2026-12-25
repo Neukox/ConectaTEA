@@ -4,12 +4,16 @@ import julianaDash2 from '~/assets/avatar/juliana-dash2.webp'
 import marianaPsi from '~/assets/avatar/mariana-psi.webp'
 import rafaelDash from '~/assets/avatar/rafael-dash.webp'
 import rafaelPsi from '~/assets/avatar/rafael-psi.webp'
-import type { Anotacao, ResumoDeAnotacao } from '../../domain/anotacao'
+import camila from '~/assets/avatar/camila-topo.webp'
+import juliana from '~/assets/avatar/juliana.webp'
+import mariana from '~/assets/avatar/mariana.webp'
+import rafael from '~/assets/avatar/rafael.webp'
+import type { Anotacao, Leitor, ResumoDeAnotacao } from '../../domain/anotacao'
 
 /** Anotações que o profissional vê: as dele e as da equipe. */
 export const anotacoesIniciais: Anotacao[] = [
   {
-    id: 1,
+    id: '1',
     autor: 'Mariana Silva',
     area: 'Psicóloga',
     foto: marianaPsi,
@@ -26,7 +30,7 @@ export const anotacoesIniciais: Anotacao[] = [
     ],
   },
   {
-    id: 2,
+    id: '2',
     autor: 'Rafael Costa',
     area: 'Terapeuta Ocupacional',
     foto: rafaelPsi,
@@ -43,7 +47,7 @@ export const anotacoesIniciais: Anotacao[] = [
     ],
   },
   {
-    id: 3,
+    id: '3',
     autor: 'Fernanda Lima',
     area: 'Fonoaudióloga',
     foto: fernanda,
@@ -63,6 +67,7 @@ export const anotacoesIniciais: Anotacao[] = [
 
 export const ultimasDaEquipe: ResumoDeAnotacao[] = [
   {
+    id: '1',
     autor: 'Juliana Mendes',
     area: 'Fonoaudióloga',
     quando: 'Hoje  •  10:24',
@@ -73,6 +78,7 @@ export const ultimasDaEquipe: ResumoDeAnotacao[] = [
     ],
   },
   {
+    id: '2',
     autor: 'Rafael Costa',
     area: 'Terapeuta Ocupacional',
     quando: 'Hoje  •  09:15',
@@ -80,10 +86,18 @@ export const ultimasDaEquipe: ResumoDeAnotacao[] = [
     texto: ['Boa participação nas atividades de coordenação', 'motora fina.'],
   },
   {
+    id: '3',
     autor: 'Juliana Mendes',
     area: 'Fonoaudióloga',
     quando: '14/05  •  16:32',
     foto: julianaDash2,
     texto: ['Incluiu novas estratégias de linguagem na', 'rotina em casa.'],
   },
+]
+
+export const leitores: Leitor[] = [
+  { nome: 'Você', foto: camila },
+  { nome: 'Mariana, mãe', foto: mariana },
+  { nome: 'Rafael, T.O.', foto: rafael },
+  { nome: 'Juliana, fono', foto: juliana },
 ]

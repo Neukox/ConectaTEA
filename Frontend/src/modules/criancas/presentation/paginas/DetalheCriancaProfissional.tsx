@@ -1,10 +1,12 @@
 import { ArrowLeft, Clock, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
+import { useFocar } from '~/modules/foco'
 import { Folha, ResumoDoPassaporte, usePassaporte } from '~/modules/passaporte'
 import { rotas } from '~/shared/config/rotas'
 import { AppShell } from '~/shared/layout/AppShell'
 import { CapiProfissional } from '~/shared/layout/CapiMenu'
+import { chamar } from '~/shared/lib/chamar'
 import { cx } from '~/shared/lib/cx'
 import { useTitulo } from '~/shared/lib/useTitulo'
 import { Cartao, Selo } from '~/shared/ui'
@@ -13,7 +15,6 @@ import { GroupIcon, HeartIcon } from '~/shared/ui/icones'
 import { Painel } from '~/shared/ui/Painel'
 import { useAbas } from '~/shared/ui/useAbas'
 import { useFichaDaEquipe } from '../../application/useCriancas'
-import { chamar } from '../../domain/crianca'
 import { AgendaDaCrianca } from '../componentes/AgendaDaCrianca'
 import { AtalhosDaCrianca } from '../componentes/AtalhosDaCrianca'
 import { CicloDaCrianca } from '../componentes/CicloDaCrianca'
@@ -26,6 +27,7 @@ import { useJanelasDaFicha } from '../componentes/useJanelasDaFicha'
 export function DetalheCriancaProfissional() {
   const { crianca = '' } = useParams()
   const ficha = useFichaDaEquipe(crianca)
+  useFocar(ficha.id)
   useTitulo(ficha.nome)
   const nome = chamar(ficha)
   const passaporte = usePassaporte(ficha.id)
@@ -64,7 +66,9 @@ export function DetalheCriancaProfissional() {
         <ResumoDaCrianca
           ficha={ficha}
           aoAbrirPassaporte={
-            passaporte.length ? () => setPassaporteAberto(true) : undefined
+            passaporte.some(({ itens }) => itens.length)
+              ? () => setPassaporteAberto(true)
+              : undefined
           }
           aoEditar={editar}
         />

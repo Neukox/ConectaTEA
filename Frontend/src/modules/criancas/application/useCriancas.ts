@@ -26,7 +26,7 @@ export function useCriancas() {
 
 export function useCadastrarCrianca() {
   const repositorio = usePorta(portaDeCriancas)
-  return useComando(EQUIPE, (crianca: NovaCrianca) =>
+  return useComando(CRIANCAS, (crianca: NovaCrianca) =>
     repositorio.cadastrar(crianca),
   )
 }

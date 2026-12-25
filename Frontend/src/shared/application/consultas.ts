@@ -48,9 +48,13 @@ export function useComando<Entrada, Saida>(
     mutationKey: chave,
     mutationFn: ({ entrada }: Pedido<Entrada, Saida>) => executar(entrada),
     onSuccess: async (saida, { aoConcluir }) => {
+      // A mudança pode aparecer em outros módulos, como um número do painel: eles releem ao abrir.
+      await cliente.invalidateQueries({ refetchType: 'none' })
       await cliente.invalidateQueries({ queryKey: chave })
       aoConcluir?.(saida)
     },
+    // Uma parte da mudança pode ter dado certo antes da falha.
+    onError: () => cliente.invalidateQueries({ queryKey: chave }),
   })
   return (entrada: Entrada, aoConcluir?: (saida: Saida) => void) =>
     mutate({ entrada, aoConcluir })

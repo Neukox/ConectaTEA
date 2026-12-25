@@ -4,15 +4,25 @@ import {
   pontos,
   type Leitura,
 } from '~/modules/interpretador/domain'
-import type { Historico } from './historico'
+import { comparar, type Historico } from './historico'
+import { deslocar, SEM_COMPARACAO } from './leituras'
+
+const emAnotacoes = (n: number) => `${n} ${n === 1 ? 'anotação' : 'anotações'}`
 
 /** Leituras de "Sessões, anotações e progresso". */
-export function lerRelacao({
+export function lerRelacao(historico: Historico): Leitura[] {
+  const comparacao = comparar(historico)
+  return comparacao
+    ? deslocar(lerComparacao(comparacao.historico), comparacao.inicio)
+    : [SEM_COMPARACAO]
+}
+
+function lerComparacao({
   sessoes,
   anotacoes,
   geral: progresso,
   meses,
-}: Historico): Leitura[] {
+}: Historico<number>): Leitura[] {
   const fim = meses.length - 1
   const inicio = mesPorExtenso(meses[0]!)
   const ultimo = mesPorExtenso(meses[fim]!)
@@ -31,7 +41,9 @@ export function lerRelacao({
           foco: { serie: 'Progresso', mes: fim },
         },
         {
-          texto: `${maiuscula(mesPorExtenso(meses[topo]!))} teve mais sessões: ${sessoes[topo]}, com ${anotacoes[topo]} anotações.`,
+          texto: !sessoes[topo]
+            ? 'Nenhuma sessão foi registrada neste período.'
+            : `${maiuscula(mesPorExtenso(meses[topo]!))} teve mais sessões: ${sessoes[topo]}, com ${emAnotacoes(anotacoes[topo]!)}.`,
           foco: { serie: 'Sessões', mes: topo },
         },
       ],

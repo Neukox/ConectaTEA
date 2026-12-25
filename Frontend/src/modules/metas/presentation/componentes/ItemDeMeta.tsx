@@ -1,10 +1,12 @@
-import { CalendarDays, Cog, Pause, Play, Plus } from 'lucide-react'
+import { Activity, CalendarDays, Cog, Pause, Play, Plus } from 'lucide-react'
+import type { Tema } from '~/shared/domain/tema'
 import { cx } from '~/shared/lib/cx'
+import { diaResumido } from '~/shared/lib/datas'
 import { useTelaPequena } from '~/shared/lib/useTelaPequena'
 import { Barra, Etiqueta, Linhas, Selo, type Icone } from '~/shared/ui'
 import { GroupIcon, HeartIcon, HomeSolidIcon } from '~/shared/ui/icones'
 import { Numero } from '~/shared/ui/Numero'
-import type { Meta, TemaMeta } from '../../domain/meta'
+import type { Meta } from '../../domain/meta'
 import { temasDeMeta } from './temasDeMeta'
 
 const estiloStatus = {
@@ -13,11 +15,13 @@ const estiloStatus = {
   Concluída: { tom: 'azul', barra: 'bg-[#1767f5]' },
 } as const
 
-const iconeDaArea: Record<TemaMeta, Icone> = {
+const iconeDaArea: Record<Tema, Icone> = {
   comunicacao: Cog,
   rotina: HomeSolidIcon,
   social: GroupIcon,
   atencao: Cog,
+  regulacao: HeartIcon,
+  motora: Activity,
 }
 
 /** Corações curtos quando uma meta chega a 100%. */
@@ -59,6 +63,7 @@ export function ItemDeMeta({
   const pequena = useTelaPequena()
   const { tom, barra } = estiloStatus[meta.status]
   const IconeArea = iconeDaArea[meta.tema]
+  const prazo = diaResumido(meta.prazo)
   return (
     <li
       data-treino={posicao === 0 ? 'meta' : undefined}
@@ -83,6 +88,11 @@ export function ItemDeMeta({
         <p className='fs-15 lg:fs-16.25 mt-2 pr-44 leading-20 max-lg:line-clamp-2 lg:mt-3 lg:pr-0 lg:leading-21'>
           <Linhas>{meta.texto}</Linhas>
         </p>
+        {meta.status === 'Pausada' && meta.motivoDaPausa && (
+          <p className='fs-15 text-purple-strong mt-3 leading-20'>
+            Motivo da pausa: {meta.motivoDaPausa}
+          </p>
+        )}
         <p className='fs-15.25 rd-10 mt-7 hidden h-32 items-center gap-13 bg-[#eaf2fe] px-13 text-[#4b589f] lg:inline-flex'>
           <IconeArea className='size-19 text-[#3a489c]' />
           {meta.area}
@@ -102,7 +112,7 @@ export function ItemDeMeta({
             aria-hidden='true'
             className='size-18 text-[#39439c] lg:size-23'
           />
-          Prazo: {pequena ? meta.prazo.replace(/ de 20\d\d$/, '') : meta.prazo}
+          Prazo: {pequena ? prazo.replace(/ de 20\d\d$/, '') : prazo}
         </p>
         <p className='fs-15.75 text-ink mt-4 mb-3 flex items-center leading-24 lg:mt-8'>
           <strong className='text-navy font-bold'>
@@ -112,7 +122,7 @@ export function ItemDeMeta({
             />
           </strong>
           &nbsp;concluído
-          {meta.valor < 100 && (
+          {meta.podeEditar && meta.valor < 100 && (
             <button
               type='button'
               data-treino={posicao === 0 ? 'avancar-meta' : undefined}
@@ -141,7 +151,7 @@ export function ItemDeMeta({
         type='button'
         aria-label={`${meta.status === 'Pausada' ? 'Retomar' : 'Pausar'} ${meta.titulo}`}
         title={meta.status === 'Pausada' ? 'Retomar meta' : 'Pausar meta'}
-        hidden={meta.status === 'Concluída'}
+        hidden={!meta.podeEditar || meta.status === 'Concluída'}
         onClick={aoPausar}
         className='rd-12 border-line text-primary hover:border-primary absolute top-10 right-10 grid size-43 place-items-center border bg-white transition-colors lg:top-12 lg:right-14'
       >

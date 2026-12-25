@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { CriancaEmFoco } from '~/modules/foco'
 import { cx } from '~/shared/lib/cx'
 import { destacar } from '~/shared/lib/destaque'
 import {
@@ -11,12 +12,18 @@ import {
 import { Painel } from '~/shared/ui/Painel'
 import { useAviso } from '~/shared/ui/useAviso'
 import { useCriarAnotacao } from '../../application/useAnotacoes'
-import type { Visibilidade } from '../../domain/anotacao'
+import { MINIMO_DE_LETRAS, type Visibilidade } from '../../domain/anotacao'
 import { QuemVe } from './QuemVe'
 
 const rascunho = 'Observação da sessão de hoje'
 
-export function NovaAnotacao({ aoFechar }: { aoFechar: () => void }) {
+export function NovaAnotacao({
+  crianca,
+  aoFechar,
+}: {
+  crianca: CriancaEmFoco
+  aoFechar: () => void
+}) {
   const criar = useCriarAnotacao()
   const avisar = useAviso()
   const [visibilidade, setVisibilidade] = useState<Visibilidade>('Privada')
@@ -24,7 +31,7 @@ export function NovaAnotacao({ aoFechar }: { aoFechar: () => void }) {
   return (
     <Painel
       titulo='Nova anotação'
-      subtitulo='Registre o que você observou sobre o Lucas.'
+      subtitulo={`Registre o que você observou sobre ${crianca.o}.`}
       aoFechar={aoFechar}
       rodape={
         <Salvar form='nova-anotacao'>
@@ -39,6 +46,7 @@ export function NovaAnotacao({ aoFechar }: { aoFechar: () => void }) {
         aoEnviar={(d) => {
           criar(
             {
+              crianca: crianca.id,
               titulo: d.titulo!.trim(),
               conteudo: conteudo.trim(),
               visibilidade,
@@ -68,6 +76,7 @@ export function NovaAnotacao({ aoFechar }: { aoFechar: () => void }) {
               <textarea
                 id={id}
                 required
+                minLength={MINIMO_DE_LETRAS}
                 maxLength={2000}
                 value={conteudo}
                 onChange={(e) => setConteudo(e.target.value)}
@@ -80,6 +89,7 @@ export function NovaAnotacao({ aoFechar }: { aoFechar: () => void }) {
           )}
         </Rotulado>
         <QuemVe
+          crianca={crianca.id}
           valor={visibilidade}
           aoMudar={setVisibilidade}
         />

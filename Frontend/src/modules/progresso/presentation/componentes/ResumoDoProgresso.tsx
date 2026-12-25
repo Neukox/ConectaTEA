@@ -1,6 +1,6 @@
 import { Star } from 'lucide-react'
 import { Link } from 'react-router'
-import lucas from '~/assets/avatar/lucas-progresso.webp'
+import { retratoNa, type CriancaEmFoco } from '~/modules/foco'
 import { rotas } from '~/shared/config/rotas'
 import { cx } from '~/shared/lib/cx'
 import {
@@ -41,6 +41,8 @@ function PausaIcon({ className }: { className?: string }) {
 const indicadores: Array<{
   de: keyof IndicadoresDeProgresso
   rotulo: string
+  /** Quando há só uma. */
+  um?: string
   icone: Icone
   tom: Tom
   fundo: string
@@ -68,7 +70,8 @@ const indicadores: Array<{
   },
   {
     de: 'pausadas',
-    rotulo: 'Meta pausada',
+    rotulo: 'Metas pausadas',
+    um: 'Meta pausada',
     icone: PausaIcon,
     tom: 'ambar',
     fundo: 'from-[#fff8e8] to-[#fff4dd]',
@@ -77,8 +80,10 @@ const indicadores: Array<{
 
 /** A criança e os indicadores do período. */
 export function ResumoDoProgresso({
+  crianca,
   numeros,
 }: {
+  crianca: CriancaEmFoco
   numeros: IndicadoresDeProgresso
 }) {
   return (
@@ -88,15 +93,17 @@ export function ResumoDoProgresso({
         className='animate-surgir flex items-center gap-20 p-14 max-lg:hidden lg:h-128 lg:py-0 lg:pl-16'
       >
         <Avatar
-          src={lucas}
+          src={retratoNa(crianca, 'progresso')}
           className='size-104'
         />
         <div>
-          <h2 className='fs-22.25 leading-27'>Lucas Silva</h2>
-          <p className='fs-16.75 leading-25'>8 anos</p>
-          <p className='fs-14.75 mt-2 leading-22'>
-            em acompanhamento desde jan/2025
-          </p>
+          <h2 className='fs-22.25 leading-27'>{crianca.nome}</h2>
+          <p className='fs-16.75 leading-25'>{crianca.anos} anos</p>
+          {crianca.desde && (
+            <p className='fs-14.75 mt-2 leading-22'>
+              em acompanhamento desde {crianca.desde}
+            </p>
+          )}
         </div>
       </Cartao>
       <Cartao
@@ -121,7 +128,7 @@ export function ResumoDoProgresso({
               <Numero valor={numeros[i.de]} />
             </span>
             <span className='fs-13.5 lg:fs-14.75 block leading-17 text-[#3a458f] lg:leading-20 lg:whitespace-nowrap'>
-              {i.rotulo}
+              {(numeros[i.de] === 1 && i.um) || i.rotulo}
             </span>
             <SetaCircular className='absolute top-44 right-15 size-33 max-lg:hidden' />
           </Link>

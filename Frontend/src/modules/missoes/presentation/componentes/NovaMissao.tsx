@@ -1,6 +1,10 @@
 import { useState } from 'react'
+import type { CriancaEmFoco } from '~/modules/foco'
+import { useMetas } from '~/modules/metas'
+import { rotas } from '~/shared/config/rotas'
 import { cx } from '~/shared/lib/cx'
 import { destacar } from '~/shared/lib/destaque'
+import { BotaoLink } from '~/shared/ui'
 import {
   campo,
   Entrada,
@@ -19,20 +23,44 @@ import {
 const emBranco = { titulo: '', quando: '', passos: ['', '', ''], porque: '' }
 
 /** Começa de um modelo pronto e deixa tudo editável antes do envio. */
-export function NovaMissao({ aoFechar }: { aoFechar: () => void }) {
-  const missao = useMissaoAtual()
+export function NovaMissao({
+  crianca,
+  aoFechar,
+}: {
+  crianca: CriancaEmFoco
+  aoFechar: () => void
+}) {
+  const missao = useMissaoAtual(crianca.id)
   const modelos = useModelosDeMissao()
   const enviar = useEnviarMissao()
   const avisar = useAviso()
-  const opcoes = [...modelos.filter((m) => m.titulo !== missao.titulo), null]
+  const opcoes = [...modelos.filter((m) => m.titulo !== missao?.titulo), null]
   const [escolha, setEscolha] = useState(0)
-  const metas = [...new Set(modelos.map((m) => m.meta))]
-  const base = opcoes[escolha] ?? { ...emBranco, meta: metas[0] }
+  const metas = useMetas(crianca.id).filter((m) => m.status !== 'Concluída')
+  const modelo = opcoes[escolha]
+  const base = modelo ?? emBranco
+  const metaSugerida = metas.find((m) => m.tema === modelo?.tema) ?? metas[0]
+  if (!metaSugerida)
+    return (
+      <Painel
+        titulo='Primeiro, uma meta'
+        subtitulo='Toda missão treina uma meta em aberto da criança.'
+        aoFechar={aoFechar}
+        largura='sm:max-w-460'
+      >
+        <BotaoLink
+          to={rotas.prof.metas}
+          className='fs-17 rd-15 mt-8 mb-16 h-54 w-full'
+        >
+          Criar uma meta
+        </BotaoLink>
+      </Painel>
+    )
 
   return (
     <Painel
       titulo='Nova missão'
-      subtitulo='Para Lucas Silva, até domingo.'
+      subtitulo={`Para ${crianca.nome}, até domingo.`}
       aoFechar={aoFechar}
       largura='sm:max-w-620'
       rodape={<Salvar form='nova-missao'>Enviar para a família</Salvar>}
@@ -67,8 +95,9 @@ export function NovaMissao({ aoFechar }: { aoFechar: () => void }) {
         aoEnviar={(d) => {
           enviar(
             {
+              crianca: crianca.id,
               titulo: d.titulo!.trim(),
-              meta: d.meta!,
+              meta: metas.find((m) => m.id === d.meta) ?? metaSugerida,
               quando: d.quando!.trim(),
               passos: [d.passo1!, d.passo2!, d.passo3!]
                 .map((p) => p.trim())
@@ -77,7 +106,7 @@ export function NovaMissao({ aoFechar }: { aoFechar: () => void }) {
             },
             ({ id }) => {
               destacar(`missao-${id}`)
-              avisar('Missão enviada para a família do Lucas.')
+              avisar(`Missão enviada para a família ${crianca.do}.`)
               aoFechar()
             },
           )
@@ -96,11 +125,16 @@ export function NovaMissao({ aoFechar }: { aoFechar: () => void }) {
               <select
                 id={id}
                 name='meta'
-                defaultValue={base.meta}
+                defaultValue={metaSugerida.id}
                 className={cx(campo, 'h-52')}
               >
                 {metas.map((m) => (
-                  <option key={m}>{m}</option>
+                  <option
+                    key={m.id}
+                    value={m.id}
+                  >
+                    {m.titulo}
+                  </option>
                 ))}
               </select>
             )}

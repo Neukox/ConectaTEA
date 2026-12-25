@@ -13,10 +13,10 @@ import {
 } from '~/shared/ui'
 import type { FichaDaFamilia } from '../../domain/ficha'
 
-const estilosDasSessoes = [
-  { cor: 'bg-[#e4f0ff] text-primary-strong', icone: UserRound },
-  { cor: 'bg-[#efe6ff] text-purple-strong', icone: MapPin },
-  { cor: 'bg-[#dcf8f2] text-teal-strong', icone: MapPin },
+const cores = [
+  'bg-[#e4f0ff] text-primary-strong',
+  'bg-[#efe6ff] text-purple-strong',
+  'bg-[#dcf8f2] text-teal-strong',
 ]
 
 export function SessoesDaCrianca({
@@ -59,10 +59,10 @@ export function SessoesDaCrianca({
       )}
       <ul className='mt-3 grid gap-5'>
         {ficha.sessoes.map((s, i) => {
-          const { cor, icone: Lugar } =
-            estilosDasSessoes[i % estilosDasSessoes.length]!
+          const cor = cores[i % cores.length]
+          const Lugar = s.online ? UserRound : MapPin
           return (
-            <li key={s.area}>
+            <li key={s.id}>
               <Link
                 to={rotas.resp.anotacoes}
                 className='group linha-interativa rd-14 border-line relative flex h-79 items-center border pr-5 pl-2'

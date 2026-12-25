@@ -1,7 +1,13 @@
 import { CalendarDays, ChevronLeft } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import lucas from '~/assets/avatar/lucas-metas.webp'
+import {
+  ComCriancaEmFoco,
+  retratoNa,
+  TrocarCrianca,
+  type CriancaEmFoco,
+} from '~/modules/foco'
+import { portaDoRelogio, usePorta } from '~/shared/application/portas'
 import { Capi } from '~/shared/capi/Capi'
 import { rotas } from '~/shared/config/rotas'
 import { AppShell } from '~/shared/layout/AppShell'
@@ -14,57 +20,89 @@ import { AbasMoveis } from '~/shared/ui/AbasMoveis'
 import { BarsIcon, LightbulbIcon, TargetIcon } from '~/shared/ui/icones'
 import { useAbas } from '~/shared/ui/useAbas'
 import { useAviso } from '~/shared/ui/useAviso'
-import { useAlterarMeta, useMetas } from '../../application/useMetas'
+import { useMetas, useMudarMeta } from '../../application/useMetas'
 import {
-  alternarPausa,
   avancar,
+  estaAtrasada,
   type Meta,
+  type Situacao,
   type StatusMeta,
 } from '../../domain/meta'
 import { FiltroDeMetas } from '../componentes/FiltroDeMetas'
 import { filtros } from '../componentes/filtros'
 import { ItemDeMeta } from '../componentes/ItemDeMeta'
 import { NovaMeta } from '../componentes/NovaMeta'
+import { PausarMeta } from '../componentes/PausarMeta'
 import { ProximosPrazos } from '../componentes/ProximosPrazos'
 import { ResumoDasMetas } from '../componentes/ResumoDasMetas'
 
 export function MetasProfissional() {
-  useTitulo('Metas do Lucas')
+  return (
+    <ComCriancaEmFoco
+      perfil='profissional'
+      titulo='Metas'
+    >
+      {(crianca) => <MetasDaCrianca crianca={crianca} />}
+    </ComCriancaEmFoco>
+  )
+}
+
+function MetasDaCrianca({ crianca }: { crianca: CriancaEmFoco }) {
+  useTitulo(`Metas ${crianca.do}`)
   const avisar = useAviso()
-  const metas = useMetas()
-  const alterar = useAlterarMeta()
+  const metas = useMetas(crianca.id)
+  const mudar = useMudarMeta()
+  const hoje = usePorta(portaDoRelogio).hoje()
   const destaque = useDestaque()
   const [filtro, setFiltro] = useState(0)
   const [criando, setCriando] = useState(false)
-  const [festa, setFesta] = useState<number | null>(null)
+  const [pausando, setPausando] = useState<Meta | null>(null)
+  const [festa, setFesta] = useState<string | null>(null)
   const abas = useAbas<'metas' | 'resumo' | 'prazos'>('metas')
   const contar = (st?: StatusMeta) =>
     metas.filter((m) => !st || m.status === st).length
   const status = filtros[filtro]?.status
   const visiveis = metas.filter((m) => !status || m.status === status)
 
-  function subirUmPasso({ id, titulo, valor, status }: Meta) {
-    const depois = avancar({ valor })
-    alterar({ id, ...depois }, () => {
-      const chegou = depois.status === 'Concluída'
-      if (chegou) setFesta(id)
-      avisar(
-        chegou
-          ? `Meta alcançada: ${titulo}!`
-          : `${titulo} agora está em ${depois.valor}%.`,
-        () => alterar({ id, valor, status }),
-      )
+  /** Muda a situação e oferece o caminho de volta. */
+  function mudarComDesfazer(
+    meta: Meta,
+    mudanca: Partial<Situacao>,
+    mensagem: string,
+  ) {
+    const depois = { ...meta, ...mudanca }
+    mudar({ meta, para: depois }, () => {
+      if (depois.status === 'Concluída') setFesta(meta.id)
+      avisar(mensagem, () => mudar({ meta: depois, para: meta }))
     })
   }
 
-  function pausarOuRetomar({ id, titulo, status }: Meta) {
-    alterar({ id, ...alternarPausa({ status }) }, () =>
-      avisar(
-        `${titulo} foi ${status === 'Pausada' ? 'retomada' : 'pausada'}.`,
-        () => alterar({ id, status }),
-      ),
+  function subirUmPasso(meta: Meta) {
+    const depois = avancar(meta)
+    mudarComDesfazer(
+      meta,
+      depois,
+      depois.status === 'Concluída'
+        ? `Meta alcançada: ${meta.titulo}!`
+        : `${meta.titulo} agora está em ${depois.valor}%.`,
     )
   }
+
+  function pausar(meta: Meta, motivoDaPausa: string) {
+    setPausando(null)
+    mudarComDesfazer(
+      meta,
+      { status: 'Pausada', motivoDaPausa },
+      `${meta.titulo} foi pausada.`,
+    )
+  }
+
+  const retomar = (meta: Meta) =>
+    mudarComDesfazer(
+      meta,
+      { status: 'Em andamento' },
+      `${meta.titulo} foi retomada.`,
+    )
 
   return (
     <AppShell
@@ -73,8 +111,8 @@ export function MetasProfissional() {
         <CapiProfissional
           icone='lampada'
           linhas={[
-            'As metas ajudam o',
-            'Lucas a desenvolver',
+            'As metas ajudam',
+            `${crianca.o} a desenvolver`,
             'novas habilidades',
             'passo a passo!',
           ]}
@@ -96,12 +134,12 @@ export function MetasProfissional() {
           </Link>
           <div className='animate-surgir flex items-center gap-14 lg:mt-6 lg:gap-20 lg:pl-3'>
             <Avatar
-              src={lucas}
+              src={retratoNa(crianca, 'metas')}
               className='size-58 lg:size-88'
             />
             <div>
               <h1 className='titulo-pagina fs-36.5 leading-43 font-extrabold tracking-[-0.022em]'>
-                Metas do Lucas
+                Metas {crianca.do}
               </h1>
               <p className='subtitulo-pagina fs-18.75 mt-1 leading-25'>
                 Planeje, acompanhe e registre o desenvolvimento das metas.
@@ -109,6 +147,7 @@ export function MetasProfissional() {
             </div>
           </div>
 
+          <TrocarCrianca className='mt-14 mb-0 lg:mt-16' />
           <AbasMoveis
             rotulo='Partes da página'
             className='mt-14'
@@ -138,7 +177,7 @@ export function MetasProfissional() {
               className='sr-only'
               role='status'
             >
-              Mostrando {visiveis.length} metas de exemplo
+              Mostrando {visiveis.length} metas
             </p>
             <ul className='grid gap-13'>
               {visiveis.map((m, i) => (
@@ -149,12 +188,18 @@ export function MetasProfissional() {
                   nova={destaque === `meta-${m.id}`}
                   emFesta={festa === m.id}
                   aoAvancar={() => subirUmPasso(m)}
-                  aoPausar={() => pausarOuRetomar(m)}
+                  aoPausar={() =>
+                    m.status === 'Pausada' ? retomar(m) : setPausando(m)
+                  }
                 />
               ))}
             </ul>
             {visiveis.length === 0 && (
-              <EstadoVazio>Nenhuma meta neste status.</EstadoVazio>
+              <EstadoVazio>
+                {metas.length
+                  ? 'Nenhuma meta neste status.'
+                  : 'A primeira meta aparece aqui depois de “Nova meta”.'}
+              </EstadoVazio>
             )}
           </Cartao>
         </div>
@@ -163,9 +208,13 @@ export function MetasProfissional() {
           <ResumoDasMetas
             className={abas.em('resumo')}
             contar={contar}
+            atrasadas={metas.filter((m) => estaAtrasada(m, hoje)).length}
           />
 
-          <ProximosPrazos className={abas.em('prazos')} />
+          <ProximosPrazos
+            crianca={crianca.id}
+            className={abas.em('prazos')}
+          />
 
           <Cartao
             className={cx(
@@ -192,7 +241,19 @@ export function MetasProfissional() {
           </Cartao>
         </div>
       </div>
-      {criando && <NovaMeta aoFechar={() => setCriando(false)} />}
+      {criando && (
+        <NovaMeta
+          crianca={crianca.id}
+          aoFechar={() => setCriando(false)}
+        />
+      )}
+      {pausando && (
+        <PausarMeta
+          titulo={pausando.titulo}
+          aoPausar={(motivo) => pausar(pausando, motivo)}
+          aoFechar={() => setPausando(null)}
+        />
+      )}
     </AppShell>
   )
 }

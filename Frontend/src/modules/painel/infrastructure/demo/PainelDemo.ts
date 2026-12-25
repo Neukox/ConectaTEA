@@ -1,11 +1,14 @@
-import lucas from '~/assets/avatar/lucas-resp.webp'
 import type { ResumoDaEquipe, ResumoDaFamilia } from '../../domain/painel'
 import type { ServicoDoPainel } from '../../domain/ServicoDoPainel'
 
-const daEquipe: ResumoDaEquipe = { criancas: 8, sessoesDaSemana: 5 }
+const daEquipe: ResumoDaEquipe = {
+  criancas: 8,
+  sessoesDaSemana: 5,
+  notaDasNotificacoes: 'nas últimas 24 horas',
+  periodos: ['Últimos 3 meses', 'Últimos 6 meses'],
+}
 
 const daFamilia: ResumoDaFamilia = {
-  crianca: { nome: 'Lucas Silva', anos: 8, foto: lucas },
   proximaSessao: {
     data: '2025-05-15',
     titulo: 'Sessão com fonoaudióloga',
@@ -15,6 +18,7 @@ const daFamilia: ResumoDaFamilia = {
   },
   atividades: [
     {
+      id: '1',
       tipo: 'anotacao',
       titulo: 'Nova anotação compartilhada por Dra. Camila Rocha',
       nota: 'Evolução na comunicação',
@@ -22,6 +26,7 @@ const daFamilia: ResumoDaFamilia = {
       hora: '10:23',
     },
     {
+      id: '2',
       tipo: 'sessao',
       titulo: 'Sessão realizada com Dra. Juliana Mendes',
       nota: 'Fonoaudiologia',
@@ -29,6 +34,7 @@ const daFamilia: ResumoDaFamilia = {
       hora: '16:40',
     },
     {
+      id: '3',
       tipo: 'meta',
       titulo: 'Meta atualizada por Rafael Costa',
       nota: 'Rotina e autonomia',
@@ -36,6 +42,7 @@ const daFamilia: ResumoDaFamilia = {
       hora: '11:15',
     },
     {
+      id: '4',
       tipo: 'progresso',
       titulo: 'Progresso compartilhado em Interação social',
       nota: '2 de 4 marcos concluídos',

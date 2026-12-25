@@ -5,7 +5,12 @@ import lucasDash from '~/assets/avatar/lucas-dash.webp'
 import pedroDash from '~/assets/avatar/pedro-dash.webp'
 import rafaelSessao from '~/assets/avatar/rafael-sessao.webp'
 import sofiaDash from '~/assets/avatar/sofia-dash.webp'
-import type { Sessao, SessaoDeHoje } from '../../domain/sessao'
+import lucasSessao from '~/assets/avatar/lucas-sessao.webp'
+import {
+  DURACAO_EM_MINUTOS,
+  type ProximaSessao,
+  type Sessao,
+} from '../../domain/sessao'
 
 const pessoas = {
   camila: { nome: 'Dra. Camila Rocha', area: 'Psicóloga', foto: camilaSessao },
@@ -21,12 +26,29 @@ const pessoas = {
   },
 }
 
+/** O que toda sessão da demonstração tem igual. */
+export const padrao = {
+  duracao: DURACAO_EM_MINUTOS,
+  nivel: 'TEA Nível 1',
+  online: false,
+  objetivos: [
+    'Trabalhar a comunicação funcional',
+    'Estimular a interação social',
+    'Praticar estratégias de regulação emocional',
+  ],
+  podeEditar: true,
+  podeRegistrar: true,
+}
+
 export const sessoesIniciais: Sessao[] = [
   {
-    id: 1,
+    ...padrao,
+    id: '1',
+    criancaId: 'lucas-silva',
     crianca: 'Lucas Silva',
     anos: 8,
     foto: lucasDash,
+    retrato: lucasSessao,
     data: '15/05/2025',
     dia: 'Hoje',
     hora: '10:00',
@@ -36,7 +58,9 @@ export const sessoesIniciais: Sessao[] = [
     status: 'Em andamento',
   },
   {
-    id: 2,
+    ...padrao,
+    id: '2',
+    criancaId: 'ana-clara',
     crianca: 'Ana Clara',
     anos: 6,
     foto: anaDash,
@@ -49,7 +73,9 @@ export const sessoesIniciais: Sessao[] = [
     status: 'Agendada',
   },
   {
-    id: 3,
+    ...padrao,
+    id: '3',
+    criancaId: 'pedro-santos',
     crianca: 'Pedro Santos',
     anos: 7,
     foto: pedroDash,
@@ -62,7 +88,9 @@ export const sessoesIniciais: Sessao[] = [
     status: 'Agendada',
   },
   {
-    id: 4,
+    ...padrao,
+    id: '4',
+    criancaId: 'sofia',
     crianca: 'Sofia',
     anos: 5,
     foto: sofiaDash,
@@ -75,7 +103,9 @@ export const sessoesIniciais: Sessao[] = [
     status: 'Agendada',
   },
   {
-    id: 5,
+    ...padrao,
+    id: '5',
+    criancaId: 'lucas-silva',
     crianca: 'Lucas Silva',
     anos: 8,
     foto: lucasDash,
@@ -88,7 +118,9 @@ export const sessoesIniciais: Sessao[] = [
     status: 'Agendada',
   },
   {
-    id: 6,
+    ...padrao,
+    id: '6',
+    criancaId: 'ana-clara',
     crianca: 'Ana Clara',
     anos: 6,
     foto: anaDash,
@@ -101,7 +133,9 @@ export const sessoesIniciais: Sessao[] = [
     status: 'Agendada',
   },
   {
-    id: 7,
+    ...padrao,
+    id: '7',
+    criancaId: 'pedro-santos',
     crianca: 'Pedro Santos',
     anos: 7,
     foto: pedroDash,
@@ -114,7 +148,9 @@ export const sessoesIniciais: Sessao[] = [
     status: 'Agendada',
   },
   {
-    id: 8,
+    ...padrao,
+    id: '8',
+    criancaId: 'sofia',
     crianca: 'Sofia',
     anos: 5,
     foto: sofiaDash,
@@ -128,29 +164,37 @@ export const sessoesIniciais: Sessao[] = [
   },
 ]
 
-export const sessoesDeHoje: SessaoDeHoje[] = [
+export const proximasSessoes: ProximaSessao[] = [
   {
+    id: '1',
+    agora: true,
     hora: '10:00',
     nome: 'Lucas Silva',
-    tipo: 'Sessão de acompanhamento',
+    descricao: 'Sessão de acompanhamento',
     foto: lucasDash,
   },
   {
+    id: '2',
+    agora: false,
     hora: '11:30',
     nome: 'Ana Clara',
-    tipo: 'Treino de habilidades sociais',
+    descricao: 'Treino de habilidades sociais',
     foto: anaDash,
   },
   {
+    id: '3',
+    agora: false,
     hora: '14:00',
     nome: 'Pedro',
-    tipo: 'Comunicação e linguagem',
+    descricao: 'Comunicação e linguagem',
     foto: pedroDash,
   },
   {
+    id: '4',
+    agora: false,
     hora: '16:00',
     nome: 'Sofia',
-    tipo: 'Regulação emocional',
+    descricao: 'Regulação emocional',
     foto: sofiaDash,
   },
 ]

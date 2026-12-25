@@ -1,16 +1,23 @@
 import { portaDoRelogio, usePorta } from '~/shared/application/portas'
+import type { Tema } from '~/shared/domain/tema'
 import { somarDias } from '~/shared/lib/datas'
 import { destacar } from '~/shared/lib/destaque'
 import { Entrada, Escolha, Formulario, Salvar } from '~/shared/ui/formulario'
 import { Painel } from '~/shared/ui/Painel'
 import { useAviso } from '~/shared/ui/useAviso'
 import { useCriarMeta } from '../../application/useMetas'
-import { areaDoTema, type TemaMeta } from '../../domain/meta'
+import { areaDoTema } from '../../domain/meta'
 
 /** Sugestão inicial: por volta de três meses. */
 const DIAS_PARA_O_PRAZO = 92
 
-export function NovaMeta({ aoFechar }: { aoFechar: () => void }) {
+export function NovaMeta({
+  crianca,
+  aoFechar,
+}: {
+  crianca: string
+  aoFechar: () => void
+}) {
   const criar = useCriarMeta()
   const hoje = usePorta(portaDoRelogio).hoje()
   const avisar = useAviso()
@@ -26,9 +33,10 @@ export function NovaMeta({ aoFechar }: { aoFechar: () => void }) {
         aoEnviar={(d) => {
           criar(
             {
+              crianca,
               titulo: d.titulo!.trim(),
               texto: d.texto!.trim(),
-              tema: d.tema as TemaMeta,
+              tema: d.tema as Tema,
               prazo: d.prazo!,
             },
             (meta) => {

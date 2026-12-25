@@ -7,28 +7,35 @@ import {
   type AnotacaoCompartilhada,
 } from '../../domain/anotacao'
 
-const alturas = ['lg:h-106', 'lg:h-112', 'lg:h-111', 'lg:h-104', 'lg:h-108']
+const alturas = [
+  'lg:min-h-106',
+  'lg:min-h-112',
+  'lg:min-h-111',
+  'lg:min-h-104',
+  'lg:min-h-108',
+]
 
 /** O que a família lê, com opção de ouvir o texto. */
 export function CartaoCompartilhado({
   anotacao,
-  primeira,
+  posicao,
   aberta,
   aoAlternar,
   voz,
 }: {
   anotacao: AnotacaoCompartilhada
-  primeira: boolean
+  /** Lugar na lista. */
+  posicao: number
   aberta: boolean
   aoAlternar: () => void
   voz: ReturnType<typeof useVoz>
 }) {
   return (
     <article
-      data-treino={primeira ? 'anotacao' : undefined}
+      data-treino={posicao === 0 ? 'anotacao' : undefined}
       className={cx(
         'group cartao rd-20 hover:shadow-lift relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-12 gap-y-6 p-14 transition-shadow lg:flex lg:flex-nowrap lg:gap-0 lg:py-0 lg:pr-18 lg:pl-18',
-        aberta ? 'lg:pb-16' : alturas[anotacao.id - 1],
+        aberta ? 'lg:pb-16' : alturas[posicao % alturas.length],
       )}
     >
       <Avatar
@@ -55,7 +62,7 @@ export function CartaoCompartilhado({
         <p
           className={cx(
             'fs-15.5 lg:fs-15 mt-2 leading-21 lg:mt-1 lg:leading-18.5',
-            !aberta && 'max-lg:line-clamp-2',
+            !aberta && 'line-clamp-2',
           )}
         >
           <Linhas>{anotacao.texto}</Linhas>

@@ -1,12 +1,29 @@
+export type Assunto =
+  | 'anotacao'
+  | 'sessao'
+  | 'meta'
+  | 'missao'
+  | 'passaporte'
+  /** A ficha: cadastro e círculo de cuidado. */
+  | 'crianca'
+
 interface Notificacao {
-  id: number
+  id: string
   dia: string
   hora: string
   lida: boolean
+  /** Do que ela trata, para abrir a tela certa. Sem isso, abre as anotações. */
+  sobre?: { assunto: Assunto; crianca: string }
 }
 
 export type TipoNotificacao =
-  'nova' | 'atualizada' | 'visibilidade' | 'removida' | 'sessao' | 'equipe'
+  | 'nova'
+  | 'atualizada'
+  | 'visibilidade'
+  | 'removida'
+  | 'sessao'
+  | 'meta'
+  | 'equipe'
 
 /** Trechos entre asteriscos aparecem em destaque, nos dois tipos de notificação. */
 export interface NotificacaoDaEquipe extends Notificacao {
@@ -17,7 +34,14 @@ export interface NotificacaoDaEquipe extends Notificacao {
 }
 
 export type TipoAviso =
-  'nova' | 'atualizada' | 'removida' | 'compartilhada' | 'privada'
+  | 'nova'
+  | 'atualizada'
+  | 'removida'
+  | 'compartilhada'
+  | 'privada'
+  | 'sessao'
+  | 'meta'
+  | 'equipe'
 
 export interface AvisoDaFamilia extends Notificacao {
   tipo: TipoAviso

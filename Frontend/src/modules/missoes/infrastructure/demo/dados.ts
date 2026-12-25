@@ -1,3 +1,4 @@
+import camila from '~/assets/avatar/camila-resp.webp'
 import type {
   DiaDaMissao,
   Missao,
@@ -19,7 +20,7 @@ export const semana = (respondidas: Resposta[] = []): DiaDaMissao[] =>
 export const modelos: ModeloDeMissao[] = [
   {
     titulo: 'Escolher o lanche',
-    meta: 'Comunicação funcional',
+    tema: 'comunicacao',
     quando: 'Na hora do lanche',
     passos: [
       'Mostre duas opções de lanche.',
@@ -30,7 +31,7 @@ export const modelos: ModeloDeMissao[] = [
   },
   {
     titulo: 'Guardar a mochila',
-    meta: 'Rotina e autonomia',
+    tema: 'rotina',
     quando: 'Ao chegar da escola',
     passos: [
       'Mostre o lugar da mochila.',
@@ -41,7 +42,7 @@ export const modelos: ModeloDeMissao[] = [
   },
   {
     titulo: 'A sua vez, a minha vez',
-    meta: 'Habilidades sociais',
+    tema: 'social',
     quando: 'Em uma brincadeira já conhecida',
     passos: [
       'Escolham um jogo curto.',
@@ -54,15 +55,19 @@ export const modelos: ModeloDeMissao[] = [
 ]
 
 export const missaoInicial: Missao = {
-  id: 1,
+  id: '1',
   ...modelos[0]!,
+  meta: 'Comunicação funcional',
   autor: 'Dra. Camila Rocha',
+  autorFoto: camila,
+  quemEscreveu: 'Mariana, mãe',
   dias: semana(['ajuda', 'ajuda', 'conseguiu']),
   hoje: QUINTA,
 }
 
 export const missoesAnteriores: MissaoAnterior[] = [
   {
+    id: '3',
     titulo: 'Bom dia com figuras',
     meta: 'Comunicação funcional',
     semana: '5 a 11 de maio',
@@ -70,6 +75,7 @@ export const missoesAnteriores: MissaoAnterior[] = [
     conseguiu: 2,
   },
   {
+    id: '2',
     titulo: 'Escovar os dentes em 4 passos',
     meta: 'Rotina e autonomia',
     semana: '28 de abril a 4 de maio',

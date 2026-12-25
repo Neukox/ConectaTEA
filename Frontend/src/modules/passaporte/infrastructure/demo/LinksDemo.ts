@@ -1,5 +1,5 @@
 import type { Relogio } from '~/shared/domain/relogio'
-import { emData, somarDias } from '~/shared/lib/datas'
+import { dataLonga, somarDias } from '~/shared/lib/datas'
 import {
   sortearCodigo,
   type Destino,
@@ -19,31 +19,27 @@ export class LinksDemo implements RepositorioDeLinks {
   }
 
   async listar() {
-    return this.links.filter((l) => !this.encerrados.has(l.codigo))
+    return this.links.filter((l) => !this.encerrados.has(l.id))
   }
 
-  async criar(destino: Destino, dias: number) {
+  async criar(_crianca: string, destino: Destino, dias: number) {
+    const codigo = sortearCodigo()
     const link: LinkDoPassaporte = {
-      codigo: sortearCodigo(),
+      id: codigo,
+      codigo,
+      final: codigo.slice(-4),
       destino,
-      ate: emData(somarDias(this.relogio.hoje(), dias)).toLocaleDateString(
-        'pt-BR',
-        {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-        },
-      ),
+      ate: dataLonga(somarDias(this.relogio.hoje(), dias)),
     }
     this.links = [link, ...this.links]
     return link
   }
 
-  async encerrar(codigo: string) {
-    this.encerrados.add(codigo)
+  async encerrar(_crianca: string, id: string) {
+    this.encerrados.add(id)
   }
 
-  async reativar(codigo: string) {
-    this.encerrados.delete(codigo)
+  async reativar(_crianca: string, id: string) {
+    this.encerrados.delete(id)
   }
 }

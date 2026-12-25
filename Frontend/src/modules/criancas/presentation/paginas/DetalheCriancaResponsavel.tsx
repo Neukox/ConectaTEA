@@ -1,18 +1,19 @@
 import { ArrowLeft, CalendarDays, UserRound } from 'lucide-react'
 import { Link, useParams } from 'react-router'
+import { useFocar } from '~/modules/foco'
 import { Avancos, ExplicarProgresso } from '~/modules/progresso'
 import { PedidosDeEntrada } from '~/modules/vinculos'
 import { rotas } from '~/shared/config/rotas'
 import { AppShell } from '~/shared/layout/AppShell'
 import { CapiResponsavel } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina, TituloCartao } from '~/shared/layout/Pagina'
+import { chamar } from '~/shared/lib/chamar'
 import { cx } from '~/shared/lib/cx'
 import { Cartao, Linhas, Selo } from '~/shared/ui'
 import { AbasMoveis } from '~/shared/ui/AbasMoveis'
 import { GroupIcon, HeartIcon, TargetIcon } from '~/shared/ui/icones'
 import { useAbas } from '~/shared/ui/useAbas'
 import { useFichaDaFamilia } from '../../application/useCriancas'
-import { chamar } from '../../domain/crianca'
 import { informacoesDe, linhasOuNaoInformado } from '../../domain/ficha'
 import { AtividadesCompartilhadas } from '../componentes/AtividadesCompartilhadas'
 import { CicloDaCrianca } from '../componentes/CicloDaCrianca'
@@ -25,6 +26,7 @@ import { useJanelasDaFicha } from '../componentes/useJanelasDaFicha'
 export function DetalheCriancaResponsavel() {
   const { crianca = '' } = useParams()
   const ficha = useFichaDaFamilia(crianca)
+  useFocar(ficha.id)
   const abas = useAbas<'progresso' | 'sessoes' | 'equipe' | 'dados'>(
     'progresso',
   )
@@ -107,7 +109,7 @@ export function DetalheCriancaResponsavel() {
                 </p>
               </div>
               <ExplicarProgresso
-                crianca={ficha.id}
+                crianca={{ id: ficha.id, o: chamar(ficha).o }}
                 className='mr-6 ml-auto max-lg:hidden'
               />
             </div>
@@ -118,7 +120,7 @@ export function DetalheCriancaResponsavel() {
               />
             </div>
             <ExplicarProgresso
-              crianca={ficha.id}
+              crianca={{ id: ficha.id, o: chamar(ficha).o }}
               className='fs-16 mt-12 h-50 w-full lg:hidden'
             />
           </Cartao>

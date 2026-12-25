@@ -1,7 +1,6 @@
 import { Check } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
-import { rotas } from '~/shared/config/rotas'
+import { useCriancaEmFoco } from '~/modules/foco'
 import { AppShell } from '~/shared/layout/AppShell'
 import { CapiResponsavel } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina } from '~/shared/layout/Pagina'
@@ -14,9 +13,14 @@ import { useAvisosDaFamilia } from '../../application/useNotificacoes'
 import { contarNaoLidas } from '../../domain/notificacao'
 import { ItemDeAviso } from '../componentes/ItemDeAviso'
 import { TiposDeAviso } from '../componentes/TiposDeAviso'
+import { useAbrir } from '../componentes/useAbrir'
 
 export function NotificacoesResponsavel() {
-  const navegar = useNavigate()
+  const abrir = useAbrir('responsavel')
+  const { criancas } = useCriancaEmFoco()
+  const [unica] = criancas
+  const daCrianca =
+    criancas.length === 1 && unica ? unica.do : 'das suas crianças'
   const avisar = useAviso()
   const { lista, marcarComoLida, marcarTodas, restaurar } = useAvisosDaFamilia()
   const [aba, setAba] = useState<'todas' | 'naoLidas' | 'lidas'>('todas')
@@ -34,7 +38,7 @@ export function NotificacoesResponsavel() {
             'Aqui você acompanha',
             'todas as novidades',
             'sobre as anotações',
-            'compartilhadas do Lucas',
+            `compartilhadas ${daCrianca}`,
             'e fica sempre por dentro',
             'do que está acontecendo!',
           ]}
@@ -44,7 +48,7 @@ export function NotificacoesResponsavel() {
       <div className='lg:pr-20 lg:pl-18'>
         <CabecalhoPagina
           titulo='Notificações'
-          subtitulo='Acompanhe as novidades sobre as anotações compartilhadas do Lucas.'
+          subtitulo={`Acompanhe as novidades sobre as anotações compartilhadas ${daCrianca}.`}
           tituloClassName='fs-45'
           subtituloClassName='fs-22'
           className='lg:h-120 lg:pt-23 lg:pl-18'
@@ -117,14 +121,14 @@ export function NotificacoesResponsavel() {
               {visiveis.length} notificações na lista
             </p>
             <ul className='mt-12 grid gap-8 lg:mt-24 lg:mr-0 lg:ml-2 lg:gap-14'>
-              {visiveis.map((n) => (
+              {visiveis.map((n, i) => (
                 <ItemDeAviso
                   key={n.id}
                   aviso={n}
-                  primeiro={n === visiveis[0]}
+                  posicao={i}
                   aoAbrir={() => {
                     marcarComoLida(n.id)
-                    navegar(rotas.resp.anotacoes)
+                    abrir(n)
                   }}
                 />
               ))}

@@ -41,31 +41,41 @@ export const historicoDoLucas: Historico = {
 export const resumoDoLucas: ResumoDoProgresso = {
   indicadores: { ativas: 12, emProgresso: 9, concluidas: 2, pausadas: 1 },
   metas: [
-    { nome: 'Comunicação funcional', area: 'comunicacao', valor: 80 },
-    { nome: 'Interação social', area: 'interacao', valor: 60 },
-    { nome: 'Autonomia nas rotinas', area: 'autonomia', valor: 40 },
-    { nome: 'Regulação emocional', area: 'regulacao', valor: 70 },
+    { id: '1', nome: 'Comunicação funcional', tema: 'comunicacao', valor: 80 },
+    { id: '2', nome: 'Interação social', tema: 'social', valor: 60 },
+    { id: '3', nome: 'Autonomia nas rotinas', tema: 'rotina', valor: 40 },
+    { id: '4', nome: 'Regulação emocional', tema: 'regulacao', valor: 70 },
   ],
   marcos: [
     {
+      id: '1',
       data: '10 fev 2025',
       texto: ['Iniciou uso de', 'frases de 3 palavras.'],
-      tipo: 'comunicacao',
+      tema: 'comunicacao',
     },
     {
+      id: '2',
       data: '28 fev 2025',
       texto: ['Demonstrou interesse', 'em brincar com colegas.'],
-      tipo: 'interacao',
+      tema: 'social',
     },
     {
+      id: '3',
       data: '20 mar 2025',
       texto: ['Realizou rotina do lanche', 'com menor apoio.'],
-      tipo: 'rotina',
+      tema: 'rotina',
     },
     {
+      id: '4',
       data: '05 mai 2025',
       texto: ['Utilizou estratégia', 'de respiração para', 'se acalmar.'],
-      tipo: 'regulacao',
+      tema: 'regulacao',
     },
+  ],
+  insight: [
+    'O Lucas tem mostrado um progresso consistente na',
+    'comunicação e nas habilidades sociais nos últimos meses!',
+    'Manter a prática nas sessões e registrar as conquistas',
+    'diárias ajuda a fortalecer ainda mais esse desenvolvimento.',
   ],
 }

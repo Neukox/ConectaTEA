@@ -1,41 +1,44 @@
-import { ArrowUpRight, ChevronUp } from 'lucide-react'
+import { ArrowUpRight, ChevronDown, ChevronUp, Minus } from 'lucide-react'
 import { TituloCartao } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
-import { Cartao, Linhas, Selo } from '~/shared/ui'
+import { Cartao, EstadoVazio, Linhas, Selo, type Icone } from '~/shared/ui'
 import { BarsIcon } from '~/shared/ui/icones'
 import type { Historico } from '../../domain/historico'
 import { avancoDe, recortar } from '../../domain/historico'
 
-/** Uma por habilidade, na mesma ordem do histórico. */
-const tendencias = [
+/** Na ordem das cores do gráfico. */
+const cores = [
   {
-    texto: ['Grande evolução', 'neste período'],
-    icone: ArrowUpRight,
     cor: 'text-[#8a22e8]',
     selo: 'bg-[#e2cdfd]',
     fundo: 'from-[#f1eefe] to-[#f7f3fe]',
   },
   {
-    texto: ['Evolução', 'consistente'],
-    icone: ChevronUp,
     cor: 'text-teal-strong',
     selo: 'bg-[#c3efe4]',
     fundo: 'from-[#e6f8f4] to-[#f1fbf9]',
   },
   {
-    texto: ['Progresso', 'contínuo'],
-    icone: ChevronUp,
     cor: 'text-primary-strong',
     selo: 'bg-[#c9e0ff]',
     fundo: 'from-[#e8f3fe] to-[#f1f8ff]',
   },
   {
-    texto: ['Avanços', 'significativos'],
-    icone: ArrowUpRight,
     cor: 'text-[#c25a00]',
     selo: 'bg-[#ffe0aa]',
     fundo: 'from-[#fff7e4] to-[#fffbf1]',
   },
+]
+
+/** Do maior avanço para o menor: vale a primeira faixa alcançada. */
+const faixas: Array<{ de: number; texto: string[]; icone: Icone }> = [
+  { de: 45, texto: ['Grande evolução', 'neste período'], icone: ArrowUpRight },
+  { de: 38, texto: ['Evolução', 'consistente'], icone: ChevronUp },
+  { de: 30, texto: ['Progresso', 'contínuo'], icone: ChevronUp },
+  { de: 15, texto: ['Avanços', 'significativos'], icone: ArrowUpRight },
+  { de: 1, texto: ['Primeiros', 'avanços'], icone: ChevronUp },
+  { de: 0, texto: ['No mesmo', 'ponto'], icone: Minus },
+  { de: -100, texto: ['Vale rever', 'com a equipe'], icone: ChevronDown },
 ]
 
 /** Comparação dos últimos três meses. */
@@ -46,7 +49,10 @@ export function Tendencias({
   className?: string
   historicoCompleto: Historico
 }) {
-  const ultimosTresMeses = recortar(historicoCompleto, 3)
+  const maiores = recortar(historicoCompleto, 3)
+    .habilidades.map((h) => ({ nome: h.nome, avanco: avancoDe(h) }))
+    .sort((a, b) => b.avanco - a.avanco)
+    .slice(0, cores.length)
   return (
     <Cartao
       className={cx(
@@ -68,12 +74,12 @@ export function Tendencias({
         titulo='Tendência dos últimos 3 meses'
       />
       <ul className='mt-10 grid grid-cols-2 gap-12 lg:-mr-5 lg:grid-cols-4'>
-        {tendencias.map((t, i) => {
-          const habilidade = ultimosTresMeses.habilidades[i]
-          if (!habilidade) return null
+        {maiores.map(({ nome, avanco }, i) => {
+          const t = cores[i]!
+          const faixa = faixas.find(({ de }) => avanco >= de)!
           return (
             <li
-              key={habilidade.nome}
+              key={nome}
               className={cx(
                 'rd-14 min-h-116 bg-gradient-to-br px-18 pt-12',
                 t.fundo,
@@ -89,26 +95,29 @@ export function Tendencias({
                     t.selo,
                   )}
                 >
-                  <t.icone
+                  <faixa.icone
                     className='size-17'
                     strokeWidth={3}
                   />
                 </span>
                 <span>
-                  +{avancoDe(habilidade)}{' '}
-                  <span className='fs-13.5 font-semibold'>pontos</span>
+                  {avanco > 0 && '+'}
+                  {avanco} <span className='fs-13.5 font-semibold'>pontos</span>
                 </span>
               </p>
               <h3 className='fs-14.75 text-ink mt-4 leading-21 font-medium whitespace-nowrap'>
-                {habilidade.nome}
+                {nome}
               </h3>
               <p className='fs-13.5 mt-4 leading-16'>
-                <Linhas>{t.texto}</Linhas>
+                <Linhas>{faixa.texto}</Linhas>
               </p>
             </li>
           )
         })}
       </ul>
+      {maiores.length === 0 && (
+        <EstadoVazio>As tendências começam com a primeira meta.</EstadoVazio>
+      )}
     </Cartao>
   )
 }

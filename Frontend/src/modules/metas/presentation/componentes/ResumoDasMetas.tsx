@@ -45,9 +45,11 @@ const resumo: Array<{
 export function ResumoDasMetas({
   className,
   contar,
+  atrasadas,
 }: {
   className?: string
   contar: (status?: StatusMeta) => number
+  atrasadas: number
 }) {
   return (
     <Cartao
@@ -95,7 +97,7 @@ export function ResumoDasMetas({
               </span>
               <span className='fs-32 text-navy leading-40 font-extrabold'>
                 {' '}
-                <Numero valor={r.status ? contar(r.status) : 0} />
+                <Numero valor={r.status ? contar(r.status) : atrasadas} />
               </span>
             </div>
           </li>

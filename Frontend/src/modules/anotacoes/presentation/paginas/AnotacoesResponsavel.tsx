@@ -1,9 +1,14 @@
 import { ChevronRight, Lightbulb } from 'lucide-react'
 import { useState } from 'react'
-import lucas from '~/assets/avatar/lucas-compart.webp'
+import {
+  ComCriancaEmFoco,
+  retratoNa,
+  TrocarCrianca,
+  type CriancaEmFoco,
+} from '~/modules/foco'
 import brilhos from '~/assets/decor/brilhos-resp.webp'
 import { Capi } from '~/shared/capi/Capi'
-import { rotas } from '~/shared/config/rotas'
+import { fichaDe } from '~/shared/config/rotas'
 import { AppShell } from '~/shared/layout/AppShell'
 import { CapiResponsavel } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina } from '~/shared/layout/Pagina'
@@ -15,12 +20,24 @@ import { CartaoCompartilhado } from '../componentes/CartaoCompartilhado'
 import { FiltrosDaFamilia } from '../componentes/FiltrosDaFamilia'
 
 export function AnotacoesResponsavel() {
-  const anotacoes = useAnotacoesCompartilhadas()
+  return (
+    <ComCriancaEmFoco
+      perfil='responsavel'
+      titulo='Anotações compartilhadas'
+    >
+      {(crianca) => <AnotacoesDaCrianca crianca={crianca} />}
+    </ComCriancaEmFoco>
+  )
+}
+
+function AnotacoesDaCrianca({ crianca }: { crianca: CriancaEmFoco }) {
+  const primeiroNome = crianca.nome.split(' ')[0]
+  const anotacoes = useAnotacoesCompartilhadas(crianca.id)
   const [busca, setBusca] = useState('')
   const [periodo, setPeriodo] = useState('')
   const [autor, setAutor] = useState('')
   const [tema, setTema] = useState('')
-  const [aberta, setAberta] = useState<number | null>(null)
+  const [aberta, setAberta] = useState<string | null>(null)
   const voz = useVoz()
 
   const visiveis = anotacoes.filter(
@@ -28,8 +45,7 @@ export function AnotacoesResponsavel() {
       contem([a.titulo, a.autor, ...a.texto].join(' '), busca) &&
       (!autor || a.autor === autor) &&
       (!tema || a.temas.some((t) => t.nome === tema)) &&
-      (!periodo ||
-        (periodo === 'maio' ? !a.dia.endsWith('/04') : a.dia.endsWith('/04'))),
+      (!periodo || a.mes === periodo),
   )
 
   return (
@@ -54,7 +70,7 @@ export function AnotacoesResponsavel() {
             <Linhas>
               {[
                 'Registros e observações dos profissionais sobre o desenvolvimento',
-                'de Lucas no ConectaTEA.',
+                `de ${primeiroNome} no ConectaTEA.`,
               ]}
             </Linhas>
           }
@@ -62,21 +78,22 @@ export function AnotacoesResponsavel() {
           subtituloClassName='fs-19 leading-22.25'
           className='lg:h-122 lg:pt-17 lg:pl-15'
         />
+        <TrocarCrianca className='lg:hidden' />
         <div className='relative'>
           <Cartao
             aria-label='Criança'
             className='animate-surgir flex items-center gap-12 px-18 py-8 max-lg:hidden lg:h-113 lg:w-641 lg:py-0'
           >
             <Avatar
-              src={lucas}
+              src={retratoNa(crianca, 'compartilhadas')}
               className='size-99'
             />
             <div>
-              <h2 className='fs-23.75 leading-30'>Lucas Silva</h2>
-              <p className='fs-17 leading-24'>8 anos</p>
+              <h2 className='fs-23.75 leading-30'>{crianca.nome}</h2>
+              <p className='fs-17 leading-24'>{crianca.anos} anos</p>
             </div>
             <BotaoLink
-              to={rotas.resp.crianca}
+              to={fichaDe('responsavel', crianca.id)}
               variante='suave'
               className='fs-16 ml-auto h-45 gap-12 rounded-full px-22 font-medium lg:w-157'
             >
@@ -110,7 +127,7 @@ export function AnotacoesResponsavel() {
                 <Linhas>
                   {[
                     'As anotações compartilhadas ajudam toda a família',
-                    'a acompanhar a evolução de Lucas e mantêm todos',
+                    `a acompanhar a evolução de ${primeiroNome} e mantêm todos`,
                     'no time de cuidado alinhados.',
                   ]}
                 </Linhas>
@@ -146,7 +163,7 @@ export function AnotacoesResponsavel() {
             >
               <CartaoCompartilhado
                 anotacao={a}
-                primeira={i === 0}
+                posicao={i}
                 aberta={aberta === a.id}
                 aoAlternar={() => setAberta((v) => (v === a.id ? null : a.id))}
                 voz={voz}
@@ -157,7 +174,9 @@ export function AnotacoesResponsavel() {
         {visiveis.length === 0 && (
           <Cartao>
             <EstadoVazio>
-              Nenhuma anotação encontrada com esses filtros.
+              {anotacoes.length
+                ? 'Nenhuma anotação encontrada com esses filtros.'
+                : 'Quando a equipe compartilhar uma anotação, ela aparece aqui.'}
             </EstadoVazio>
           </Cartao>
         )}

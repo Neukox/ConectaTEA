@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import {
+  MINIMO_DE_LETRAS,
   QuemVe,
   useCriarAnotacao,
   type Visibilidade,
@@ -20,7 +21,7 @@ import { Botao, type Icone } from '~/shared/ui'
 import { campo, Rotulado } from '~/shared/ui/formulario'
 import { Painel } from '~/shared/ui/Painel'
 import { useConcluirSessao } from '../../application/useSessoes'
-import { OBJETIVOS_DA_SESSAO, type Sessao } from '../../domain/sessao'
+import type { Sessao } from '../../domain/sessao'
 
 const humores: Array<{ rotulo: string; icone: Icone; cor: string }> = [
   { rotulo: 'Muito bem', icone: Laugh, cor: 'text-[#0b8a7f]' },
@@ -32,12 +33,17 @@ const etapas = ['Como foi?', 'O que foi trabalhado?', 'Quer anotar algo?']
 
 /** Registro da sessão em três perguntas, uma por vez. */
 export function RegistrarSessao({
-  sessao,
+  sessao: aberta,
+  aoFaltar,
   aoFechar,
 }: {
   sessao: Sessao
+  aoFaltar: () => void
   aoFechar: () => void
 }) {
+  // Ao concluir, a lista muda; esta janela continua falando da sessão que abriu.
+  const [sessao] = useState(aberta)
+  const { objetivos } = sessao
   const concluir = useConcluirSessao()
   const anotar = useCriarAnotacao()
   const [etapa, setEtapa] = useState(0)
@@ -46,12 +52,16 @@ export function RegistrarSessao({
   const [texto, setTexto] = useState('')
   const [visibilidade, setVisibilidade] = useState<Visibilidade>('Privada')
   const pronto = etapa === 3
+  const letras = texto.trim().length
+  const curto = letras > 0 && letras < MINIMO_DE_LETRAS
 
   function salvar() {
-    concluir(sessao.id, () => {
+    concluir({ id: sessao.id, comoFoi: humor, objetivos: feitos }, () => {
       destacar(`sessao-${sessao.id}`)
       if (texto.trim())
         anotar({
+          crianca: sessao.criancaId,
+          sessao: sessao.id,
           titulo: `Sessão de ${sessao.crianca}: ${humor.toLowerCase()}`,
           conteudo: texto.trim(),
           visibilidade,
@@ -95,7 +105,7 @@ export function RegistrarSessao({
             )}
             <Botao
               className='fs-17 rd-15 h-54 flex-1 gap-10'
-              disabled={etapa === 0 && !humor}
+              disabled={(etapa === 0 && !humor) || (etapa === 2 && curto)}
               onClick={() => (etapa < 2 ? setEtapa((e) => e + 1) : salvar())}
             >
               {etapa < 2 ? 'Continuar' : 'Concluir registro'}
@@ -171,6 +181,13 @@ export function RegistrarSessao({
                   {h.rotulo}
                 </button>
               ))}
+              <button
+                type='button'
+                onClick={aoFaltar}
+                className='fs-15.5 rd-14 text-primary-strong col-span-2 min-h-48 font-medium hover:bg-[#f2f8ff]'
+              >
+                A criança não veio
+              </button>
             </div>
           )}
           {etapa === 1 && (
@@ -179,7 +196,12 @@ export function RegistrarSessao({
               aria-label='Objetivos trabalhados'
               className='grid gap-10'
             >
-              {OBJETIVOS_DA_SESSAO.map((o) => {
+              {objetivos.length === 0 && (
+                <p className='fs-16 py-20 text-center leading-22'>
+                  Esta criança ainda não tem metas em andamento. Pode continuar.
+                </p>
+              )}
+              {objetivos.map((o) => {
                 const feito = feitos.includes(o)
                 return (
                   <button
@@ -233,7 +255,16 @@ export function RegistrarSessao({
                   />
                 )}
               </Rotulado>
+              {curto && (
+                <p
+                  role='status'
+                  className='fs-14.5 leading-19'
+                >
+                  Escreva um pouco mais: pelo menos {MINIMO_DE_LETRAS} letras.
+                </p>
+              )}
               <QuemVe
+                crianca={sessao.criancaId}
                 valor={visibilidade}
                 aoMudar={setVisibilidade}
               />
@@ -248,9 +279,12 @@ export function RegistrarSessao({
               <p className='fs-17 text-ink leading-24'>
                 Como foi:{' '}
                 <strong className='text-navy font-semibold'>{humor}</strong>
-                <br />
-                {feitos.length} de {OBJETIVOS_DA_SESSAO.length} objetivos
-                trabalhados
+                {objetivos.length > 0 && (
+                  <>
+                    <br />
+                    {feitos.length} de {objetivos.length} objetivos trabalhados
+                  </>
+                )}
               </p>
             </div>
           )}

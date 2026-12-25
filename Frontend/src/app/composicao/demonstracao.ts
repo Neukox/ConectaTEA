@@ -19,6 +19,8 @@ import {
   CriancasDaFamiliaDemo,
   CriancasDemo,
 } from '~/modules/criancas/infrastructure/demo/CriancasDemo'
+import { portaDaListaDeCriancas } from '~/modules/foco'
+import { ListaDemo } from '~/modules/foco/infrastructure/demo/ListaDemo'
 import { portaDeMetas } from '~/modules/metas'
 import { MetasDemo } from '~/modules/metas/infrastructure/demo/MetasDemo'
 import { portaDeMissoes } from '~/modules/missoes'
@@ -27,7 +29,12 @@ import { portaDeNotificacoes } from '~/modules/notificacoes'
 import { criarCaixasDemo } from '~/modules/notificacoes/infrastructure/demo/CaixaDemo'
 import { portaDoPainel } from '~/modules/painel'
 import { PainelDemo } from '~/modules/painel/infrastructure/demo/PainelDemo'
-import { portaDeLinks, portaDePassaporte } from '~/modules/passaporte'
+import {
+  portaDeLinks,
+  portaDePassaporte,
+  portaDoLeitorDePassaporte,
+} from '~/modules/passaporte'
+import { LeitorDemo } from '~/modules/passaporte/infrastructure/demo/LeitorDemo'
 import { LinksDemo } from '~/modules/passaporte/infrastructure/demo/LinksDemo'
 import { PassaporteDemo } from '~/modules/passaporte/infrastructure/demo/PassaporteDemo'
 import { portaDeProgresso } from '~/modules/progresso'
@@ -60,6 +67,8 @@ const profissional = {
  */
 export function dependenciasDeDemonstracao(): Ligacao[] {
   const cadastro = new CadastroDemo(relogio)
+  const links = new LinksDemo(relogio)
+  const passaporte = new PassaporteDemo()
   return [
     ligar(portaDoRelogio, relogio),
     ligar(portaDeAcesso, new AcessoDemo()),
@@ -68,15 +77,17 @@ export function dependenciasDeDemonstracao(): Ligacao[] {
     ligar(portaDeCirculos, new CirculosDemo()),
     ligar(portaDeCriancas, new CriancasDemo(relogio, cadastro)),
     ligar(portaDeCriancasDaFamilia, new CriancasDaFamiliaDemo(cadastro)),
-    ligar(portaDeLinks, new LinksDemo(relogio)),
+    ligar(portaDeLinks, links),
     ligar(portaDeMetas, new MetasDemo()),
     ligar(portaDeMissoes, new MissoesDemo(profissional.nome)),
     ligar(portaDeNotificacoes, criarCaixasDemo()),
-    ligar(portaDePassaporte, new PassaporteDemo()),
+    ligar(portaDePassaporte, passaporte),
     ligar(portaDeProgresso, new ProgressoDemo()),
     ligar(portaDeSessoes, new SessoesDemo(relogio, profissional)),
     ligar(portaDeVinculos, new VinculosDemo()),
+    ligar(portaDaListaDeCriancas, new ListaDemo()),
     ligar(portaDoCadastro, cadastro),
+    ligar(portaDoLeitorDePassaporte, new LeitorDemo(links, passaporte)),
     ligar(portaDoPainel, new PainelDemo()),
   ]
 }

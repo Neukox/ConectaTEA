@@ -1,12 +1,15 @@
 import { IdCard } from 'lucide-react'
 import { usePassaporte } from '~/modules/passaporte'
 import { rotas } from '~/shared/config/rotas'
+import { chamar } from '~/shared/lib/chamar'
 import { Avatar, BotaoLink, Cartao, Etiqueta } from '~/shared/ui'
-import { anosPorExtenso, chamar } from '../../domain/crianca'
+import { anosPorExtenso } from '../../domain/crianca'
 import type { FichaDaFamilia } from '../../domain/ficha'
 
 export function PerfilDaCrianca({ ficha }: { ficha: FichaDaFamilia }) {
-  const temPassaporte = usePassaporte(ficha.id).length > 0
+  const temPassaporte = usePassaporte(ficha.id).some(
+    ({ itens }) => itens.length > 0,
+  )
   return (
     <Cartao
       aria-label={ficha.nome}

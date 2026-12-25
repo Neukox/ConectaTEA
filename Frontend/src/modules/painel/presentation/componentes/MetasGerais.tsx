@@ -5,6 +5,7 @@ import { TituloCartao } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
 import { Cartao, Seletor, Selo } from '~/shared/ui'
 import { BarsSolidIcon, TargetIcon } from '~/shared/ui/icones'
+import { useResumoDaEquipe } from '../../application/usePainel'
 
 export function MetasGerais({
   className,
@@ -15,6 +16,7 @@ export function MetasGerais({
   contagem: ContagemDeMetas
   aoExplicar: () => void
 }) {
+  const { periodos } = useResumoDaEquipe()
   return (
     <Cartao
       className={cx('atraso-3 animate-surgir px-17 pt-9 pb-14', className)}
@@ -31,14 +33,17 @@ export function MetasGerais({
         }
         titulo='Progresso geral das metas'
         acao={
-          <Seletor
-            rotulo='Período do progresso'
-            className='h-36'
-            selectClassName='fs-13 rd-11 pl-10 !pr-28'
-          >
-            <option>Últimos 3 meses</option>
-            <option>Últimos 6 meses</option>
-          </Seletor>
+          periodos.length > 0 && (
+            <Seletor
+              rotulo='Período do progresso'
+              className='h-36'
+              selectClassName='fs-13 rd-11 pl-10 !pr-28'
+            >
+              {periodos.map((periodo) => (
+                <option key={periodo}>{periodo}</option>
+              ))}
+            </Seletor>
+          )
         }
       />
       <div className='mt-13 flex items-center justify-center gap-24 lg:justify-start lg:gap-34 lg:pl-26'>

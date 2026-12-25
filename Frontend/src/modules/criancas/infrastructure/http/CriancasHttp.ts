@@ -11,6 +11,7 @@ import type {
   CriancaDaApi,
   CriancaResumidaDaApi,
 } from './contrato'
+import { ATIVIDADES_NA_FICHA, lerNovidades } from './novidades'
 import {
   paraAlteracao,
   paraCadastro,
@@ -46,10 +47,11 @@ class LeituraDeCriancas {
     return this.api.ler<CriancaResumidaDaApi[]>('/criancas')
   }
 
-  protected lerFicha(id: string) {
+  protected lerFicha(id: string, atividades: number) {
     return Promise.all([
       this.api.ler<CriancaDaApi>(caminhoDe(id)),
       this.api.ler<CirculoDaApi>(`${caminhoDe(id)}/circulo`),
+      lerNovidades(this.api, id, atividades),
     ])
   }
 }
@@ -72,8 +74,8 @@ export class CriancasHttp
   }
 
   async obterFicha(id: string) {
-    const [crianca, circulo] = await this.lerFicha(id)
-    return paraFichaDaEquipe(crianca, circulo, this.contexto())
+    const partes = await this.lerFicha(id, ATIVIDADES_NA_FICHA.equipe)
+    return paraFichaDaEquipe(...partes, this.contexto())
   }
 }
 
@@ -87,8 +89,8 @@ export class CriancasDaFamiliaHttp
   }
 
   async obterFicha(id: string) {
-    const [crianca, circulo] = await this.lerFicha(id)
-    return paraFichaDaFamilia(crianca, circulo, this.contexto())
+    const partes = await this.lerFicha(id, ATIVIDADES_NA_FICHA.familia)
+    return paraFichaDaFamilia(...partes, this.contexto())
   }
 }
 

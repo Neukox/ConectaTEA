@@ -1,12 +1,19 @@
 import { CalendarDays, ChartSpline, Star } from 'lucide-react'
 import { useState, type ChangeEvent } from 'react'
+import {
+  ComCriancaEmFoco,
+  TrocarCrianca,
+  type CriancaEmFoco,
+} from '~/modules/foco'
 import { Interpretador } from '~/modules/interpretador'
 import { lerMissao, ResumoEmCasa, useMissaoAtual } from '~/modules/missoes'
+import { portaDoRelogio, usePorta } from '~/shared/application/portas'
 import { Capi } from '~/shared/capi/Capi'
 import { AppShell } from '~/shared/layout/AppShell'
 import { CapiProfissional } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
+import { diaMesAno, somarMeses } from '~/shared/lib/datas'
 import { Cartao, Linhas, Seletor } from '~/shared/ui'
 import { AbasMoveis } from '~/shared/ui/AbasMoveis'
 import { BarsIcon, LightbulbIcon, TargetIcon } from '~/shared/ui/icones'
@@ -28,14 +35,37 @@ import { SessoesEProgresso } from '../componentes/SessoesEProgresso'
 import { Tendencias } from '../componentes/Tendencias'
 
 export function ProgressoProfissional() {
+  return (
+    <ComCriancaEmFoco
+      perfil='profissional'
+      titulo='Progresso'
+    >
+      {(crianca) => <ProgressoDaCrianca crianca={crianca} />}
+    </ComCriancaEmFoco>
+  )
+}
+
+function ProgressoDaCrianca({ crianca }: { crianca: CriancaEmFoco }) {
   const abas = useAbas<'evolucao' | 'metas' | 'sessoes' | 'marcos'>('evolucao')
   const [periodo, setPeriodo] = useState<Periodo>(3)
   const [explicar, setExplicar] = useState<'evolucao' | 'relacao' | null>(null)
-  const missao = useMissaoAtual()
-  const historicoCompleto = useHistorico()
-  const { indicadores: numeros, metas, marcos } = useResumoDoProgresso()
+  const missao = useMissaoAtual(crianca.id)
+  const historicoCompleto = useHistorico(crianca.id)
+  const {
+    indicadores: numeros,
+    metas,
+    marcos,
+    insight,
+  } = useResumoDoProgresso(crianca.id)
+  const hoje = usePorta(portaDoRelogio).hoje()
   const historico = recortar(historicoCompleto, periodo)
-  const mesesLidos = historico.meses
+  const evolucao = lerEvolucao(
+    historico,
+    'profissional',
+    crianca.o,
+    missao ? lerMissao(missao, 'profissional') : undefined,
+  )
+  const subtituloDaLeitura = `${crianca.nome}, de ${historico.meses[0]} a ${historico.meses.at(-1)}`
   const escolher = {
     value: periodo,
     onChange: (e: ChangeEvent<HTMLSelectElement>) =>
@@ -57,7 +87,7 @@ export function ProgressoProfissional() {
     >
       <div className='lg:pr-32 lg:pl-23'>
         <CabecalhoPagina
-          titulo='Progresso do Lucas'
+          titulo={`Progresso ${crianca.do}`}
           subtitulo='Acompanhe aqui a evolução das metas, habilidades e marcos do desenvolvimento.'
           tituloClassName='fs-40.75'
           subtituloClassName='fs-20.5'
@@ -74,16 +104,22 @@ export function ProgressoProfissional() {
             className='h-52 max-w-full lg:w-389'
             selectClassName='fs-15.5 rd-16 border-white bg-white/90 pl-57 !pr-28 tracking-[-0.03em] shadow-card'
           >
-            <option value={3}>
-              Últimos 3 meses (15 fev 2025 - 15 mai 2025)
-            </option>
-            <option value={6}>
-              Últimos 6 meses (15 nov 2024 - 15 mai 2025)
-            </option>
+            {([3, 6] as const).map((meses) => (
+              <option
+                key={meses}
+                value={meses}
+              >
+                {`Últimos ${meses} meses (${diaMesAno(somarMeses(hoje, -meses))} - ${diaMesAno(hoje)})`}
+              </option>
+            ))}
           </Seletor>
         </div>
 
-        <ResumoDoProgresso numeros={numeros} />
+        <TrocarCrianca className='lg:mt-6' />
+        <ResumoDoProgresso
+          crianca={crianca}
+          numeros={numeros}
+        />
 
         <AbasMoveis
           rotulo='Partes do progresso'
@@ -148,29 +184,27 @@ export function ProgressoProfissional() {
               </span>
               <p className='fs-13.75 rd-18 mt-8 bg-[#eaf2ff] px-16 py-10 leading-16.5 lg:absolute lg:top-26 lg:right-30 lg:mt-0 lg:w-384 lg:px-26'>
                 <Linhas>
-                  {[
-                    'O Lucas tem mostrado um progresso consistente na',
-                    'comunicação e nas habilidades sociais nos últimos meses!',
-                    'Manter a prática nas sessões e registrar as conquistas',
-                    'diárias ajuda a fortalecer ainda mais esse desenvolvimento.',
+                  {insight ?? [
+                    evolucao[0]!.frases
+                      .slice(0, 2)
+                      .map((f) => f.texto)
+                      .join(' '),
                   ]}
                 </Linhas>
               </p>
             </Cartao>
           </div>
         </div>
-        <ResumoEmCasa className={cx('mt-12', abas.em('metas', 'evolucao'))} />
+        <ResumoEmCasa
+          crianca={crianca.id}
+          className={cx('mt-12', abas.em('metas', 'evolucao'))}
+        />
       </div>
       {explicar === 'evolucao' && (
         <Interpretador
           titulo='Evolução nas habilidades'
-          subtitulo={`Lucas Silva, de ${mesesLidos[0]} a ${mesesLidos.at(-1)}`}
-          leituras={lerEvolucao(
-            historico,
-            'profissional',
-            'Lucas',
-            lerMissao(missao, 'profissional'),
-          )}
+          subtitulo={subtituloDaLeitura}
+          leituras={evolucao}
           grafico={(foco) => (
             <EvolucaoHabilidades
               historico={historico}
@@ -184,7 +218,7 @@ export function ProgressoProfissional() {
       {explicar === 'relacao' && (
         <Interpretador
           titulo='Sessões, anotações e progresso'
-          subtitulo={`Lucas Silva, de ${mesesLidos[0]} a ${mesesLidos.at(-1)}`}
+          subtitulo={subtituloDaLeitura}
           leituras={lerRelacao(historico)}
           grafico={(foco) => (
             <SessoesEProgresso

@@ -51,7 +51,7 @@ export function AgendaDaCrianca({
       <ul className='mt-4 grid gap-4 lg:-mx-2'>
         {ficha.sessoes.map((s, i) => (
           <li
-            key={s.hora}
+            key={s.id}
             className='rd-14 border-line relative flex h-50 items-center border px-7'
           >
             <time

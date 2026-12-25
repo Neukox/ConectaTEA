@@ -7,8 +7,16 @@ import { contarRespostas } from '../../domain/missao'
 import { Trilha } from './Trilha'
 
 /** O que a família registrou nesta semana, ao lado dos gráficos da equipe. */
-export function ResumoEmCasa({ className }: { className?: string }) {
-  const missao = useMissaoAtual()
+export function ResumoEmCasa({
+  crianca,
+  className,
+}: {
+  /** Id da criança. */
+  crianca: string
+  className?: string
+}) {
+  const missao = useMissaoAtual(crianca)
+  if (!missao) return null
   const { total } = contarRespostas(missao)
   return (
     <Cartao
