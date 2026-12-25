@@ -1,16 +1,19 @@
 import {
+  ChartNoAxesColumn,
   ChartSpline,
   ClipboardCheck,
+  Eraser,
   Headphones,
   HousePlus,
   Target,
   TrendingUp,
+  UsersRound,
 } from 'lucide-react'
 import type { Perfil } from '~/shared/domain/perfil'
 import { cx } from '~/shared/lib/cx'
 import type { Icone } from '~/shared/ui'
 import type { IdDaCena } from '../conteudo/falas'
-import { licoes } from '../conteudo/roteiros'
+import { useLicoes } from '../licoes'
 import { Conexao } from './Conexao'
 
 const paraVoce: Record<
@@ -53,6 +56,24 @@ const paraVoce: Record<
   ],
 }
 
+const naSimulacao: typeof paraVoce.profissional = [
+  {
+    icone: UsersRound,
+    nome: 'Pessoas fictícias',
+    cor: 'bg-[#e1efff] text-primary-strong',
+  },
+  {
+    icone: ChartNoAxesColumn,
+    nome: 'Números fictícios',
+    cor: 'bg-[#f0e8ff] text-purple-strong',
+  },
+  {
+    icone: Eraser,
+    nome: 'Nada fica guardado',
+    cor: 'bg-[#ddf6f1] text-teal-strong',
+  },
+]
+
 /** O nome do Capi saindo de dentro da palavra. */
 function Nome() {
   return (
@@ -80,34 +101,37 @@ export function FalaDaCena({
   cena: { id: IdDaCena; fala: string }
   perfil: Perfil
 }) {
+  const licoes = useLicoes()
   return (
     <div className='animate-surgir w-full min-w-0 text-center lg:max-w-600'>
       {cena.id === 'nome' && <Nome />}
       {cena.id === 'conexao' && <Conexao />}
-      {cena.id === 'perfil' && (
+      {(cena.id === 'perfil' || cena.id === 'simulacao') && (
         <ul className='grid grid-cols-3 gap-10 sm:gap-16'>
-          {paraVoce[perfil].map((p, i) => (
-            <li
-              key={p.nome}
-              className='rd-22 animate-confirmar shadow-card grid content-start justify-items-center gap-12 bg-white px-8 py-18 sm:py-28'
-              style={{ animationDelay: `${500 + i * 1100}ms` }}
-            >
-              <span
-                className={cx(
-                  'baixa:size-48 grid size-60 place-items-center rounded-full sm:size-84',
-                  p.cor,
-                )}
+          {(cena.id === 'perfil' ? paraVoce[perfil] : naSimulacao).map(
+            (p, i) => (
+              <li
+                key={p.nome}
+                className='rd-22 animate-confirmar shadow-card grid content-start justify-items-center gap-12 bg-white px-8 py-18 sm:py-28'
+                style={{ animationDelay: `${500 + i * 1100}ms` }}
               >
-                <p.icone
-                  aria-hidden='true'
-                  className='size-31 sm:size-42'
-                />
-              </span>
-              <span className='fs-15.5 sm:fs-18.5 text-navy leading-[1.25] font-semibold'>
-                {p.nome}
-              </span>
-            </li>
-          ))}
+                <span
+                  className={cx(
+                    'baixa:size-48 grid size-60 place-items-center rounded-full sm:size-84',
+                    p.cor,
+                  )}
+                >
+                  <p.icone
+                    aria-hidden='true'
+                    className='size-31 sm:size-42'
+                  />
+                </span>
+                <span className='fs-15.5 sm:fs-18.5 text-navy leading-[1.25] font-semibold'>
+                  {p.nome}
+                </span>
+              </li>
+            ),
+          )}
         </ul>
       )}
       {cena.id === 'escolha' && (

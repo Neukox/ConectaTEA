@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Capi, type Gesto } from '~/shared/capi/Capi'
+import { useSimulacao } from '~/shared/application/simulacao'
 import type { Perfil } from '~/shared/domain/perfil'
 import { Marca } from '~/shared/layout/Marca'
 import { cx } from '~/shared/lib/cx'
@@ -8,11 +9,17 @@ import { useNarracao } from '~/shared/voz/useNarracao'
 import { Cena } from './Cena'
 import { ControlesDaApresentacao } from './componentes/ControlesDaApresentacao'
 import { FalaDaCena } from './componentes/FalaDaCena'
-import { apresentacao, type IdDaCena } from './conteudo/falas'
+import {
+  apresentacao,
+  apresentacaoDaSimulacao,
+  type IdDaCena,
+} from './conteudo/falas'
+import { SeloDeSimulacao } from './componentes/SeloDeSimulacao'
 import { BotaoVoz } from './partes'
 
 const gestos: Record<IdDaCena, Gesto> = {
   ola: 'acenar',
+  simulacao: 'explicar',
   nome: 'explicar',
   conexao: 'carinho',
   perfil: 'explicar',
@@ -29,7 +36,8 @@ export function Apresentacao({
   aoVisitar: () => void
   aoFechar: () => void
 }) {
-  const cenas = apresentacao[perfil]
+  const { ativa } = useSimulacao()
+  const cenas = (ativa ? apresentacaoDaSimulacao : apresentacao)[perfil]
   const [indice, setIndice] = useState(0)
   const { vozDoCapi } = usePreferencias()
   const cena = cenas[indice]!
@@ -58,6 +66,7 @@ export function Apresentacao({
           textoClassName='fs-21 ml-7'
           className='mr-auto'
         />
+        <SeloDeSimulacao className='max-sm:hidden' />
         <BotaoVoz />
         {!ultima && (
           <button

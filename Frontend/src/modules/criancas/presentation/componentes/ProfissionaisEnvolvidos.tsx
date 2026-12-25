@@ -18,6 +18,7 @@ export function ProfissionaisEnvolvidos({
 }) {
   return (
     <Cartao
+      data-treino='equipe-da-crianca'
       className={cx(
         'atraso-2 animate-surgir relative px-10 pt-9 pb-8 lg:min-h-258 lg:pb-0',
         className,

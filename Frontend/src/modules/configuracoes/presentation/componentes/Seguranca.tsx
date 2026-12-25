@@ -5,7 +5,7 @@ import { TituloCartao } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
 import { Botao, Cartao, Interruptor, Selo, type Icone } from '~/shared/ui'
 import { useEmBreve } from '~/shared/ui/useEmBreve'
-import { useConta } from '../../application/useConta'
+import { useDemonstracao } from '../../application/useConta'
 
 function LinhaSeguranca({
   icone,
@@ -38,7 +38,7 @@ function LinhaSeguranca({
 /** Senha, duas etapas e dispositivos. */
 export function Seguranca({ className }: { className?: string }) {
   const emBreve = useEmBreve()
-  const { demonstracao } = useConta()
+  const demonstracao = useDemonstracao()
   // Fora da demonstração nada finge estar ligado: as duas etapas ainda não existem.
   const [duasEtapas, setDuasEtapas] = useState(demonstracao)
   const [trocandoSenha, setTrocandoSenha] = useState(false)

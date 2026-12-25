@@ -85,6 +85,7 @@ export function EscolherAvisos({ className }: { className?: string }) {
 
   return (
     <Cartao
+      data-treino='escolher-avisos'
       className={cx('atraso-4 animate-surgir px-18 pt-7 pb-12', className)}
     >
       <div className='flex flex-wrap items-center gap-17'>

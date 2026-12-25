@@ -1,12 +1,18 @@
 import { ArrowRight } from 'lucide-react'
 import { Capi } from '~/shared/capi/Capi'
+import { useSimulacao } from '~/shared/application/simulacao'
+import { rotas } from '~/shared/config/rotas'
 import { usePreferencias } from '~/shared/lib/preferencias'
 import { Botao } from '~/shared/ui'
 import { Painel } from '~/shared/ui/Painel'
 import { useNarracao } from '~/shared/voz/useNarracao'
-import { despedida, licaoConcluida } from '../conteudo/falas'
-import { licoes, type Licao } from '../conteudo/roteiros'
-import { perfilDaLicao } from '../licoes'
+import {
+  despedida,
+  despedidaDaSimulacao,
+  licaoConcluida,
+} from '../conteudo/falas'
+import type { Licao } from '../conteudo/roteiros'
+import { perfilDaLicao, useLicoes } from '../licoes'
 import { ControlesDaFala, Legenda } from '../partes'
 import { Estrelas } from './Estrelas'
 
@@ -24,18 +30,27 @@ export function Conclusao({
   aoFechar: () => void
 }) {
   const perfil = perfilDaLicao(licao)
-  const lista = licoes[perfil]
+  const { ativa: simulando, sair } = useSimulacao()
+  const lista = useLicoes()[perfil]
   const prontas = lista.filter((m) => feitas.includes(m.id)).length
   const depois = lista.slice(lista.indexOf(licao) + 1).concat(lista)
   const proxima = visita
     ? undefined
     : depois.find((m) => !feitas.includes(m.id))
   const { vozDoCapi } = usePreferencias()
-  const fala = proxima ? licaoConcluida : despedida[perfil]
+  const adeus = simulando ? despedidaDaSimulacao : despedida[perfil]
+  const fala = proxima ? licaoConcluida : adeus
+  const convite = simulando && !proxima
   const narracao = useNarracao(fala, { ligada: vozDoCapi })
   return (
     <Painel
-      titulo={proxima ? 'Lição concluída!' : 'Treinamento concluído!'}
+      titulo={
+        proxima
+          ? 'Lição concluída!'
+          : simulando
+            ? 'Fim da visita!'
+            : 'Treinamento concluído!'
+      }
       subtitulo={
         proxima
           ? `Você completou “${licao.titulo}”.`
@@ -57,12 +72,24 @@ export function Conclusao({
               />
             </Botao>
           )}
+          {convite && (
+            <Botao
+              className='fs-17 rd-15 h-54'
+              onClick={() => sair(rotas.registro)}
+            >
+              Criar minha conta
+            </Botao>
+          )}
           <Botao
-            variante={proxima ? 'neutro' : 'primario'}
+            variante={proxima || convite ? 'neutro' : 'primario'}
             className='fs-16.5 rd-15 h-50'
             onClick={aoFechar}
           >
-            {proxima ? 'Continuar depois' : 'Usar o ConectaTEA'}
+            {proxima
+              ? 'Continuar depois'
+              : simulando
+                ? 'Continuar na simulação'
+                : 'Usar o ConectaTEA'}
           </Botao>
         </div>
       }
