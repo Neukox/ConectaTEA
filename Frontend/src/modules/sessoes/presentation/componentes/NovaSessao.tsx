@@ -22,7 +22,7 @@ export function NovaSessao({ aoFechar }: { aoFechar: () => void }) {
       <Formulario
         id='nova-sessao'
         aoEnviar={(d) => {
-          const crianca = criancas.find((c) => c.nome === d.crianca)
+          const crianca = criancas.find((c) => c.id === d.crianca)
           if (!crianca) return
           agendar(
             {
@@ -44,7 +44,12 @@ export function NovaSessao({ aoFechar }: { aoFechar: () => void }) {
           name='crianca'
         >
           {criancas.map((c) => (
-            <option key={c.nome}>{c.nome}</option>
+            <option
+              key={c.id}
+              value={c.id}
+            >
+              {c.nome}
+            </option>
           ))}
         </Escolha>
         <div className='grid grid-cols-2 gap-12'>

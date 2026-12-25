@@ -1,4 +1,13 @@
-import { BookOpen, Cake, House, IdCard, Mars, Pencil } from 'lucide-react'
+import {
+  BookOpen,
+  Cake,
+  House,
+  IdCard,
+  Mars,
+  Pencil,
+  UserRound,
+  Venus,
+} from 'lucide-react'
 import { cx } from '~/shared/lib/cx'
 import {
   Avatar,
@@ -9,9 +18,13 @@ import {
   type Icone,
   type Tom,
 } from '~/shared/ui'
-import { useEmBreve } from '~/shared/ui/useEmBreve'
-import { anosPorExtenso } from '../../domain/crianca'
+import { anosPorExtenso, chamar } from '../../domain/crianca'
 import type { FichaDaEquipe } from '../../domain/ficha'
+
+const iconeDoGenero: Record<string, Icone> = {
+  Masculino: Mars,
+  Feminino: Venus,
+}
 
 const resumoDe = (
   f: FichaDaEquipe,
@@ -32,7 +45,7 @@ const resumoDe = (
   {
     valor: f.genero,
     rotulo: 'Gênero',
-    icone: Mars,
+    icone: iconeDoGenero[f.genero] ?? UserRound,
     tom: 'azul',
     largura: 'lg:w-155',
   },
@@ -55,11 +68,13 @@ const resumoDe = (
 export function ResumoDaCrianca({
   ficha,
   aoAbrirPassaporte,
+  aoEditar,
 }: {
   ficha: FichaDaEquipe
-  aoAbrirPassaporte: () => void
+  /** Ausente quando a família ainda não montou o passaporte. */
+  aoAbrirPassaporte?: () => void
+  aoEditar: () => void
 }) {
-  const emBreve = useEmBreve()
   return (
     <Cartao
       aria-label='Resumo da criança'
@@ -77,70 +92,80 @@ export function ResumoDaCrianca({
           {anosPorExtenso(ficha.anos)}&nbsp; • &nbsp;{ficha.nascimento}
         </p>
         <div className='fs-14 lg:fs-15.25 mt-5 flex flex-wrap gap-6 lg:mt-13 lg:gap-12'>
-          <Etiqueta
-            tom='azul'
-            className='h-28 px-11 lg:h-34 lg:px-16'
-          >
-            {ficha.diagnostico}
-          </Etiqueta>
+          {ficha.diagnostico && (
+            <Etiqueta
+              tom='azul'
+              className='h-28 px-11 lg:h-34 lg:px-16'
+            >
+              {ficha.diagnostico}
+            </Etiqueta>
+          )}
           <Etiqueta
             tom='teal'
             className='h-28 px-11 lg:h-34 lg:px-15'
           >
             {ficha.status}
           </Etiqueta>
-          <Etiqueta
-            tom='roxo'
-            className='h-34 px-16 max-lg:hidden'
-          >
-            {ficha.escola}
-          </Etiqueta>
+          {ficha.escola && (
+            <Etiqueta
+              tom='roxo'
+              className='h-34 px-16 max-lg:hidden'
+            >
+              {ficha.escola}
+            </Etiqueta>
+          )}
         </div>
       </div>
       <ul className='lg:border-line hidden lg:absolute lg:top-29 lg:left-611 lg:flex lg:h-101 lg:flex-nowrap lg:items-end lg:border-l lg:pb-11 lg:pl-20'>
-        {resumoDe(ficha).map((r) => (
-          <li
-            key={r.rotulo}
-            className={cx('flex min-w-150 lg:min-w-0', r.largura)}
-          >
-            <Selo
-              tom={r.tom}
-              icone={r.icone}
-              className='mt-1 size-43'
-              strokeWidth={2}
-            />
-            <div className='ml-12 flex flex-col'>
-              <span className='fs-14.5 order-2 leading-21'>{r.rotulo}</span>
-              <span className='fs-15.75 text-navy leading-23 font-semibold whitespace-nowrap'>
-                {r.valor}
-              </span>
-            </div>
-          </li>
-        ))}
+        {resumoDe(ficha)
+          .filter((r) => r.valor)
+          .map((r) => (
+            <li
+              key={r.rotulo}
+              className={cx('flex min-w-150 lg:min-w-0', r.largura)}
+            >
+              <Selo
+                tom={r.tom}
+                icone={r.icone}
+                className='mt-1 size-43'
+                strokeWidth={2}
+              />
+              <div className='ml-12 flex flex-col'>
+                <span className='fs-14.5 order-2 leading-21'>{r.rotulo}</span>
+                <span className='fs-15.75 text-navy leading-23 font-semibold whitespace-nowrap'>
+                  {r.valor}
+                </span>
+              </div>
+            </li>
+          ))}
       </ul>
-      <Botao
-        variante='suave'
-        className='fs-15.5 rd-12 h-39 w-150 gap-13 max-lg:hidden lg:absolute lg:top-18 lg:right-18'
-        onClick={emBreve('Editar perfil')}
-      >
-        <Pencil
-          aria-hidden='true'
-          className='size-18'
-        />
-        Editar perfil
-      </Botao>
-      <Botao
-        variante='suave'
-        aria-label='Ler o passaporte do Lucas'
-        className='fs-15.5 rd-12 ml-auto h-44 shrink-0 gap-10 px-14 max-sm:w-44 max-sm:px-0 lg:absolute lg:top-18 lg:right-178 lg:h-39 lg:w-140'
-        onClick={aoAbrirPassaporte}
-      >
-        <IdCard
-          aria-hidden='true'
-          className='size-20'
-        />
-        <span className='max-sm:hidden'>Passaporte</span>
-      </Botao>
+      {ficha.podeEditar && (
+        <Botao
+          variante='suave'
+          className='fs-15.5 rd-12 h-39 w-150 gap-13 max-lg:hidden lg:absolute lg:top-18 lg:right-18'
+          onClick={aoEditar}
+        >
+          <Pencil
+            aria-hidden='true'
+            className='size-18'
+          />
+          Editar perfil
+        </Botao>
+      )}
+      {aoAbrirPassaporte && (
+        <Botao
+          variante='suave'
+          aria-label={`Ler o passaporte ${chamar(ficha).do}`}
+          className='fs-15.5 rd-12 ml-auto h-44 shrink-0 gap-10 px-14 max-sm:w-44 max-sm:px-0 lg:absolute lg:top-18 lg:right-178 lg:h-39 lg:w-140'
+          onClick={aoAbrirPassaporte}
+        >
+          <IdCard
+            aria-hidden='true'
+            className='size-20'
+          />
+          <span className='max-sm:hidden'>Passaporte</span>
+        </Botao>
+      )}
     </Cartao>
   )
 }

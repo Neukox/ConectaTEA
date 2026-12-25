@@ -1,11 +1,11 @@
 import { ArrowLeft, ArrowRight, Lock, Mail, UserRoundPlus } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import frase from '~/assets/art/login-frase.webp'
 import arte from '~/assets/art/login.webp'
 import fundo from '~/assets/bg/login.webp'
 import { CapiInterativo } from '~/shared/capi/CapiInterativo'
-import { painelDe, rotas } from '~/shared/config/rotas'
+import { rotas } from '~/shared/config/rotas'
 import { LinkPular } from '~/shared/layout/LinkPular'
 import { Marca } from '~/shared/layout/Marca'
 import { useTitulo } from '~/shared/lib/useTitulo'
@@ -21,6 +21,7 @@ import { BarsSolidIcon, GroupIcon, HeartIcon } from '~/shared/ui/icones'
 import { useAcesso } from '../../application/useAcesso'
 import { erroDeEmail, semErros, type Erros } from '../../domain/validacao'
 import { Campo } from '../componentes/Campo'
+import { useDestino } from '../useDestino'
 
 const beneficios: Array<{
   icone: Icone
@@ -57,7 +58,7 @@ const beneficios: Array<{
 export function Login() {
   useTitulo('Entrar')
   const navegar = useNavigate()
-  const { state } = useLocation() as { state: { voltarPara?: string } | null }
+  const { chegada, destinoDe } = useDestino()
   const { entrar: acessar, ocupado } = useAcesso()
   const [erros, setErros] = useState<Erros>({})
   const [email, setEmail] = useState('')
@@ -72,12 +73,12 @@ export function Login() {
     setErros(novos)
     if (!semErros(novos)) return
     acessar(
-      { email: email.trim(), senha: String(dados.get('senha')) },
-      (perfil) => {
-        const painel = painelDe[perfil]
-        const destino = state?.voltarPara
-        navegar(destino?.startsWith(painel) ? destino : painel)
+      {
+        email: email.trim(),
+        senha: String(dados.get('senha')),
+        lembrar: dados.has('lembrar'),
       },
+      (perfil) => navegar(destinoDe(perfil)),
     )
   }
 
@@ -189,6 +190,7 @@ export function Login() {
               <label className='fs-17.75 text-ink flex min-h-44 items-center gap-16'>
                 <input
                   type='checkbox'
+                  name='lembrar'
                   defaultChecked
                   className='accent-primary size-27'
                 />
@@ -218,6 +220,7 @@ export function Login() {
           </p>
           <BotaoLink
             to={rotas.registro}
+            state={chegada}
             variante='contorno'
             className='fs-19 rd-17 !border-primary mt-14 h-58 w-full gap-17 !border-2 lg:mt-22 lg:h-63'
           >

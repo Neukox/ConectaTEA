@@ -9,8 +9,13 @@ import {
 } from '~/modules/anotacoes/infrastructure/demo/AnotacoesDemo'
 import { portaDeAcesso } from '~/modules/autenticacao'
 import { AcessoDemo } from '~/modules/autenticacao/infrastructure/demo/AcessoDemo'
-import { portaDeCriancas, portaDeCriancasDaFamilia } from '~/modules/criancas'
 import {
+  portaDeCriancas,
+  portaDeCriancasDaFamilia,
+  portaDoCadastro,
+} from '~/modules/criancas'
+import {
+  CadastroDemo,
   CriancasDaFamiliaDemo,
   CriancasDemo,
 } from '~/modules/criancas/infrastructure/demo/CriancasDemo'
@@ -29,8 +34,11 @@ import { portaDeProgresso } from '~/modules/progresso'
 import { ProgressoDemo } from '~/modules/progresso/infrastructure/demo/ProgressoDemo'
 import { portaDeSessoes } from '~/modules/sessoes'
 import { SessoesDemo } from '~/modules/sessoes/infrastructure/demo/SessoesDemo'
-import { portaDeVinculos } from '~/modules/vinculos'
-import { VinculosDemo } from '~/modules/vinculos/infrastructure/demo/VinculosDemo'
+import { portaDeCirculos, portaDeVinculos } from '~/modules/vinculos'
+import {
+  CirculosDemo,
+  VinculosDemo,
+} from '~/modules/vinculos/infrastructure/demo/VinculosDemo'
 import {
   ligar,
   portaDoRelogio,
@@ -51,13 +59,15 @@ const profissional = {
  * basta trocar aqui o adaptador de um módulo: nenhuma tela muda.
  */
 export function dependenciasDeDemonstracao(): Ligacao[] {
+  const cadastro = new CadastroDemo(relogio)
   return [
     ligar(portaDoRelogio, relogio),
     ligar(portaDeAcesso, new AcessoDemo()),
     ligar(portaDeAnotacoes, new AnotacoesDemo(profissional)),
     ligar(portaDeAnotacoesCompartilhadas, new AnotacoesCompartilhadasDemo()),
-    ligar(portaDeCriancas, new CriancasDemo()),
-    ligar(portaDeCriancasDaFamilia, new CriancasDaFamiliaDemo()),
+    ligar(portaDeCirculos, new CirculosDemo()),
+    ligar(portaDeCriancas, new CriancasDemo(relogio, cadastro)),
+    ligar(portaDeCriancasDaFamilia, new CriancasDaFamiliaDemo(cadastro)),
     ligar(portaDeLinks, new LinksDemo(relogio)),
     ligar(portaDeMetas, new MetasDemo()),
     ligar(portaDeMissoes, new MissoesDemo(profissional.nome)),
@@ -66,6 +76,7 @@ export function dependenciasDeDemonstracao(): Ligacao[] {
     ligar(portaDeProgresso, new ProgressoDemo()),
     ligar(portaDeSessoes, new SessoesDemo(relogio, profissional)),
     ligar(portaDeVinculos, new VinculosDemo()),
+    ligar(portaDoCadastro, cadastro),
     ligar(portaDoPainel, new PainelDemo()),
   ]
 }

@@ -1,6 +1,6 @@
 import { CalendarDays, ChevronRight } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { rotas } from '~/shared/config/rotas'
+import { fichaDe } from '~/shared/config/rotas'
 import { cx } from '~/shared/lib/cx'
 import {
   Avatar,
@@ -12,7 +12,7 @@ import {
   type Tom,
 } from '~/shared/ui'
 import { BarsSolidIcon, DuoIcon } from '~/shared/ui/icones'
-import type { CriancaDaFamilia } from '../../domain/crianca'
+import { anosPorExtenso, type CriancaDaFamilia } from '../../domain/crianca'
 
 function Bloco({
   icone,
@@ -49,6 +49,9 @@ function Bloco({
   )
 }
 
+/** Quantos profissionais cabem no cartão. */
+const NO_CARTAO = 2
+
 /** Uma criança da família, com profissional e atividade recente. */
 export function CartaoDaFamilia({
   crianca,
@@ -57,6 +60,7 @@ export function CartaoDaFamilia({
   crianca: CriancaDaFamilia
   className?: string
 }) {
+  const outros = crianca.profissionais.length - NO_CARTAO
   return (
     <Cartao
       aria-label={crianca.nome}
@@ -75,11 +79,13 @@ export function CartaoDaFamilia({
             {crianca.nome}
           </h2>
           <p className='fs-15.5 lg:fs-20.5 leading-21 lg:leading-31'>
-            {crianca.anos} anos
+            {anosPorExtenso(crianca.anos)}
             <span className='lg:hidden'> · {crianca.acompanhamento}</span>
           </p>
           <p className='fs-15 text-primary-strong leading-21 font-medium lg:hidden'>
-            Novidade em {crianca.atualizacao}
+            {crianca.atualizacao
+              ? `Novidade em ${crianca.atualizacao}`
+              : 'Nenhuma novidade ainda'}
           </p>
         </div>
       </div>
@@ -101,7 +107,9 @@ export function CartaoDaFamilia({
         titulo='Última atualização'
         className='[&>div]:ml-20'
       >
-        <p className='fs-15 leading-25'>{crianca.atualizacao}</p>
+        {crianca.atualizacao && (
+          <p className='fs-15 leading-25'>{crianca.atualizacao}</p>
+        )}
         <p className='fs-14.25 mt-3 leading-20.5 lg:whitespace-nowrap'>
           <Linhas>{crianca.nota}</Linhas>
         </p>
@@ -113,7 +121,7 @@ export function CartaoDaFamilia({
         className='[&>div]:ml-18'
       >
         <ul className='mt-4 grid gap-5 lg:-ml-3'>
-          {crianca.profissionais.map(([nome, area]) => (
+          {crianca.profissionais.slice(0, NO_CARTAO).map(([nome, area]) => (
             <li
               key={nome}
               className='rd-10 h-52.5 border border-[#e6effd] bg-[#eff5ff] pt-6 pl-15 lg:w-178'
@@ -125,9 +133,14 @@ export function CartaoDaFamilia({
             </li>
           ))}
         </ul>
+        {outros > 0 && (
+          <p className='fs-14.5 leading-21'>
+            e mais {outros} {outros === 1 ? 'pessoa' : 'pessoas'}
+          </p>
+        )}
       </Bloco>
       <BotaoLink
-        to={rotas.resp.crianca}
+        to={fichaDe('responsavel', crianca.id)}
         variante='contorno'
         aria-label={`Ver detalhes de ${crianca.nome}`}
         className='fs-17 rd-17 group h-44 w-44 shrink-0 gap-14 font-medium after:absolute after:inset-0 max-lg:rounded-full lg:ml-auto lg:h-53 lg:w-165'

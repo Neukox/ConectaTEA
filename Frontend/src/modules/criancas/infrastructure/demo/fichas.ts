@@ -8,18 +8,22 @@ import marianaLista from '~/assets/avatar/mariana-lista.webp'
 import mariana from '~/assets/avatar/mariana.webp'
 import rafaelResp from '~/assets/avatar/rafael-resp.webp'
 import rafael from '~/assets/avatar/rafael.webp'
+import type { Cadastro } from '../../domain/cadastro'
 import type { FichaDaEquipe, FichaDaFamilia } from '../../domain/ficha'
 
 const comum = {
+  id: 'lucas-silva',
   nome: 'Lucas Silva',
   anos: 8,
   nascimento: '14/03/2017',
+  genero: 'Masculino',
   diagnostico: 'TEA - Nível 1',
   status: 'Em acompanhamento',
   serie: '2º ano',
   escola: 'Escola regular',
   cidade: 'São Paulo - SP',
   foto: lucas,
+  podeEditar: true,
   cuidado: [
     {
       nome: 'Mariana Silva',
@@ -50,7 +54,6 @@ const comum = {
 
 export const fichaDaEquipe: FichaDaEquipe = {
   ...comum,
-  genero: 'Masculino',
   observacoes: [
     'Interessa-se por dinossauros,',
     'responde bem a rotinas visuais',
@@ -178,4 +181,21 @@ export const fichaDaFamilia: FichaDaFamilia = {
       quando: '08/05  •  11:15',
     },
   ],
+}
+
+/** O cadastro de onde saem os textos da ficha do Lucas. */
+export const cadastroDoLucas: Cadastro = {
+  nome: 'Lucas Silva',
+  nascimento: '2017-03-14',
+  genero: 'Masculino',
+  diagnostico: 'TEA',
+  nivel: '1',
+  serie: '2º ano',
+  escola: 'Escola regular',
+  cidade: 'São Paulo',
+  uf: 'SP',
+  areas: ['Comunicação e linguagem', 'Interação social'],
+  interesses: ['Dinossauros', 'música', 'atividades lúdicas', 'jogos'],
+  observacoes:
+    'Interessa-se por dinossauros, responde bem a rotinas visuais e atividades lúdicas.',
 }

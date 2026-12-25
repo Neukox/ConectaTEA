@@ -2,7 +2,7 @@ import { CalendarDays } from 'lucide-react'
 import { rotas } from '~/shared/config/rotas'
 import { TituloCartao } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
-import { Avatar, Cartao, LinkSeta, Selo } from '~/shared/ui'
+import { Avatar, Cartao, EstadoVazio, LinkSeta, Selo } from '~/shared/ui'
 import type { FichaDaEquipe } from '../../domain/ficha'
 
 const coresDosHorarios = [
@@ -21,7 +21,7 @@ export function AgendaDaCrianca({
   return (
     <Cartao
       className={cx(
-        'atraso-4 animate-surgir px-14 pt-5 pb-9 lg:h-214',
+        'atraso-4 animate-surgir px-14 pt-5 pb-9 lg:min-h-214 lg:pb-7',
         className,
       )}
     >
@@ -45,6 +45,9 @@ export function AgendaDaCrianca({
           </LinkSeta>
         }
       />
+      {!ficha.sessoes.length && (
+        <EstadoVazio>Nenhuma sessão marcada.</EstadoVazio>
+      )}
       <ul className='mt-4 grid gap-4 lg:-mx-2'>
         {ficha.sessoes.map((s, i) => (
           <li

@@ -1,9 +1,33 @@
-/** Convite que o profissional envia para a família acompanhar a criança. */
+export type PapelNoCirculo = 'gestor' | 'responsavel' | 'profissional'
+
+/** O que se vê de um convite antes de aceitar: só o necessário para reconhecer a criança. */
 export interface Convite {
   codigo: string
+  papel: PapelNoCirculo
   crianca: { nome: string; anos: number; foto: string }
-  profissional: { nome: string; area: string; registro: string }
+  profissional: { nome: string; area: string; registro: string; foto?: string }
 }
+
+export interface Aceite {
+  codigo: string
+  parentesco: string
+  /** Declaração exigida de quem vai gerir o círculo. */
+  responsavelLegal: boolean
+}
+
+/** O convite por código aberto passa antes pelo responsável principal. */
+export type ResultadoDoVinculo = 'vinculado' | 'aguardando'
+
+export const PARENTESCOS = [
+  'Mãe',
+  'Pai',
+  'Avó',
+  'Avô',
+  'Tia',
+  'Tio',
+  'Responsável legal',
+  'Outro',
+]
 
 const FORMATO = /^CTEA-[A-Z0-9]{4}-[A-Z0-9]{4}$/
 

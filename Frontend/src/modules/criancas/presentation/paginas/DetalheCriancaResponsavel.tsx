@@ -1,6 +1,7 @@
 import { ArrowLeft, CalendarDays, UserRound } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import { Avancos, ExplicarProgresso } from '~/modules/progresso'
+import { PedidosDeEntrada } from '~/modules/vinculos'
 import { rotas } from '~/shared/config/rotas'
 import { AppShell } from '~/shared/layout/AppShell'
 import { CapiResponsavel } from '~/shared/layout/CapiMenu'
@@ -11,18 +12,25 @@ import { AbasMoveis } from '~/shared/ui/AbasMoveis'
 import { GroupIcon, HeartIcon, TargetIcon } from '~/shared/ui/icones'
 import { useAbas } from '~/shared/ui/useAbas'
 import { useFichaDaFamilia } from '../../application/useCriancas'
-import { informacoesDe } from '../../domain/ficha'
+import { chamar } from '../../domain/crianca'
+import { informacoesDe, linhasOuNaoInformado } from '../../domain/ficha'
 import { AtividadesCompartilhadas } from '../componentes/AtividadesCompartilhadas'
 import { CicloDaCrianca } from '../componentes/CicloDaCrianca'
+import { LapisDeEditar } from '../componentes/LapisDeEditar'
 import { PerfilDaCrianca } from '../componentes/PerfilDaCrianca'
 import { ProfissionaisEnvolvidos } from '../componentes/ProfissionaisEnvolvidos'
 import { SessoesDaCrianca } from '../componentes/SessoesDaCrianca'
+import { useJanelasDaFicha } from '../componentes/useJanelasDaFicha'
 
 export function DetalheCriancaResponsavel() {
   const { crianca = '' } = useParams()
   const ficha = useFichaDaFamilia(crianca)
   const abas = useAbas<'progresso' | 'sessoes' | 'equipe' | 'dados'>(
     'progresso',
+  )
+  const { editar, abrirCirculo, janelas } = useJanelasDaFicha(
+    ficha,
+    'responsavel',
   )
   return (
     <AppShell
@@ -62,6 +70,11 @@ export function DetalheCriancaResponsavel() {
           />
         </div>
 
+        <PedidosDeEntrada
+          crianca={ficha.id}
+          perfil='responsavel'
+          aoAbrir={abrirCirculo}
+        />
         <div className='grid lg:grid-cols-[571fr_767fr] lg:gap-11'>
           <PerfilDaCrianca ficha={ficha} />
           <AbasMoveis
@@ -77,7 +90,7 @@ export function DetalheCriancaResponsavel() {
           />
           <Cartao
             className={cx(
-              'atraso-1 animate-surgir px-9 pt-8 pb-8 lg:h-195',
+              'atraso-1 animate-surgir px-9 pt-8 pb-8 lg:min-h-195 lg:pb-6',
               abas.em('progresso'),
             )}
           >
@@ -93,12 +106,21 @@ export function DetalheCriancaResponsavel() {
                   Resumo dos avanços compartilhados pelos profissionais.
                 </p>
               </div>
-              <ExplicarProgresso className='mr-6 ml-auto max-lg:hidden' />
+              <ExplicarProgresso
+                crianca={ficha.id}
+                className='mr-6 ml-auto max-lg:hidden'
+              />
             </div>
             <div className='mt-10'>
-              <Avancos compacto />
+              <Avancos
+                compacto
+                crianca={ficha.id}
+              />
             </div>
-            <ExplicarProgresso className='fs-16 mt-12 h-50 w-full lg:hidden' />
+            <ExplicarProgresso
+              crianca={ficha.id}
+              className='fs-16 mt-12 h-50 w-full lg:hidden'
+            />
           </Cartao>
         </div>
 
@@ -106,7 +128,7 @@ export function DetalheCriancaResponsavel() {
           <div className='grid content-start gap-13'>
             <Cartao
               className={cx(
-                'atraso-1 animate-surgir px-10 pt-7 pb-14 lg:h-268',
+                'atraso-1 animate-surgir px-10 pt-7 pb-14 lg:min-h-268 lg:pb-8',
                 abas.em('dados'),
               )}
             >
@@ -121,11 +143,15 @@ export function DetalheCriancaResponsavel() {
                   />
                 }
                 titulo='Informações da criança'
+                acao={ficha.podeEditar && <LapisDeEditar aoEditar={editar} />}
               />
               <dl className='fs-14.5 mt-11 px-9'>
                 {[
                   ...informacoesDe(ficha),
-                  ['Interesses', ficha.interesses] as const,
+                  [
+                    'Interesses',
+                    linhasOuNaoInformado(ficha.interesses),
+                  ] as const,
                 ].map(([rotulo, valor]) => (
                   <div
                     key={rotulo}
@@ -140,6 +166,7 @@ export function DetalheCriancaResponsavel() {
               </dl>
             </Cartao>
             <ProfissionaisEnvolvidos
+              aoAbrirCirculo={abrirCirculo}
               className={abas.em('equipe')}
               ficha={ficha}
             />
@@ -159,7 +186,7 @@ export function DetalheCriancaResponsavel() {
               />
               <div>
                 <h2 className='fs-18.25 mt-5 leading-22'>
-                  Ciclo de cuidado do Lucas
+                  Ciclo de cuidado {chamar(ficha).do}
                 </h2>
                 <p className='fs-15 leading-22'>
                   Trabalho colaborativo para um desenvolvimento integral.
@@ -170,20 +197,25 @@ export function DetalheCriancaResponsavel() {
               <CicloDaCrianca
                 className='origin-top-left lg:scale-[0.962]'
                 ficha={ficha}
-                relacoes={[
-                  [
+                relacoes={{
+                  familia: [
                     'Compartilha',
                     'observações do dia a dia',
                     'e contexto familiar',
                   ],
-                  ['Recebe orientações', 'e acompanha', 'a evolução'],
-                  [
+                  psicologia: [
+                    'Recebe orientações',
+                    'e acompanha',
+                    'a evolução',
+                  ],
+                  terapia: [
                     'Trabalha habilidades',
                     'socioemocionais',
                     'e interação social',
                   ],
-                  ['Trabalha a comunicação', 'e linguagem'],
-                ]}
+                  fonoaudiologia: ['Trabalha a comunicação', 'e linguagem'],
+                  outra: ['Acompanha', 'o desenvolvimento'],
+                }}
               />
             </div>
           </Cartao>
@@ -200,6 +232,7 @@ export function DetalheCriancaResponsavel() {
           </div>
         </div>
       </div>
+      {janelas}
     </AppShell>
   )
 }

@@ -1,45 +1,90 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
+import { useUsuario } from '~/modules/autenticacao'
 import { rotas } from '~/shared/config/rotas'
+import type { Perfil } from '~/shared/domain/perfil'
+import { FalhaDoServidor } from '~/shared/application/FalhaDoServidor'
 import { AppShell } from '~/shared/layout/AppShell'
-import { CapiResponsavel } from '~/shared/layout/CapiMenu'
+import { CapiProfissional, CapiResponsavel } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
 import { Botao, BotaoLink, Cartao, Linhas } from '~/shared/ui'
 import { Explicacao } from '~/shared/ui/Explicacao'
-import { useConvite, useVincular } from '../../application/useVinculos'
-import { codigoValido } from '../../domain/convite'
+import {
+  useAceitarConvite,
+  useCodigoDeExemplo,
+  useConvite,
+} from '../../application/useVinculos'
+import {
+  codigoValido,
+  limparCodigo,
+  type ResultadoDoVinculo,
+} from '../../domain/convite'
 import { ConferirCrianca } from '../componentes/ConferirCrianca'
 import { Consentimento } from '../componentes/Consentimento'
 import { FormaDeVinculo } from '../componentes/FormaDeVinculo'
-import { InformarCodigo } from '../componentes/InformarCodigo'
+import {
+  InformarCodigo,
+  type SituacaoDoCodigo,
+} from '../componentes/InformarCodigo'
 import { QuemPodeVincular } from '../componentes/QuemPodeVincular'
 import { VinculoConfirmado } from '../componentes/VinculoConfirmado'
 
-export function VincularCrianca() {
+const FORMATO_DO_CODIGO = 'Use o formato CTEA-0000-0000, como está no convite.'
+
+function situacaoDe(
+  codigo: string,
+  { dado, falha }: { dado: unknown; falha: Error | null },
+): SituacaoDoCodigo {
+  if (!codigoValido(codigo))
+    return { tipo: codigo ? 'falha' : 'espera', texto: FORMATO_DO_CODIGO }
+  if (falha)
+    return {
+      tipo: 'falha',
+      texto:
+        falha instanceof FalhaDoServidor
+          ? falha.message
+          : 'Não deu para conferir agora. Confira a conexão e tente de novo.',
+    }
+  return dado
+    ? { tipo: 'encontrado' }
+    : { tipo: 'espera', texto: 'Conferindo o código…' }
+}
+
+function VincularCrianca({ perfil }: { perfil: Perfil }) {
   const navegar = useNavigate()
-  const convite = useConvite()
-  const vincular = useVincular()
-  const { crianca, profissional } = convite
+  const usuario = useUsuario(perfil)
+  const [parametros] = useSearchParams()
+  const exemplo = useCodigoDeExemplo()
   const [aba, setAba] = useState<'codigo' | 'qr'>('codigo')
-  const [codigo, setCodigo] = useState(convite.codigo)
+  const [codigo, setCodigo] = useState(
+    limparCodigo(parametros.get('codigo') ?? exemplo),
+  )
+  const conferencia = useConvite(codigo)
+  const convite = conferencia.dado
+  const { aceitar, ocupado } = useAceitarConvite()
+  const [parentesco, setParentesco] = useState('')
   const [autorizo, setAutorizo] = useState(false)
   const [tentou, setTentou] = useState(false)
   /** No celular os três passos aparecem um por vez. */
   const [passo, setPasso] = useState(1)
-  const [vinculada, setVinculada] = useState(false)
-  const valido = codigoValido(codigo)
+  const [resultado, setResultado] = useState<ResultadoDoVinculo | null>(null)
+  const daFamilia = perfil === 'responsavel'
+  const lista = daFamilia ? rotas.resp.criancas : rotas.prof.criancas
 
   function confirmar(e: FormEvent) {
     e.preventDefault()
     setTentou(true)
-    if (!valido || !autorizo) return
-    vincular(codigo, () => setVinculada(true))
+    if (!convite || !autorizo || ocupado) return
+    aceitar(
+      { codigo, parentesco, responsavelLegal: convite.papel === 'gestor' },
+      setResultado,
+    )
   }
 
   function continuar() {
-    if (passo === 1 && !valido) return setTentou(true)
+    if (passo === 1 && !convite) return
     setPasso((p) => p + 1)
   }
   const noPasso = (n: number) =>
@@ -47,19 +92,29 @@ export function VincularCrianca() {
 
   return (
     <AppShell
-      perfil='responsavel'
+      perfil={perfil}
       capi={
-        <CapiResponsavel
-          compacto
-          linhas={[
-            'Aqui você pode vincular',
-            'uma criança à sua conta',
-            'com segurança.',
-            'Somente pessoas',
-            'autorizadas conseguem',
-            'realizar o vínculo.',
-          ]}
-        />
+        daFamilia ? (
+          <CapiResponsavel
+            compacto
+            linhas={[
+              'Aqui você pode vincular',
+              'uma criança à sua conta',
+              'com segurança.',
+              'Somente pessoas',
+              'autorizadas conseguem',
+              'realizar o vínculo.',
+            ]}
+          />
+        ) : (
+          <CapiProfissional
+            linhas={[
+              'Com o código do convite,',
+              'você entra no círculo',
+              'de cuidado da criança.',
+            ]}
+          />
+        )
       }
     >
       <div className='lg:pr-24 lg:pl-32'>
@@ -67,10 +122,12 @@ export function VincularCrianca() {
           titulo='Vincular criança'
           subtitulo={
             <Linhas>
-              {[
-                'Informe o código de vínculo ou escaneie o QR Code fornecido pelo profissional',
-                'responsável para adicionar a criança à sua conta no ConectaTEA.',
-              ]}
+              {daFamilia
+                ? [
+                    'Informe o código de vínculo ou escaneie o QR Code fornecido pelo profissional',
+                    'responsável para adicionar a criança à sua conta no ConectaTEA.',
+                  ]
+                : ['Informe o código que você recebeu no convite.']}
             </Linhas>
           }
           tituloClassName='fs-39'
@@ -116,20 +173,21 @@ export function VincularCrianca() {
                   className={noPasso(1)}
                   codigo={codigo}
                   aoMudarCodigo={setCodigo}
-                  valido={valido}
+                  situacao={situacaoDe(codigo, conferencia)}
                 />
 
                 <ConferirCrianca
                   className={noPasso(2)}
-                  crianca={crianca}
-                  profissional={profissional}
+                  convite={convite}
+                  parentesco={parentesco}
+                  aoMudarParentesco={setParentesco}
                 />
                 <Consentimento
                   className={noPasso(3)}
                   autorizo={autorizo}
                   aoAutorizar={setAutorizo}
                   tentou={tentou}
-                  crianca={crianca}
+                  convite={convite}
                 />
               </div>
               <div className='mt-18 flex gap-10 lg:hidden'>
@@ -149,6 +207,7 @@ export function VincularCrianca() {
                 {passo < 3 && (
                   <Botao
                     className='fs-17 rd-15 h-54 flex-1 gap-10'
+                    disabled={!convite}
                     onClick={continuar}
                   >
                     {passo === 1 ? 'Conferir a criança' : 'Continuar'}
@@ -161,6 +220,7 @@ export function VincularCrianca() {
                 {passo === 3 && (
                   <Botao
                     type='submit'
+                    disabled={ocupado}
                     className='fs-17 rd-15 h-54 flex-1'
                   >
                     Confirmar vínculo
@@ -169,13 +229,14 @@ export function VincularCrianca() {
               </div>
               <Botao
                 type='submit'
+                disabled={!convite || ocupado}
                 className='fs-18.5 rd-13 mt-11 h-49 w-full max-lg:hidden'
               >
                 Confirmar vínculo
               </Botao>
               <div className='text-center'>
                 <BotaoLink
-                  to={rotas.resp.criancas}
+                  to={lista}
                   variante='contorno'
                   className='fs-16 rd-10 h-44 border-none !bg-transparent px-16 font-medium hover:underline'
                 >
@@ -186,16 +247,25 @@ export function VincularCrianca() {
           </form>
 
           <Explicacao titulo='Quem pode vincular uma criança?'>
-            <QuemPodeVincular />
+            <QuemPodeVincular crianca={convite?.crianca.nome.split(' ')[0]} />
           </Explicacao>
         </div>
       </div>
-      {vinculada && (
+      {resultado && convite && (
         <VinculoConfirmado
-          crianca={crianca}
-          aoFechar={() => navegar(rotas.resp.criancas)}
+          crianca={convite.crianca}
+          usuario={usuario}
+          resultado={resultado}
+          aoFechar={() => navegar(lista)}
         />
       )}
     </AppShell>
   )
 }
+
+export const VincularComoFamilia = () => (
+  <VincularCrianca perfil='responsavel' />
+)
+export const VincularComoProfissional = () => (
+  <VincularCrianca perfil='profissional' />
+)

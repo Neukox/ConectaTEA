@@ -69,6 +69,24 @@ export function Escolha({
   )
 }
 
+export function TextoLongo({
+  rotulo,
+  ...props
+}: ComponentProps<'textarea'> & { rotulo: string }) {
+  return (
+    <Rotulado rotulo={rotulo}>
+      {(id) => (
+        <textarea
+          id={id}
+          rows={4}
+          className={cx(campo, 'py-12 leading-23')}
+          {...props}
+        />
+      )}
+    </Rotulado>
+  )
+}
+
 /** Entrega os campos preenchidos pelo `name`, sem precisar de um estado para cada um. */
 export function Formulario({
   id,

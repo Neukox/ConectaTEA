@@ -1,4 +1,5 @@
 import { Avatar } from '~/shared/ui'
+import { PARENTESCOS, type Convite } from '../../domain/convite'
 import { Passo } from './Passo'
 
 /** Profissional com jaleco, como na tela de referência. */
@@ -40,20 +41,36 @@ function ProfissionalIcon() {
 
 export function ConferirCrianca({
   className,
-  crianca,
-  profissional,
+  convite,
+  parentesco,
+  aoMudarParentesco,
 }: {
   className?: string
-  crianca: { nome: string; anos: number; foto: string }
-  profissional: { nome: string; area: string; registro: string }
+  convite: Convite | undefined
+  parentesco: string
+  aoMudarParentesco: (valor: string) => void
 }) {
+  if (!convite)
+    return (
+      <div className={className}>
+        <Passo
+          numero={2}
+          titulo='Confira as informações da criança'
+        >
+          <p className='rd-16 fs-16.5 mt-11 border-2 border-dashed border-[#cfdcf5] px-20 py-26 text-center leading-24 max-lg:-ml-52'>
+            A criança aparece aqui quando o código estiver completo.
+          </p>
+        </Passo>
+      </div>
+    )
+  const { papel, crianca, profissional } = convite
   return (
     <div className={className}>
       <Passo
         numero={2}
         titulo='Confira as informações da criança'
       >
-        <div className='rd-16 border-line mt-11 flex items-start gap-14 border p-14 max-lg:-ml-52 lg:h-195 lg:gap-20 lg:pt-16 lg:pr-40 lg:pl-28'>
+        <div className='rd-16 border-line mt-11 flex items-start gap-14 border p-14 max-lg:-ml-52 lg:min-h-195 lg:gap-20 lg:pt-16 lg:pr-40 lg:pl-28'>
           <Avatar
             src={crianca.foto}
             className='size-64 lg:size-119'
@@ -61,22 +78,52 @@ export function ConferirCrianca({
           <div className='min-w-0 flex-1 lg:mt-2'>
             <h3 className='fs-23.5 leading-32'>{crianca.nome}</h3>
             <div className='border-line flex flex-wrap items-center gap-x-14 gap-y-6 border-b pb-14 lg:gap-x-64'>
-              <p className='fs-18'>{crianca.anos} anos</p>
+              <p className='fs-18'>
+                {crianca.anos} {crianca.anos === 1 ? 'ano' : 'anos'}
+              </p>
               <p className='fs-14.5 text-primary-strong h-29 rounded-full bg-[#e2effe] px-18 leading-29 font-medium whitespace-nowrap'>
                 Vínculo a ser adicionado
               </p>
             </div>
-            <div className='mt-10 flex items-center gap-14'>
-              <ProfissionalIcon />
+            <div className='mt-10 flex flex-wrap items-center gap-14'>
+              {profissional.foto ? (
+                <Avatar
+                  src={profissional.foto}
+                  className='size-57'
+                />
+              ) : (
+                <ProfissionalIcon />
+              )}
               <div>
-                <p className='fs-15.5 leading-22'>Profissional responsável</p>
+                <p className='fs-15.5 leading-22'>
+                  {papel === 'gestor'
+                    ? 'Profissional responsável'
+                    : 'Quem convidou'}
+                </p>
                 <p className='fs-18 text-navy leading-23 font-medium'>
                   {profissional.nome}
                 </p>
                 <p className='fs-15.75 leading-22'>
-                  {profissional.area}&nbsp; •&nbsp; {profissional.registro}
+                  {[profissional.area, profissional.registro]
+                    .filter(Boolean)
+                    .join('\u00a0 •\u00a0 ')}
                 </p>
               </div>
+              {papel !== 'profissional' && (
+                <label className='fs-15 leading-20 lg:ml-auto'>
+                  Você é (opcional)
+                  <select
+                    value={parentesco}
+                    onChange={(e) => aoMudarParentesco(e.target.value)}
+                    className='fs-16 rd-11 text-ink mt-3 block h-42 w-176 border border-[#c3cfec] bg-white px-10'
+                  >
+                    <option value=''>Escolha</option>
+                    {PARENTESCOS.map((p) => (
+                      <option key={p}>{p}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
             </div>
           </div>
         </div>

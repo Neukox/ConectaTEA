@@ -28,7 +28,7 @@ const garantias: Array<{ icone: Icone; texto: string[] }> = [
   },
 ]
 
-export function QuemPodeVincular() {
+export function QuemPodeVincular({ crianca }: { crianca?: string }) {
   return (
     <aside
       aria-labelledby='quem-pode-vincular'
@@ -67,7 +67,7 @@ export function QuemPodeVincular() {
         <p className='fs-17.5 mt-12 leading-22 lg:pl-15'>
           <Linhas>
             {[
-              'O vínculo garante que as informações de Lucas',
+              `O vínculo garante que as informações ${crianca ? `de ${crianca}` : 'da criança'}`,
               'sejam compartilhadas de forma segura apenas',
               'com pessoas autorizadas pelo responsável e',
               'pelo profissional.',

@@ -8,13 +8,14 @@ import { BarsIcon, TargetIcon } from '~/shared/ui/icones'
 const atalhos: Array<{
   rotulo: string
   icone: Icone
+  /** Vazio na própria ficha. */
   para: string
   largura: string
 }> = [
   {
     rotulo: 'Visão geral',
     icone: House,
-    para: rotas.prof.crianca,
+    para: '',
     largura: 'lg:w-208 lg:pl-33',
   },
   {

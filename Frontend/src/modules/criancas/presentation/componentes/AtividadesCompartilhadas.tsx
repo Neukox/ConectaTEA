@@ -3,6 +3,7 @@ import { rotas } from '~/shared/config/rotas'
 import { cx } from '~/shared/lib/cx'
 import {
   Cartao,
+  EstadoVazio,
   LinkSeta,
   Selo,
   SetaCircular,
@@ -10,6 +11,7 @@ import {
   type Tom,
 } from '~/shared/ui'
 import { CalendarSolidIcon, DocIcon, GroupIcon } from '~/shared/ui/icones'
+import { chamar } from '../../domain/crianca'
 import type { AtividadeDaFamilia, FichaDaFamilia } from '../../domain/ficha'
 
 const estiloDaAtividade: Record<
@@ -31,7 +33,7 @@ export function AtividadesCompartilhadas({
   return (
     <Cartao
       className={cx(
-        'atraso-4 animate-surgir px-11 pt-7 pb-6 lg:h-222',
+        'atraso-4 animate-surgir px-11 pt-7 pb-6 lg:min-h-222',
         className,
       )}
     >
@@ -46,7 +48,7 @@ export function AtividadesCompartilhadas({
             Atividades recentes compartilhadas
           </h2>
           <p className='fs-13.75 leading-19'>
-            Atualizações dos profissionais sobre o Lucas.
+            Atualizações dos profissionais sobre {chamar(ficha).o}.
           </p>
         </div>
         <LinkSeta
@@ -57,6 +59,9 @@ export function AtividadesCompartilhadas({
           Ver todas
         </LinkSeta>
       </div>
+      {!ficha.atividades.length && (
+        <EstadoVazio>As novidades da equipe aparecem aqui.</EstadoVazio>
+      )}
       <ul className='mt-11'>
         {ficha.atividades.map((a, i) => (
           <li

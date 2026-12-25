@@ -8,16 +8,19 @@ import { EvolucaoHabilidades } from './EvolucaoHabilidades'
 
 /** A mesma evolução que a equipe acompanha, explicada para a família. */
 export function ExplicarProgresso({
+  crianca,
   curto = false,
   className,
 }: {
+  crianca?: string
   curto?: boolean
   className?: string
 }) {
   const [aberto, setAberto] = useState(false)
   const missao = useMissaoAtual()
-  const historico = recortar(useHistorico(), 3)
+  const historico = recortar(useHistorico(crianca), 3)
   const { meses } = historico
+  if (!historico.habilidades.length) return null
   return (
     <>
       <BotaoInterpretar

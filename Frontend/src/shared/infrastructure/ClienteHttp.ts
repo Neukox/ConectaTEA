@@ -32,6 +32,11 @@ export class ClienteHttp {
     this.base = base.replace(/\/+$/, '')
   }
 
+  /** Endereço completo de um arquivo que a API informa pelo caminho, como uma foto. */
+  enderecoDe(caminho: string) {
+    return new URL(caminho, new URL(this.base, window.location.href)).href
+  }
+
   ler<T>(caminho: string): Promise<T> {
     return this.pedir<T>(caminho, {})
   }

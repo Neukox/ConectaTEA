@@ -40,3 +40,35 @@ export function somarMinutos(hora: string, minutos: number) {
   const total = h * 60 + m + minutos
   return `${String(Math.floor(total / 60) % 24).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
 }
+
+/** `2025-05-15` vira `Quinta, 15 de maio`. */
+export function diaPorExtenso(iso: string) {
+  const data = emData(iso)
+  const mes = data.toLocaleDateString('pt-BR', { month: 'long' })
+  return `${DIAS[data.getDay()]!}, ${data.getDate()} de ${mes}`
+}
+
+/** `2025-05-15` vira `Quinta, 15/05`. */
+export const diaCurto = (iso: string) =>
+  `${DIAS[emData(iso).getDay()]!}, ${paraBr(iso).slice(0, 5)}`
+
+/** Separa um instante no dia e no horário de quem está olhando a tela. */
+export function diaEHora(instante: string) {
+  const data = new Date(instante)
+  return {
+    dia: data.toLocaleDateString('sv-SE'),
+    hora: data.toLocaleTimeString('pt-BR', {
+      hour: '2-digit',
+      minute: '2-digit',
+    }),
+  }
+}
+
+/** Idade completa em `hoje`: os anos e os meses que passaram do último aniversário. */
+export function idadeEm(nascimento: string, hoje: string) {
+  const [ano = 0, mes = 0, dia = 0] = nascimento.split('-').map(Number)
+  const [anoAtual = 0, mesAtual = 0, diaAtual = 0] = hoje.split('-').map(Number)
+  const meses =
+    (anoAtual - ano) * 12 + mesAtual - mes - (diaAtual < dia ? 1 : 0)
+  return { anos: Math.floor(meses / 12), meses: meses % 12 }
+}

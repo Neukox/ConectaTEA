@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react'
 import { cx } from '~/shared/lib/cx'
-import { Linhas, Selo } from '~/shared/ui'
+import { EstadoVazio, Linhas, Selo } from '~/shared/ui'
 import { ChatsSolidIcon, DocIcon, GroupIcon } from '~/shared/ui/icones'
 import { useHistorico } from '../../application/useProgresso'
 import { TOTAL_DE_PASSOS } from '../../domain/historico'
@@ -58,8 +58,21 @@ function Marcos({
 }
 
 /** Três cartões de "Progresso compartilhado", usados no painel e no detalhe da criança. */
-export function Avancos({ compacto = false }: { compacto?: boolean }) {
-  const avancos = avancosDaFamilia(useHistorico())
+export function Avancos({
+  crianca,
+  compacto = false,
+}: {
+  crianca?: string
+  compacto?: boolean
+}) {
+  const historico = useHistorico(crianca)
+  if (!historico.habilidades.length)
+    return (
+      <EstadoVazio>
+        Os avanços aparecem aqui quando a equipe registrar as primeiras metas.
+      </EstadoVazio>
+    )
+  const avancos = avancosDaFamilia(historico)
   return (
     <ul
       className={cx(

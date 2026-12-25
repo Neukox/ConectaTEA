@@ -1,22 +1,27 @@
-import { Pencil, UserRound } from 'lucide-react'
+import { UserRound } from 'lucide-react'
 import { TituloCartao } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
 import { Cartao, Linhas, Selo } from '~/shared/ui'
-import { useEmBreve } from '~/shared/ui/useEmBreve'
-import { informacoesDe, type FichaDaEquipe } from '../../domain/ficha'
+import {
+  informacoesDe,
+  linhasOuNaoInformado,
+  type FichaDaEquipe,
+} from '../../domain/ficha'
+import { LapisDeEditar } from './LapisDeEditar'
 
 export function InformacoesDaCrianca({
   className,
   ficha,
+  aoEditar,
 }: {
   className?: string
   ficha: FichaDaEquipe
+  aoEditar: () => void
 }) {
-  const emBreve = useEmBreve()
   return (
     <Cartao
       className={cx(
-        'atraso-1 animate-surgir px-13 pt-8 pb-14 lg:h-290',
+        'atraso-1 animate-surgir px-13 pt-8 pb-14 lg:min-h-290',
         className,
       )}
     >
@@ -31,24 +36,12 @@ export function InformacoesDaCrianca({
           />
         }
         titulo='Informações da criança'
-        acao={
-          <button
-            type='button'
-            onClick={emBreve('Editar informações')}
-            aria-label='Editar informações da criança'
-            className='text-primary grid size-36 place-items-center rounded-full bg-[#eaf4ff] hover:bg-[#d3e6ff]'
-          >
-            <Pencil
-              aria-hidden='true'
-              className='size-16'
-            />
-          </button>
-        }
+        acao={ficha.podeEditar && <LapisDeEditar aoEditar={aoEditar} />}
       />
       <dl className='fs-14.5 mt-11 px-9'>
         {[
           ...informacoesDe(ficha),
-          ['Observações', ficha.observacoes] as const,
+          ['Observações', linhasOuNaoInformado(ficha.observacoes)] as const,
         ].map(([rotulo, valor]) => (
           <div
             key={rotulo}

@@ -7,7 +7,8 @@ import type {
 } from './passaporte'
 
 export interface RepositorioDePassaporte {
-  listarSecoes(): Promise<SecaoDoPassaporte[]>
+  /** Vazio quando a família ainda não montou o passaporte. */
+  listarSecoes(crianca?: string): Promise<SecaoDoPassaporte[]>
   mudarSecao(id: IdSecao, mudanca: MudancaDeSecao): Promise<void>
 }
 

@@ -3,7 +3,14 @@ import { Link } from 'react-router'
 import { rotas } from '~/shared/config/rotas'
 import { TituloCartao } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
-import { Avatar, Cartao, LinkSeta, Selo, SetaCircular } from '~/shared/ui'
+import {
+  Avatar,
+  Cartao,
+  EstadoVazio,
+  LinkSeta,
+  Selo,
+  SetaCircular,
+} from '~/shared/ui'
 import type { FichaDaFamilia } from '../../domain/ficha'
 
 const estilosDasSessoes = [
@@ -22,7 +29,7 @@ export function SessoesDaCrianca({
   return (
     <Cartao
       className={cx(
-        'atraso-3 animate-surgir px-11 pt-7 pb-8 lg:h-304',
+        'atraso-3 animate-surgir px-11 pt-7 pb-8 lg:min-h-304 lg:pb-4',
         className,
       )}
     >
@@ -47,6 +54,9 @@ export function SessoesDaCrianca({
           </LinkSeta>
         }
       />
+      {!ficha.sessoes.length && (
+        <EstadoVazio>Nenhuma sessão marcada.</EstadoVazio>
+      )}
       <ul className='mt-3 grid gap-5'>
         {ficha.sessoes.map((s, i) => {
           const { cor, icone: Lugar } =

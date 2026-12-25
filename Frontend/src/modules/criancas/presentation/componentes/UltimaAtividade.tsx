@@ -5,6 +5,7 @@ import { TituloCartao } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
 import {
   Cartao,
+  EstadoVazio,
   Linhas,
   LinkSeta,
   Selo,
@@ -41,7 +42,7 @@ export function UltimaAtividade({
   return (
     <Cartao
       className={cx(
-        'atraso-3 animate-surgir px-13 pt-8 pb-11 lg:h-319',
+        'atraso-3 animate-surgir px-13 pt-8 pb-11 lg:min-h-319',
         className,
       )}
     >
@@ -65,6 +66,9 @@ export function UltimaAtividade({
           </LinkSeta>
         }
       />
+      {!ficha.atividades.length && (
+        <EstadoVazio>Nenhuma atividade registrada ainda.</EstadoVazio>
+      )}
       <ul className='mt-4 grid gap-5 lg:-mx-1'>
         {ficha.atividades.map((a, i) => {
           const { icone, tom, para } = estiloDaAtividade[a.tipo]

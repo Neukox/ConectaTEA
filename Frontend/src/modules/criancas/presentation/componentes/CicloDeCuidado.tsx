@@ -6,18 +6,32 @@ export interface NoDoCiclo {
   papel: string
   foto: string
   icone: ReactNode
+  /** Como a pessoa participa, em até três linhas. */
+  relacao: string[]
 }
-
-/** Nos cantos: superior esquerdo, superior direito, inferior direito e inferior esquerdo. */
-export type Relacoes = [string[], string[], string[], string[]]
 
 interface Props {
   centro: { nome: string; idade: string; foto: string }
-  /** Ordem: topo, direita, base, esquerda. */
-  nos: [NoDoCiclo, NoDoCiclo, NoDoCiclo, NoDoCiclo]
-  relacoes: Relacoes
+  /** Até quatro, na ordem: topo, direita, base, esquerda. */
+  nos: NoDoCiclo[]
   className?: string
 }
+
+/** Setas do desenho e os lugares que precisam estar ocupados para cada uma aparecer. */
+const tracos: Array<{ d: string; cor: string; entre: number[] }> = [
+  { d: 'M126 66q14-12 31-17M150 46l8 3-4 8', cor: '#4c9bff', entre: [0] },
+  { d: 'M85 134l-2 15M78 143l5 7 6-5', cor: '#4c9bff', entre: [0, 3] },
+  { d: 'M255 139v-15M249 129l6-6 6 6', cor: '#4c9bff', entre: [0] },
+  { d: 'M181 206h-13M174 200l-6 6 6 6', cor: '#4c9bff', entre: [3] },
+  { d: 'M329 206h13M336 200l6 6-6 6', cor: '#4c9bff', entre: [1] },
+  { d: 'M386 69q-16-14-32-19M361 45l-8 4 4 8', cor: '#e9527f', entre: [0, 1] },
+  { d: 'M423 124l6 24M422 143l7 7 5-8', cor: '#e9527f', entre: [1] },
+  { d: 'M421 312l3-16M417 301l7-6 6 7', cor: '#9d66f2', entre: [1, 2] },
+  { d: 'M379 374q-14 13-29 18M355 385l-6 7 9 2', cor: '#9d66f2', entre: [2] },
+  { d: 'M88 312l-3-16M80 301l5-6 7 5', cor: '#ffae2b', entre: [3] },
+  { d: 'M121 366q16 17 34 24M150 381l6 9-10 1', cor: '#3cc9b5', entre: [2, 3] },
+  { d: 'M255 296v25M249 316l6 6 6-6', cor: '#3cc9b5', entre: [2] },
+]
 
 const estiloNo = [
   'left-1/2 top-0 -translate-x-1/2 w-174 h-118 rd-24 bg-[#ffe6ec]',
@@ -46,9 +60,10 @@ const posicaoMovel = [
 ]
 
 /** Versão de toque: a pessoa escolhe quem quer conhecer e lê o papel dela embaixo. */
-function CicloMovel({ centro, nos, relacoes }: Omit<Props, 'className'>) {
+function CicloMovel({ centro, nos }: Omit<Props, 'className'>) {
   const [escolhido, setEscolhido] = useState(0)
-  const no = nos[escolhido]!
+  const no = nos[escolhido]
+  if (!no) return null
   return (
     <div className='lg:hidden'>
       <div className='relative mx-auto size-270'>
@@ -118,7 +133,7 @@ function CicloMovel({ centro, nos, relacoes }: Omit<Props, 'className'>) {
           <p className='fs-17 text-navy leading-22 font-bold'>{no.nome}</p>
           <p className='fs-15 leading-20'>{no.papel}</p>
           <p className='fs-15.5 text-ink mt-3 leading-21'>
-            {relacoes[escolhido]!.join(' ')}.
+            {no.relacao.join(' ')}.
           </p>
         </div>
       </div>
@@ -127,7 +142,7 @@ function CicloMovel({ centro, nos, relacoes }: Omit<Props, 'className'>) {
 }
 
 /** Diagrama do círculo de cuidado; no celular e no tablet vira uma roda de toque. */
-export function CicloDeCuidado({ centro, nos, relacoes, className }: Props) {
+export function CicloDeCuidado({ centro, nos, className }: Props) {
   return (
     <>
       <div
@@ -145,88 +160,18 @@ export function CicloDeCuidado({ centro, nos, relacoes, className }: Props) {
           strokeLinecap='round'
           strokeLinejoin='round'
         >
-          <g stroke='#4c9bff'>
-            <path
-              d='M126 66q14-12 31-17M150 46l8 3-4 8'
-              pathLength='1'
-              strokeDasharray='1'
-              className='animate-tracar'
-            />
-            <path
-              d='M85 134l-2 15M78 143l5 7 6-5'
-              pathLength='1'
-              strokeDasharray='1'
-              className='animate-tracar'
-            />
-            <path
-              d='M255 139v-15M249 129l6-6 6 6'
-              pathLength='1'
-              strokeDasharray='1'
-              className='animate-tracar'
-            />
-            <path
-              d='M181 206h-13M174 200l-6 6 6 6'
-              pathLength='1'
-              strokeDasharray='1'
-              className='animate-tracar'
-            />
-            <path
-              d='M329 206h13M336 200l6 6-6 6'
-              pathLength='1'
-              strokeDasharray='1'
-              className='animate-tracar'
-            />
-          </g>
-          <g stroke='#e9527f'>
-            <path
-              d='M386 69q-16-14-32-19M361 45l-8 4 4 8'
-              pathLength='1'
-              strokeDasharray='1'
-              className='animate-tracar'
-            />
-            <path
-              d='M423 124l6 24M422 143l7 7 5-8'
-              pathLength='1'
-              strokeDasharray='1'
-              className='animate-tracar'
-            />
-          </g>
-          <g stroke='#9d66f2'>
-            <path
-              d='M421 312l3-16M417 301l7-6 6 7'
-              pathLength='1'
-              strokeDasharray='1'
-              className='animate-tracar'
-            />
-            <path
-              d='M379 374q-14 13-29 18M355 385l-6 7 9 2'
-              pathLength='1'
-              strokeDasharray='1'
-              className='animate-tracar'
-            />
-          </g>
-          <g stroke='#ffae2b'>
-            <path
-              d='M88 312l-3-16M80 301l5-6 7 5'
-              pathLength='1'
-              strokeDasharray='1'
-              className='animate-tracar'
-            />
-          </g>
-          <g stroke='#3cc9b5'>
-            <path
-              d='M121 366q16 17 34 24M150 381l6 9-10 1'
-              pathLength='1'
-              strokeDasharray='1'
-              className='animate-tracar'
-            />
-            <path
-              d='M255 296v25M249 316l6 6 6-6'
-              pathLength='1'
-              strokeDasharray='1'
-              className='animate-tracar'
-            />
-          </g>
+          {tracos
+            .filter(({ entre }) => entre.every((lugar) => lugar < nos.length))
+            .map(({ d, cor }) => (
+              <path
+                key={d}
+                d={d}
+                stroke={cor}
+                pathLength='1'
+                strokeDasharray='1'
+                className='animate-tracar'
+              />
+            ))}
         </svg>
 
         <div className='absolute top-141 left-1/2 flex size-148 -translate-x-1/2 flex-col items-center rounded-full bg-[radial-gradient(circle,#dcedff,#cfe6ff)]'>
@@ -281,15 +226,15 @@ export function CicloDeCuidado({ centro, nos, relacoes, className }: Props) {
             </div>
           </div>
         ))}
-        {relacoes.map((linhas, i) => (
+        {nos.map(({ nome, relacao }, i) => (
           <p
-            key={linhas[0]}
+            key={nome}
             className={cx(
               'fs-12.5 rd-16 absolute grid place-content-center text-center leading-17 font-medium whitespace-nowrap',
               estiloRelacao[i],
             )}
           >
-            {linhas.map((l) => (
+            {relacao.map((l) => (
               <span
                 key={l}
                 className='block'
@@ -304,7 +249,6 @@ export function CicloDeCuidado({ centro, nos, relacoes, className }: Props) {
       <CicloMovel
         centro={centro}
         nos={nos}
-        relacoes={relacoes}
       />
     </>
   )

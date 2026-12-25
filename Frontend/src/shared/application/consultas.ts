@@ -1,6 +1,7 @@
 import {
   useIsMutating,
   useMutation,
+  useQuery,
   useQueryClient,
   useSuspenseQuery,
   type QueryKey,
@@ -12,6 +13,21 @@ import {
  */
 export function useConsulta<T>(chave: QueryKey, buscar: () => Promise<T>): T {
   return useSuspenseQuery({ queryKey: chave, queryFn: buscar }).data
+}
+
+/** Leitura que não segura a tela: a pessoa continua digitando enquanto a resposta não chega. */
+export function useConsultaSolta<T>(
+  chave: QueryKey,
+  buscar: () => Promise<T>,
+  pronta: boolean,
+) {
+  const { data, error, isFetching } = useQuery({
+    queryKey: chave,
+    queryFn: buscar,
+    enabled: pronta,
+    retry: false,
+  })
+  return { dado: data, falha: error, buscando: isFetching }
 }
 
 interface Pedido<Entrada, Saida> {

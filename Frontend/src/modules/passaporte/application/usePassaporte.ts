@@ -14,9 +14,12 @@ export const portaDeLinks = criarPorta<RepositorioDeLinks>('RepositorioDeLinks')
 const SECOES = ['passaporte', 'secoes']
 const LINKS = ['passaporte', 'links']
 
-export function usePassaporte() {
+/** Sem criança informada, o passaporte da criança em destaque da família. */
+export function usePassaporte(crianca?: string) {
   const repositorio = usePorta(portaDePassaporte)
-  return useConsulta(SECOES, () => repositorio.listarSecoes())
+  return useConsulta([...SECOES, crianca ?? 'destaque'], () =>
+    repositorio.listarSecoes(crianca),
+  )
 }
 
 export function useMudarSecao(id: IdSecao) {
