@@ -24,7 +24,14 @@ export interface MudancaNoCadastro {
   situacao?: { status: StatusCrianca; motivo: string }
 }
 
+export interface FotoNoCadastro {
+  endereco: string
+  /** Falso quando o endereço é só o retrato com a inicial. */
+  enviada: boolean
+}
+
 export interface CadastroParaEditar {
+  foto: FotoNoCadastro
   cadastro: Cadastro
   status: StatusCrianca
 }
@@ -32,6 +39,8 @@ export interface CadastroParaEditar {
 export interface EditorDeCadastro {
   abrir(id: string): Promise<CadastroParaEditar>
   salvar(id: string, mudanca: MudancaNoCadastro): Promise<void>
+  trocarFoto(id: string, foto: File): Promise<void>
+  removerFoto(id: string): Promise<void>
 }
 
 const juntar = (partes: string[], separador: string) =>

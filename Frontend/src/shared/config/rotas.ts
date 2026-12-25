@@ -26,6 +26,8 @@ export const rotas = {
     anotacoes: '/profissional/anotacoes',
     notificacoes: '/profissional/notificacoes',
     configuracoes: '/profissional/configuracoes',
+    rede: '/profissional/profissionais',
+    busca: '/profissional/busca',
   },
   resp: {
     dashboard: '/responsavel',
@@ -36,6 +38,8 @@ export const rotas = {
     vincular: '/responsavel/vincular',
     anotacoes: '/responsavel/anotacoes',
     notificacoes: '/responsavel/notificacoes',
+    busca: '/responsavel/busca',
+    configuracoes: '/responsavel/configuracoes',
   },
 } as const
 
@@ -47,6 +51,11 @@ export const fichaDe = (perfil: Perfil, crianca: string) =>
 export const vinculoDe: Record<Perfil, string> = {
   profissional: rotas.prof.vincular,
   responsavel: rotas.resp.vincular,
+}
+
+export const buscaDe: Record<Perfil, string> = {
+  profissional: rotas.prof.busca,
+  responsavel: rotas.resp.busca,
 }
 
 /** Primeira tela de cada perfil depois do acesso. */

@@ -94,12 +94,14 @@ export function AppShell({
               </ul>
             </nav>
             <Busca
+              perfil={perfil}
               placeholder='Buscar crianças, anotações, sessões...'
               className='ml-auto hidden h-46 w-319 lg:block'
             />
           </>
         ) : (
           <Busca
+            perfil={perfil}
             placeholder='Buscar crianças, profissionais, sessões, anotações...'
             className='ml-auto hidden h-42 w-594 lg:absolute lg:left-319 lg:block'
           />

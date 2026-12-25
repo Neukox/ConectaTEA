@@ -1,6 +1,6 @@
 import { useComando, useConsulta } from '~/shared/application/consultas'
 import { criarPorta, usePorta } from '~/shared/application/portas'
-import type { Meta, NovaMeta, Situacao } from '../domain/meta'
+import type { ConteudoDaMeta, Meta, NovaMeta, Situacao } from '../domain/meta'
 import type { RepositorioDeMetas } from '../domain/RepositorioDeMetas'
 
 export const portaDeMetas = criarPorta<RepositorioDeMetas>('RepositorioDeMetas')
@@ -29,6 +29,13 @@ export function useContagemDeMetas() {
 export function useCriarMeta() {
   const repositorio = usePorta(portaDeMetas)
   return useComando(CHAVE, (meta: NovaMeta) => repositorio.criar(meta))
+}
+
+export function useEditarMeta(id: string) {
+  const repositorio = usePorta(portaDeMetas)
+  return useComando(CHAVE, (conteudo: ConteudoDaMeta) =>
+    repositorio.editar(id, conteudo),
+  )
 }
 
 export function useMudarMeta() {

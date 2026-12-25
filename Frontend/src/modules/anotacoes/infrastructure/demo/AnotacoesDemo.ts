@@ -1,4 +1,8 @@
-import type { Anotacao, NovaAnotacao } from '../../domain/anotacao'
+import type {
+  Anotacao,
+  EdicaoDeAnotacao,
+  NovaAnotacao,
+} from '../../domain/anotacao'
 import type {
   RepositorioDeAnotacoes,
   RepositorioDeAnotacoesCompartilhadas,
@@ -7,7 +11,10 @@ import { anotacoesIniciais, leitores, ultimasDaEquipe } from './daEquipe'
 import { anotacoesCompartilhadas, ultimasDaFamilia } from './daFamilia'
 
 export class AnotacoesDemo implements RepositorioDeAnotacoes {
-  private anotacoes = anotacoesIniciais
+  private anotacoes: Anotacao[] = anotacoesIniciais.map((a) => ({
+    ...a,
+    podeEditar: false,
+  }))
 
   private readonly autoria: Pick<Anotacao, 'autor' | 'area' | 'foto'>
 
@@ -37,9 +44,23 @@ export class AnotacoesDemo implements RepositorioDeAnotacoes {
       titulo,
       texto: [conteudo],
       temas: [],
+      podeEditar: true,
     }
     this.anotacoes = [anotacao, ...this.anotacoes]
     return anotacao
+  }
+
+  async editar(
+    id: string,
+    { titulo, conteudo, visibilidade }: EdicaoDeAnotacao,
+  ) {
+    this.anotacoes = this.anotacoes.map((a) =>
+      a.id === id ? { ...a, titulo, texto: [conteudo], visibilidade } : a,
+    )
+  }
+
+  async apagar(id: string) {
+    this.anotacoes = this.anotacoes.filter((a) => a.id !== id)
   }
 }
 

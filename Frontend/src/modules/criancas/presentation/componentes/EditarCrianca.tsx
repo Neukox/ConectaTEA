@@ -7,6 +7,7 @@ import {
   Salvar,
   TextoLongo,
 } from '~/shared/ui/formulario'
+import { AcaoDelicada } from '~/shared/ui/Confirmar'
 import { Painel } from '~/shared/ui/Painel'
 import { useAviso } from '~/shared/ui/useAviso'
 import { useCadastro } from '../../application/useCriancas'
@@ -16,6 +17,7 @@ import {
   STATUS_DA_CRIANCA,
   type StatusCrianca,
 } from '../../domain/crianca'
+import { FotoDaCrianca } from './FotoDaCrianca'
 
 const emLista = (texto: string) =>
   texto
@@ -41,9 +43,11 @@ const lerCampos = (d: Record<string, string>): Cadastro => ({
 /** Cadastro completo da criança, para quem cuida dele: a equipe no começo e, depois, a família. */
 export function EditarCrianca({
   crianca,
+  aoArquivar,
   aoFechar,
 }: {
   crianca: string
+  aoArquivar: () => void
   aoFechar: () => void
 }) {
   const { aberto, salvar } = useCadastro(crianca)
@@ -69,6 +73,11 @@ export function EditarCrianca({
       aoFechar={aoFechar}
       rodape={<Salvar form='editar-crianca'>Salvar informações</Salvar>}
     >
+      <FotoDaCrianca
+        crianca={crianca}
+        nome={cadastro.nome}
+        foto={aberto.foto}
+      />
       <Formulario
         id='editar-crianca'
         aoEnviar={enviar}
@@ -179,6 +188,7 @@ export function EditarCrianca({
           />
         )}
       </Formulario>
+      <AcaoDelicada aoTocar={aoArquivar}>Arquivar criança</AcaoDelicada>
     </Painel>
   )
 }

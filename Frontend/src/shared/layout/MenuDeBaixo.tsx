@@ -1,12 +1,13 @@
-import { CircleHelp, Ellipsis, LogOut } from 'lucide-react'
+import { CircleHelp, Ellipsis, LogOut, Search } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
+import { buscaDe } from '~/shared/config/rotas'
 import type { Perfil } from '~/shared/domain/perfil'
 import { cx } from '~/shared/lib/cx'
 import { ConfortoDeUso } from '~/shared/ui/ConfortoDeUso'
 import { Painel } from '~/shared/ui/Painel'
 import { useConta } from './conta'
-import { ehPainel, menus, principais } from './menus'
+import { ehPainel, extras, menus, principais } from './menus'
 
 /** Menu do celular e do tablet: sempre visível, perto do polegar. */
 export function MenuDeBaixo({ perfil }: { perfil: Perfil }) {
@@ -15,9 +16,11 @@ export function MenuDeBaixo({ perfil }: { perfil: Perfil }) {
   const { abrirAjuda, sair } = useConta()
   const navegar = useNavigate()
   const fixos = principais[perfil]
-  const outros = menus[perfil].filter(
-    (m) => !fixos.some(([para]) => para === m.para),
-  )
+  const outros = [
+    { para: buscaDe[perfil], rotulo: 'Buscar', icone: Search },
+    ...menus[perfil].filter((m) => !fixos.some(([para]) => para === m.para)),
+    ...extras[perfil],
+  ]
   const ativo = fixos.findIndex(([para]) =>
     ehPainel(para) ? pathname === para : pathname.startsWith(para),
   )

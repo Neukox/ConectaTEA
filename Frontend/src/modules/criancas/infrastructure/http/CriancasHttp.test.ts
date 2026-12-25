@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { ClienteHttp } from '~/shared/infrastructure/ClienteHttp'
 import { emInstante } from '~/shared/lib/datas'
 import {
+  ArquivoHttp,
   CadastroHttp,
   CriancasDaFamiliaHttp,
   CriancasHttp,
@@ -33,6 +34,7 @@ const completa = {
   uf: 'BA',
   interesses: ['música', 'água'],
   podeEditar: false,
+  arquivada: false,
 }
 const membro = (papel: string, extras: object) => ({
   nome: 'Alguém',
@@ -136,6 +138,45 @@ describe('CriancasHttp', () => {
       atualizacao: null,
       profissionais: [['Lia Prado', 'Profissional']],
     })
+  })
+
+  it('na ficha arquivada, só o gestor da família pode reativar', async () => {
+    const { api, cliente } = montar()
+    const respostas = (souGestor: boolean): Record<string, unknown> => ({
+      '/criancas/7': { ...completa, arquivada: true },
+      '/criancas/7/circulo': {
+        souGestor,
+        membros: [membro('RESPONSAVEL_GESTOR', {})],
+      },
+      '/sessoes': [],
+      '/atividades': [],
+    })
+    api.ler.mockImplementation(async (c: string) => respostas(true)[c])
+    expect(
+      await new CriancasDaFamiliaHttp(cliente, relogio).obterFicha('7'),
+    ).toMatchObject({ arquivada: true, podeReativar: true })
+
+    api.ler.mockImplementation(async (c: string) => respostas(false)[c])
+    expect(
+      await new CriancasHttp(cliente, relogio).obterFicha('7'),
+    ).toMatchObject({ arquivada: true, podeReativar: false })
+  })
+
+  it('arquiva com o motivo e lista as arquivadas', async () => {
+    const { api, cliente } = montar()
+    api.ler.mockResolvedValueOnce([resumo])
+    const arquivo = new ArquivoHttp(cliente, relogio)
+
+    await arquivo.arquivar('7', 'Mudou de cidade')
+    expect(api.alterar).toHaveBeenCalledWith(
+      'PATCH',
+      '/criancas/7/arquivamento',
+      { arquivada: true, motivo: 'Mudou de cidade' },
+    )
+    expect(await arquivo.listar()).toMatchObject([
+      { id: '7', idade: '7 anos, 9 meses' },
+    ])
+    expect(api.ler).toHaveBeenCalledWith('/criancas', { arquivadas: true })
   })
 
   it('envia só o que mudou, com vazio apagando o valor', async () => {

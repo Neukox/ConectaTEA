@@ -1,6 +1,7 @@
 import {
   areaDoTema,
   contarMetas,
+  type ConteudoDaMeta,
   type Meta,
   type NovaMeta,
   type Situacao,
@@ -37,6 +38,19 @@ export class MetasDemo implements RepositorioDeMetas {
     }
     this.metas = [meta, ...this.metas]
     return meta
+  }
+
+  async editar(id: string, { titulo, texto, tema, prazo }: ConteudoDaMeta) {
+    const conteudo = {
+      titulo,
+      texto: [texto],
+      tema,
+      area: areaDoTema[tema],
+      prazo,
+    }
+    this.metas = this.metas.map((m) =>
+      m.id === id ? { ...m, ...conteudo } : m,
+    )
   }
 
   async mudar({ id }: Meta, para: Situacao) {

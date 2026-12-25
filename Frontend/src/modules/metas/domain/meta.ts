@@ -22,13 +22,17 @@ export interface Meta {
 /** Onde a meta deve chegar. O motivo acompanha uma pausa. */
 export type Situacao = Pick<Meta, 'status' | 'valor' | 'motivoDaPausa'>
 
-export interface NovaMeta {
-  /** Id da criança. */
-  crianca: string
+/** O que a pessoa escreve ao criar ou editar uma meta. */
+export interface ConteudoDaMeta {
   titulo: string
   texto: string
   tema: Tema
   prazo: string
+}
+
+export interface NovaMeta extends ConteudoDaMeta {
+  /** Id da criança. */
+  crianca: string
 }
 
 export interface Prazo {

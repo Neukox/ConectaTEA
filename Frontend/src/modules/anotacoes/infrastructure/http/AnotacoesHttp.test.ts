@@ -26,6 +26,7 @@ const respostas: Record<string, unknown> = {
       conteudo: 'Chegou tranquila.',
       temas: ['Rotina', 'Fala'],
       visibilidade: 'COMPARTILHADA',
+      podeEditar: true,
       criadaEm: emInstante('2026-12-24', '14:30'),
     },
   ],
@@ -78,6 +79,22 @@ describe('AnotacoesHttp', () => {
       titulo: 'Bom dia',
       conteudo: 'Chegou tranquila.',
       visibilidade: 'PRIVADA',
+    })
+  })
+
+  it('leva o motivo ao corrigir o que já foi compartilhado', async () => {
+    await new AnotacoesHttp(api, relogio).editar('4', {
+      titulo: 'Bom dia',
+      conteudo: 'Chegou muito tranquila.',
+      visibilidade: 'Compartilhada',
+      motivo: 'Faltou detalhe',
+    })
+
+    expect(api.alterar).toHaveBeenCalledWith('PATCH', '/anotacoes/4', {
+      titulo: 'Bom dia',
+      conteudo: 'Chegou muito tranquila.',
+      visibilidade: 'COMPARTILHADA',
+      motivo: 'Faltou detalhe',
     })
   })
 

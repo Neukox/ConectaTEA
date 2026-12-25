@@ -65,7 +65,7 @@ export function ResponsaveisVinculados({
         titulo='Responsáveis vinculados'
         acao={
           <BotaoSeta
-            contexto='as pessoas do círculo'
+            contexto='os membros do círculo'
             onClick={aoAbrirCirculo}
           >
             Ver todos

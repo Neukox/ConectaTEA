@@ -1,23 +1,13 @@
-import { Camera, Check, Crown, Info, Pencil } from 'lucide-react'
-import {
-  useRef,
-  useState,
-  type ChangeEvent,
-  type FormEvent,
-  type ReactNode,
-} from 'react'
+import { Check, Crown, Info, Pencil } from 'lucide-react'
+import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { TituloCartao } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
 import { Botao, Cartao, Seletor, Selo } from '~/shared/ui'
+import { FotoEditavel } from '~/shared/ui/FotoEditavel'
 import { DuoIcon } from '~/shared/ui/icones'
 import { useAviso } from '~/shared/ui/useAviso'
 import { useConta } from '../../application/useConta'
-import {
-  erroDaFoto,
-  nomeDoRegistro,
-  PROFISSOES,
-  TIPOS_DE_FOTO,
-} from '../../domain/conta'
+import { nomeDoRegistro, PROFISSOES } from '../../domain/conta'
 
 const campoBase =
   'fs-14.75 rd-10 h-39 w-full border border-[#d5dff3] bg-white px-14 text-[#2c357f] read-only:cursor-default'
@@ -50,7 +40,6 @@ export function PerfilProfissional() {
   const avisar = useAviso()
   const [editando, setEditando] = useState(false)
   const nome = useRef<HTMLInputElement>(null)
-  const arquivo = useRef<HTMLInputElement>(null)
   const { conta, salvar, trocarFoto } = useConta()
   const [profissao, setProfissao] = useState(conta.profissao)
   const profissoes = [...new Set([conta.profissao, ...PROFISSOES])]
@@ -76,16 +65,6 @@ export function PerfilProfissional() {
         setEditando(false)
       },
     )
-  }
-
-  function escolherFoto(e: ChangeEvent<HTMLInputElement>) {
-    const foto = e.target.files?.[0]
-    // Limpar deixa escolher o mesmo arquivo outra vez.
-    e.target.value = ''
-    if (!foto) return
-    const erro = erroDaFoto(foto)
-    if (erro) avisar(erro)
-    else trocarFoto(foto, () => avisar('Foto atualizada.'))
   }
 
   return (
@@ -126,32 +105,15 @@ export function PerfilProfissional() {
         />
         <div className='mt-6 flex flex-col gap-24 sm:flex-row lg:gap-0'>
           <div className='flex flex-col items-center lg:w-237 lg:shrink-0'>
-            <div className='relative rounded-full bg-[#dcebff] p-11'>
-              <img
-                src={conta.foto}
-                alt={conta.nome}
-                className='size-96 rounded-full object-cover lg:size-150'
-              />
-              <input
-                ref={arquivo}
-                type='file'
-                accept={TIPOS_DE_FOTO.join()}
-                aria-label='Foto de perfil'
-                onChange={escolherFoto}
-                className='hidden'
-              />
-              <button
-                type='button'
-                aria-label='Alterar foto de perfil'
-                onClick={() => arquivo.current?.click()}
-                className='border-line text-primary shadow-card absolute right-5 bottom-10 grid size-44 place-items-center rounded-full border bg-white hover:bg-[#eaf3ff]'
-              >
-                <Camera
-                  aria-hidden='true'
-                  className='size-23'
-                />
-              </button>
-            </div>
+            <FotoEditavel
+              src={conta.foto}
+              nome={conta.nome}
+              rotulo='foto de perfil'
+              className='size-96 lg:size-150'
+              aoEscolher={(foto) =>
+                trocarFoto(foto, () => avisar('Foto atualizada.'))
+              }
+            />
             <p className='fs-18.75 text-navy -mt-1 leading-24 font-bold whitespace-nowrap'>
               {conta.nome}
             </p>

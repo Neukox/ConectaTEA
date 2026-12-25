@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { ClienteHttp } from '~/shared/infrastructure/ClienteHttp'
-import { erroDaFoto, nomeDoRegistro } from '../../domain/conta'
+import { erroDaFoto } from '~/shared/domain/foto'
+import { nomeDoRegistro } from '../../domain/conta'
 import { ContaHttp } from './ContaHttp'
 
 describe('ContaHttp', () => {

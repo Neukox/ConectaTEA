@@ -6,6 +6,7 @@ import { useMudarCirculo } from '../../application/useVinculos'
 import type { ConviteCriado } from '../../domain/circulo'
 import type { PapelNoCirculo } from '../../domain/convite'
 import { nomeDoPapel } from './papeis'
+import { QrDoConvite } from './QrDoConvite'
 
 /** O código aparece uma única vez, pronto para copiar ou ditar. */
 function CodigoDoConvite({
@@ -28,6 +29,7 @@ function CodigoDoConvite({
       className='rd-18 animate-surgir grid justify-items-center gap-10 bg-[#eef6ff] px-18 py-20 text-center'
     >
       <p className='fs-16.5'>Código do convite</p>
+      <QrDoConvite codigo={codigo} />
       <p className='fs-29 text-navy font-extrabold tracking-wide select-all'>
         {codigo}
       </p>

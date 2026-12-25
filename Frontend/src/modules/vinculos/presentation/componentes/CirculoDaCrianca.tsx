@@ -2,6 +2,7 @@ import { ArrowLeft, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import type { Perfil } from '~/shared/domain/perfil'
 import { Botao } from '~/shared/ui'
+import { AcaoDelicada, Confirmar } from '~/shared/ui/Confirmar'
 import { Painel } from '~/shared/ui/Painel'
 import { useAviso } from '~/shared/ui/useAviso'
 import { useCirculo, useMudarCirculo } from '../../application/useVinculos'
@@ -47,29 +48,13 @@ export function CirculoDaCrianca({
 
   if (confirmacao)
     return (
-      <Painel
-        titulo={confirmacao.pergunta}
-        aoFechar={() => setConfirmacao(null)}
-        largura='sm:max-w-460'
-      >
-        <div className='flex gap-10 pt-6'>
-          <Botao
-            variante='neutro'
-            className='fs-17 rd-15 h-54 flex-1'
-            onClick={() => setConfirmacao(null)}
-          >
-            Voltar
-          </Botao>
-          <Botao
-            variante='perigo'
-            disabled={mudar.ocupado}
-            className='fs-17 rd-15 h-54 flex-1'
-            onClick={confirmacao.fazer}
-          >
-            {confirmacao.sim}
-          </Botao>
-        </div>
-      </Painel>
+      <Confirmar
+        pergunta={confirmacao.pergunta}
+        sim={confirmacao.sim}
+        ocupado={mudar.ocupado}
+        aoConfirmar={confirmacao.fazer}
+        aoVoltar={() => setConfirmacao(null)}
+      />
     )
 
   if (convidando && papeis.length)
@@ -265,10 +250,8 @@ export function CirculoDaCrianca({
       )}
 
       {circulo.podeSair && (
-        <button
-          type='button'
-          className='fs-15.5 text-rose mx-auto mt-16 block min-h-44 rounded-md font-medium underline underline-offset-3'
-          onClick={() =>
+        <AcaoDelicada
+          aoTocar={() =>
             setConfirmacao({
               pergunta: `Você deixa de ver as informações de ${crianca.nome}. Sair do círculo?`,
               sim: 'Sair do círculo',
@@ -281,7 +264,7 @@ export function CirculoDaCrianca({
           }
         >
           Sair do círculo
-        </button>
+        </AcaoDelicada>
       )}
     </Painel>
   )

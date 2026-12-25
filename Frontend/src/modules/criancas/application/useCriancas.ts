@@ -48,6 +48,14 @@ export function useFichaDaFamilia(id: string) {
   )
 }
 
+export function useFotoDaCrianca(id: string) {
+  const editor = usePorta(portaDoCadastro)
+  return {
+    trocar: useComando(CRIANCAS, (foto: File) => editor.trocarFoto(id, foto)),
+    remover: useComando(CRIANCAS, () => editor.removerFoto(id)),
+  }
+}
+
 /** O cadastro aberto para edição. */
 export function useCadastro(id: string) {
   const editor = usePorta(portaDoCadastro)

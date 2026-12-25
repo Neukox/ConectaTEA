@@ -11,4 +11,13 @@ export const rotasDeConfiguracoes: RotasDoModulo = {
       ),
     },
   ],
+  responsavel: [
+    {
+      path: rotas.resp.configuracoes,
+      Component: tela(
+        'ConfiguracoesResponsavel',
+        () => import('./presentation/paginas/ConfiguracoesResponsavel'),
+      ),
+    },
+  ],
 }

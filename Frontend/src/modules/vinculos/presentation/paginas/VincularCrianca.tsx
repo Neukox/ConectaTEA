@@ -33,12 +33,16 @@ import { VinculoConfirmado } from '../componentes/VinculoConfirmado'
 
 const FORMATO_DO_CODIGO = 'Use o formato CTEA-0000-0000, como está no convite.'
 
+const faltaConfirmarEmail = (falha: Error | null) =>
+  falha instanceof FalhaDoServidor && falha.codigo === 'EMAIL_NOT_CONFIRMED'
+
 function situacaoDe(
   codigo: string,
   { dado, falha }: { dado: unknown; falha: Error | null },
 ): SituacaoDoCodigo {
   if (!codigoValido(codigo))
     return { tipo: codigo ? 'falha' : 'espera', texto: FORMATO_DO_CODIGO }
+  if (faltaConfirmarEmail(falha)) return { tipo: 'emailPendente' }
   if (falha)
     return {
       tipo: 'falha',
@@ -173,7 +177,14 @@ function VincularCrianca({ perfil }: { perfil: Perfil }) {
                   className={noPasso(1)}
                   codigo={codigo}
                   aoMudarCodigo={setCodigo}
+                  aoLerQr={(lido) => {
+                    setCodigo(lido)
+                    // Volta ao campo, que conta se o convite vale.
+                    setAba('codigo')
+                  }}
                   situacao={situacaoDe(codigo, conferencia)}
+                  conferindo={conferencia.buscando}
+                  aoConferirDeNovo={conferencia.tentarDeNovo}
                 />
 
                 <ConferirCrianca

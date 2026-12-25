@@ -12,7 +12,7 @@ import { fichaDe } from '~/shared/config/rotas'
 import { AppShell } from '~/shared/layout/AppShell'
 import { CapiResponsavel } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina } from '~/shared/layout/Pagina'
-import { contem } from '~/shared/lib/texto'
+import { contar, contem } from '~/shared/lib/texto'
 import { Avatar, BotaoLink, Cartao, EstadoVazio, Linhas } from '~/shared/ui'
 import { useVoz } from '~/shared/voz'
 import { useAnotacoesCompartilhadas } from '../../application/useAnotacoes'
@@ -152,7 +152,11 @@ function AnotacoesDaCrianca({ crianca }: { crianca: CriancaEmFoco }) {
           className='sr-only'
           role='status'
         >
-          {visiveis.length} anotações encontradas
+          {contar(
+            visiveis.length,
+            'anotação encontrada',
+            'anotações encontradas',
+          )}
         </p>
         <ul className='mt-11 grid gap-8 lg:gap-1'>
           {visiveis.map((a, i) => (

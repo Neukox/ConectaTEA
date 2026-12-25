@@ -11,7 +11,7 @@ import rafael from '~/assets/avatar/rafael.webp'
 import type { Anotacao, Leitor, ResumoDeAnotacao } from '../../domain/anotacao'
 
 /** Anotações que o profissional vê: as dele e as da equipe. */
-export const anotacoesIniciais: Anotacao[] = [
+export const anotacoesIniciais: Array<Omit<Anotacao, 'podeEditar'>> = [
   {
     id: '1',
     autor: 'Mariana Silva',

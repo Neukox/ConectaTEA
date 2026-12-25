@@ -17,6 +17,7 @@ import type {
   RepositorioDeCriancas,
   RepositorioDeCriancasDaFamilia,
 } from '../../domain/RepositorioDeCriancas'
+import type { ArquivoDemo } from './ArquivoDemo'
 import { criancasIniciais } from './criancas'
 import { criancasDaFamilia } from './daFamilia'
 import { cadastroDoLucas, fichaDaEquipe, fichaDaFamilia } from './fichas'
@@ -25,6 +26,9 @@ import { cadastroDoLucas, fichaDaEquipe, fichaDaFamilia } from './fichas'
 export class CadastroDemo implements EditorDeCadastro {
   private cadastro: Cadastro = cadastroDoLucas
   private status: StatusCrianca = 'Em acompanhamento'
+  /** Vazia, a foto é a de cada tela do design. */
+  private foto = ''
+  private fotoEnviada = true
   private readonly relogio: Relogio
 
   constructor(relogio: Relogio) {
@@ -32,7 +36,14 @@ export class CadastroDemo implements EditorDeCadastro {
   }
 
   async abrir() {
-    return { cadastro: this.cadastro, status: this.status }
+    return {
+      cadastro: this.cadastro,
+      status: this.status,
+      foto: {
+        endereco: this.foto || fichaDaEquipe.foto,
+        enviada: this.fotoEnviada,
+      },
+    }
   }
 
   async salvar(_id: string, { campos, situacao }: MudancaNoCadastro) {
@@ -40,8 +51,19 @@ export class CadastroDemo implements EditorDeCadastro {
     this.status = situacao?.status ?? this.status
   }
 
+  async trocarFoto(_id: string, foto: File) {
+    this.foto = URL.createObjectURL(foto)
+    this.fotoEnviada = true
+  }
+
+  async removerFoto() {
+    this.foto = retrato(this.cadastro.nome)
+    this.fotoEnviada = false
+  }
+
   /** Sem mudanças, a ficha fica com os textos do design. */
-  aplicarEm<F extends object>(ficha: F): F {
+  aplicarEm<F extends { foto: string }>(original: F): F {
+    const ficha = this.foto ? { ...original, foto: this.foto } : original
     if (this.cadastro === cadastroDoLucas) return ficha
     return {
       ...ficha,
@@ -55,14 +77,16 @@ export class CriancasDemo implements RepositorioDeCriancas {
   private criancas = criancasIniciais
   private readonly relogio: Relogio
   private readonly cadastro: CadastroDemo
+  private readonly arquivo: ArquivoDemo
 
-  constructor(relogio: Relogio, cadastro: CadastroDemo) {
+  constructor(relogio: Relogio, cadastro: CadastroDemo, arquivo: ArquivoDemo) {
     this.relogio = relogio
     this.cadastro = cadastro
+    this.arquivo = arquivo
   }
 
   async listar() {
-    return this.criancas
+    return this.arquivo.semArquivadas(this.criancas)
   }
 
   async cadastrar({ nome, nascimento, area }: NovaCrianca) {
@@ -86,22 +110,24 @@ export class CriancasDemo implements RepositorioDeCriancas {
 
   /** A demonstração tem uma ficha completa, a do Lucas. */
   async obterFicha() {
-    return this.cadastro.aplicarEm(fichaDaEquipe)
+    return this.arquivo.aplicarEm(this.cadastro.aplicarEm(fichaDaEquipe))
   }
 }
 
 export class CriancasDaFamiliaDemo implements RepositorioDeCriancasDaFamilia {
   private readonly cadastro: CadastroDemo
+  private readonly arquivo: ArquivoDemo
 
-  constructor(cadastro: CadastroDemo) {
+  constructor(cadastro: CadastroDemo, arquivo: ArquivoDemo) {
     this.cadastro = cadastro
+    this.arquivo = arquivo
   }
 
   async listar() {
-    return criancasDaFamilia
+    return this.arquivo.semArquivadas(criancasDaFamilia)
   }
 
   async obterFicha() {
-    return this.cadastro.aplicarEm(fichaDaFamilia)
+    return this.arquivo.aplicarEm(this.cadastro.aplicarEm(fichaDaFamilia))
   }
 }

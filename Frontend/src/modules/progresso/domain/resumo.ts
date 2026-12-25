@@ -39,9 +39,13 @@ export interface Avanco {
   titulo: string
   texto: string[]
   feitos: number
+  /** Já avançou, mas ainda não completou o primeiro passo. */
+  aCaminho: boolean
 }
 
-const PARA_A_FAMILIA: Array<Omit<Avanco, 'feitos'> & { habilidade: string }> = [
+const PARA_A_FAMILIA: Array<
+  Omit<Avanco, 'feitos' | 'aCaminho'> & { habilidade: string }
+> = [
   {
     area: 'comunicacao',
     habilidade: 'Comunicação',
@@ -66,9 +70,12 @@ const PARA_A_FAMILIA: Array<Omit<Avanco, 'feitos'> & { habilidade: string }> = [
 export const avancosDaFamilia = ({
   habilidades,
 }: Pick<Historico, 'habilidades'>): Avanco[] =>
-  PARA_A_FAMILIA.map(({ habilidade, ...avanco }) => ({
-    ...avanco,
-    feitos: passosDe(
-      habilidades.find((h) => h.nome === habilidade)?.valores ?? [],
-    ),
-  }))
+  PARA_A_FAMILIA.map(({ habilidade, ...avanco }) => {
+    const valores = habilidades.find((h) => h.nome === habilidade)?.valores
+    const feitos = passosDe(valores ?? [])
+    return {
+      ...avanco,
+      feitos,
+      aCaminho: !feitos && (valores?.at(-1) ?? 0) > 0,
+    }
+  })

@@ -1,6 +1,10 @@
-import { useComando, useConsulta } from '~/shared/application/consultas'
+import {
+  useComando,
+  useConsulta,
+  useOcupado,
+} from '~/shared/application/consultas'
 import { criarPorta, usePorta } from '~/shared/application/portas'
-import type { NovaAnotacao } from '../domain/anotacao'
+import type { EdicaoDeAnotacao, NovaAnotacao } from '../domain/anotacao'
 import type {
   RepositorioDeAnotacoes,
   RepositorioDeAnotacoesCompartilhadas,
@@ -42,6 +46,17 @@ export function useCriarAnotacao() {
   return useComando(CHAVE, (anotacao: NovaAnotacao) =>
     repositorio.criar(anotacao),
   )
+}
+
+export function useMudarAnotacao(id: string) {
+  const repositorio = usePorta(portaDeAnotacoes)
+  return {
+    editar: useComando(CHAVE, (edicao: EdicaoDeAnotacao) =>
+      repositorio.editar(id, edicao),
+    ),
+    apagar: useComando(CHAVE, () => repositorio.apagar(id)),
+    ocupado: useOcupado(CHAVE),
+  }
 }
 
 export function useAnotacoesCompartilhadas(crianca: string) {

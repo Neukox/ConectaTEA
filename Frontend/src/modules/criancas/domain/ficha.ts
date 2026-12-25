@@ -27,6 +27,9 @@ interface Ficha {
   cuidado: PessoaDoCuidado[]
   /** Quem está vendo pode mudar o cadastro. */
   podeEditar: boolean
+  /** Só para leitura até alguém reativar. */
+  arquivada: boolean
+  podeReativar: boolean
 }
 
 /** Quantas pessoas cabem no desenho do ciclo. */

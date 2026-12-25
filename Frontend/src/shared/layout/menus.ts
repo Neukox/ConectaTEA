@@ -1,6 +1,7 @@
 import {
   Bell,
   CalendarDays,
+  Contact,
   House,
   HousePlus,
   IdCard,
@@ -44,6 +45,20 @@ export const menus: Record<Perfil, ItemMenu[]> = {
     { para: rotas.resp.vincular, rotulo: 'Vincular criança', icone: LinkIcone },
     { para: rotas.resp.anotacoes, rotulo: 'Anotações', icone: SquarePen },
     { para: rotas.resp.notificacoes, rotulo: 'Notificações', icone: Bell },
+  ],
+}
+
+/** Telas fora do menu lateral: ficam no menu da conta e, no celular, em "Mais". */
+export const extras: Record<Perfil, ItemMenu[]> = {
+  profissional: [
+    { para: rotas.prof.rede, rotulo: 'Rede de profissionais', icone: Contact },
+  ],
+  responsavel: [
+    {
+      para: rotas.resp.configuracoes,
+      rotulo: 'Configurações',
+      icone: Settings,
+    },
   ],
 }
 

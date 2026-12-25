@@ -24,6 +24,8 @@ const comum = {
   cidade: 'São Paulo - SP',
   foto: lucas,
   podeEditar: true,
+  arquivada: false,
+  podeReativar: false,
   cuidado: [
     {
       nome: 'Mariana Silva',

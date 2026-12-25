@@ -28,6 +28,7 @@ export interface CriancaDaApi extends CriancaResumidaDaApi {
   uf: string | null
   interesses: string[]
   podeEditar: boolean
+  arquivada: boolean
 }
 
 export interface MembroDaApi {
@@ -40,5 +41,6 @@ export interface MembroDaApi {
 }
 
 export interface CirculoDaApi {
+  souGestor: boolean
   membros: MembroDaApi[]
 }

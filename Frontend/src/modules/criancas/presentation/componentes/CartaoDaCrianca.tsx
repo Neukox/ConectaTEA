@@ -1,5 +1,6 @@
 import { ChevronRight, Clock } from 'lucide-react'
 import { fichaDe } from '~/shared/config/rotas'
+import { contar } from '~/shared/lib/texto'
 import { cx } from '~/shared/lib/cx'
 import { diaCurto, diaPorExtenso } from '~/shared/lib/datas'
 import { Avatar, BotaoLink, Cartao, Etiqueta, Selo } from '~/shared/ui'
@@ -81,7 +82,10 @@ export function CartaoDaCrianca({
           </h2>
           <p className='fs-15 lg:fs-18.25 leading-21 lg:leading-26'>
             {crianca.idade}
-            <span className='lg:hidden'> · {crianca.ativas} metas</span>
+            <span className='lg:hidden'>
+              {' '}
+              · {contar(crianca.ativas, 'meta', 'metas')}
+            </span>
           </p>
           <p className='fs-15 text-primary-strong flex items-center gap-6 leading-22 font-medium lg:hidden'>
             <Clock
@@ -129,7 +133,7 @@ export function CartaoDaCrianca({
           <strong className='fs-29 text-navy mt-1 block leading-36 font-extrabold'>
             {crianca.ativas}
           </strong>
-          de {crianca.total} metas no total
+          de {contar(crianca.total, 'meta', 'metas')} no total
         </p>
       </div>
       <div className={cx('hidden w-full lg:block lg:h-94 lg:pl-34', divisor)}>

@@ -8,7 +8,8 @@ import {
 } from '~/modules/anotacoes/infrastructure/http/AnotacoesHttp'
 import { portaDeNotificacoes } from '~/modules/notificacoes'
 import { criarCaixasHttp } from '~/modules/notificacoes/infrastructure/http/CaixasHttp'
-import { portaDaConta } from '~/modules/configuracoes'
+import { portaDaConta, portaDaEscolhaDeAvisos } from '~/modules/configuracoes'
+import { AvisosHttp } from '~/modules/configuracoes/infrastructure/http/AvisosHttp'
 import { ContaHttp } from '~/modules/configuracoes/infrastructure/http/ContaHttp'
 import { portaDoPainel } from '~/modules/painel'
 import { PainelHttp } from '~/modules/painel/infrastructure/http/PainelHttp'
@@ -29,9 +30,11 @@ import { AcessoHttp } from '~/modules/autenticacao/infrastructure/http/AcessoHtt
 import {
   portaDeCriancas,
   portaDeCriancasDaFamilia,
+  portaDoArquivo,
   portaDoCadastro,
 } from '~/modules/criancas'
 import {
+  ArquivoHttp,
   CadastroHttp,
   CriancasDaFamiliaHttp,
   CriancasHttp,
@@ -44,6 +47,13 @@ import { portaDeMissoes } from '~/modules/missoes'
 import { MissoesHttp } from '~/modules/missoes/infrastructure/http/MissoesHttp'
 import { portaDeProgresso } from '~/modules/progresso'
 import { ProgressoHttp } from '~/modules/progresso/infrastructure/http/ProgressoHttp'
+import { portaDaBusca } from '~/modules/busca'
+import { BuscaHttp } from '~/modules/busca/infrastructure/http/BuscaHttp'
+import { portaDasConexoes, portaDoDiretorio } from '~/modules/profissionais'
+import {
+  ConexoesHttp,
+  DiretorioHttp,
+} from '~/modules/profissionais/infrastructure/http/ProfissionaisHttp'
 import { portaDeCirculos, portaDeVinculos } from '~/modules/vinculos'
 import {
   CirculosHttp,
@@ -89,8 +99,13 @@ function dependenciasDaApi(endereco: string): Ligacao[] {
     ligar(portaDeVinculos, new VinculosHttp(api)),
     ligar(portaDeSessoes, new SessoesHttp(api, relogio)),
     ligar(portaDoLeitorDePassaporte, new LeitorHttp(api)),
+    ligar(portaDaBusca, new BuscaHttp(api, relogio)),
+    ligar(portaDoDiretorio, new DiretorioHttp(api)),
+    ligar(portaDasConexoes, new ConexoesHttp(api)),
+    ligar(portaDaEscolhaDeAvisos, new AvisosHttp(api)),
     ligar(portaDaConta, new ContaHttp(api)),
     ligar(portaDoPainel, new PainelHttp(api, relogio)),
+    ligar(portaDoArquivo, new ArquivoHttp(api, relogio)),
     ligar(portaDoCadastro, new CadastroHttp(api)),
   ]
 }

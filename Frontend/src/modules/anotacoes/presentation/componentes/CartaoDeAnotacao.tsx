@@ -1,8 +1,11 @@
-import { Lock, Pin, PinOff } from 'lucide-react'
+import { Lock, Pencil, Pin, PinOff } from 'lucide-react'
 import { cx } from '~/shared/lib/cx'
 import { Avatar, Cartao, Etiqueta } from '~/shared/ui'
 import { DuoIcon } from '~/shared/ui/icones'
 import type { Anotacao } from '../../domain/anotacao'
+
+const botaoRedondo =
+  'z-1 -mr-6 grid size-44 shrink-0 place-items-center rounded-full transition-colors hover:bg-[#e6f0ff]'
 
 export function CartaoDeAnotacao({
   anotacao,
@@ -11,6 +14,7 @@ export function CartaoDeAnotacao({
   inteira,
   aoFixar,
   aoAlternar,
+  aoEditar,
 }: {
   anotacao: Anotacao
   /** Acabou de ser criada: chega com um brilho. */
@@ -19,6 +23,7 @@ export function CartaoDeAnotacao({
   inteira: boolean
   aoFixar: () => void
   aoAlternar: () => void
+  aoEditar: () => void
 }) {
   const privada = anotacao.visibilidade === 'Privada'
   return (
@@ -66,13 +71,26 @@ export function CartaoDeAnotacao({
           )}
           <span className='max-sm:sr-only'>{anotacao.visibilidade}</span>
         </Etiqueta>
+        {anotacao.podeEditar && (
+          <button
+            type='button'
+            aria-label={`Editar: ${anotacao.titulo}`}
+            onClick={aoEditar}
+            className={cx(botaoRedondo, 'text-[#6a73ae]')}
+          >
+            <Pencil
+              aria-hidden='true'
+              className='size-19'
+            />
+          </button>
+        )}
         <button
           type='button'
           aria-pressed={fixada}
           aria-label={`Fixar no topo: ${anotacao.titulo}`}
           onClick={aoFixar}
           className={cx(
-            'z-1 -mr-6 grid size-44 shrink-0 place-items-center rounded-full transition-colors hover:bg-[#e6f0ff]',
+            botaoRedondo,
             fixada ? 'text-primary' : 'text-[#6a73ae]',
           )}
         >
