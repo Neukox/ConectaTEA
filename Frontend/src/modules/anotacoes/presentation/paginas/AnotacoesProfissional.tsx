@@ -9,7 +9,7 @@ import {
 } from '~/modules/foco'
 import { fichaDe } from '~/shared/config/rotas'
 import { AppShell } from '~/shared/layout/AppShell'
-import { CapiProfissional } from '~/shared/layout/CapiMenu'
+import { CapiDoMenu } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina } from '~/shared/layout/Pagina'
 import { useDestaque } from '~/shared/lib/destaque'
 import { contar, contem } from '~/shared/lib/texto'
@@ -72,7 +72,8 @@ function AnotacoesDaCrianca({ crianca }: { crianca: CriancaEmFoco }) {
     <AppShell
       perfil='profissional'
       capi={
-        <CapiProfissional
+        <CapiDoMenu
+          perfil='profissional'
           icone='lampada'
           linhas={['Escolha com calma', 'quem vai ler cada', 'anotação.']}
         />

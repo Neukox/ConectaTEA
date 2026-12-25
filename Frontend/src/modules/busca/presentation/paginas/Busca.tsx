@@ -2,7 +2,7 @@ import { Search } from 'lucide-react'
 import { useSearchParams } from 'react-router'
 import type { Perfil } from '~/shared/domain/perfil'
 import { AppShell } from '~/shared/layout/AppShell'
-import { CapiProfissional, CapiResponsavel } from '~/shared/layout/CapiMenu'
+import { CapiDoMenu } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina } from '~/shared/layout/Pagina'
 import { useEspera } from '~/shared/lib/useEspera'
 import { useTitulo } from '~/shared/lib/useTitulo'
@@ -53,9 +53,15 @@ function Busca({ perfil }: { perfil: Perfil }) {
       perfil={perfil}
       capi={
         perfil === 'profissional' ? (
-          <CapiProfissional linhas={linhas} />
+          <CapiDoMenu
+            perfil='profissional'
+            linhas={linhas}
+          />
         ) : (
-          <CapiResponsavel linhas={linhas} />
+          <CapiDoMenu
+            perfil='responsavel'
+            linhas={linhas}
+          />
         )
       }
     >

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useCriancaEmFoco } from '~/modules/foco'
 import { contar } from '~/shared/lib/texto'
 import { AppShell } from '~/shared/layout/AppShell'
-import { CapiResponsavel } from '~/shared/layout/CapiMenu'
+import { CapiDoMenu } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
 import { comTransicao } from '~/shared/lib/transicao'
@@ -34,7 +34,8 @@ export function NotificacoesResponsavel() {
     <AppShell
       perfil='responsavel'
       capi={
-        <CapiResponsavel
+        <CapiDoMenu
+          perfil='responsavel'
           linhas={[
             'Aqui você acompanha',
             'todas as novidades',

@@ -5,7 +5,7 @@ import { useFocar } from '~/modules/foco'
 import { Folha, ResumoDoPassaporte, usePassaporte } from '~/modules/passaporte'
 import { rotas } from '~/shared/config/rotas'
 import { AppShell } from '~/shared/layout/AppShell'
-import { CapiProfissional } from '~/shared/layout/CapiMenu'
+import { CapiDoMenu } from '~/shared/layout/CapiMenu'
 import { chamar } from '~/shared/lib/chamar'
 import { cx } from '~/shared/lib/cx'
 import { useTitulo } from '~/shared/lib/useTitulo'
@@ -42,7 +42,8 @@ export function DetalheCriancaProfissional() {
     <AppShell
       perfil='profissional'
       capi={
-        <CapiProfissional
+        <CapiDoMenu
+          perfil='profissional'
           linhas={[
             'Estou aqui para',
             'apoiar o seu dia a dia',

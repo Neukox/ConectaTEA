@@ -2,7 +2,7 @@ import { Fragment, type ReactNode } from 'react'
 import { rotas } from '~/shared/config/rotas'
 import type { Perfil } from '~/shared/domain/perfil'
 import { AppShell } from '~/shared/layout/AppShell'
-import { CapiProfissional, CapiResponsavel } from '~/shared/layout/CapiMenu'
+import { CapiDoMenu } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina } from '~/shared/layout/Pagina'
 import { BotaoLink, Cartao, EstadoVazio } from '~/shared/ui'
 import { useCriancaEmFoco } from '../application/useCriancaEmFoco'
@@ -30,12 +30,14 @@ export function ComCriancaEmFoco({
   // A chave recomeça filtros e janelas quando a criança muda.
   if (crianca) return <Fragment key={crianca.id}>{children(crianca)}</Fragment>
   const { para, botao } = convite[perfil]
-  const Capi = perfil === 'profissional' ? CapiProfissional : CapiResponsavel
   return (
     <AppShell
       perfil={perfil}
       capi={
-        <Capi linhas={['Comece por uma', 'criança. O resto', 'vem depois!']} />
+        <CapiDoMenu
+          perfil={perfil}
+          linhas={['Comece por uma', 'criança. O resto', 'vem depois!']}
+        />
       }
     >
       <div className='lg:pr-32 lg:pl-23'>

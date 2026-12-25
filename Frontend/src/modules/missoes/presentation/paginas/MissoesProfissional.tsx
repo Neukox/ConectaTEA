@@ -7,7 +7,7 @@ import {
   type CriancaEmFoco,
 } from '~/modules/foco'
 import { AppShell } from '~/shared/layout/AppShell'
-import { CapiProfissional } from '~/shared/layout/CapiMenu'
+import { CapiDoMenu } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina, TituloCartao } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
 import { useDestaque } from '~/shared/lib/destaque'
@@ -51,7 +51,8 @@ function MissoesDaCrianca({ crianca }: { crianca: CriancaEmFoco }) {
     <AppShell
       perfil='profissional'
       capi={
-        <CapiProfissional
+        <CapiDoMenu
+          perfil='profissional'
           icone='lampada'
           linhas={[
             'Prefira uma atividade',

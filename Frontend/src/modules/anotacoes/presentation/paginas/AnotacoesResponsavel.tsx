@@ -10,7 +10,7 @@ import brilhos from '~/assets/decor/brilhos-resp.webp'
 import { Capi } from '~/shared/capi/Capi'
 import { fichaDe } from '~/shared/config/rotas'
 import { AppShell } from '~/shared/layout/AppShell'
-import { CapiResponsavel } from '~/shared/layout/CapiMenu'
+import { CapiDoMenu } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina } from '~/shared/layout/Pagina'
 import { contar, contem } from '~/shared/lib/texto'
 import { Avatar, BotaoLink, Cartao, EstadoVazio, Linhas } from '~/shared/ui'
@@ -52,7 +52,8 @@ function AnotacoesDaCrianca({ crianca }: { crianca: CriancaEmFoco }) {
     <AppShell
       perfil='responsavel'
       capi={
-        <CapiResponsavel
+        <CapiDoMenu
+          perfil='responsavel'
           linhas={[
             'Aqui você acompanha',
             'tudo o que os profissionais',

@@ -21,6 +21,19 @@ interface ItemMenu {
   icone: Icone
 }
 
+const configuracoes: Record<Perfil, ItemMenu> = {
+  profissional: {
+    para: rotas.prof.configuracoes,
+    rotulo: 'Configurações',
+    icone: Settings,
+  },
+  responsavel: {
+    para: rotas.resp.configuracoes,
+    rotulo: 'Configurações',
+    icone: Settings,
+  },
+}
+
 export const menus: Record<Perfil, ItemMenu[]> = {
   profissional: [
     { para: rotas.prof.dashboard, rotulo: 'Dashboard', icone: House },
@@ -31,11 +44,7 @@ export const menus: Record<Perfil, ItemMenu[]> = {
     { para: rotas.prof.sessoes, rotulo: 'Sessões', icone: CalendarDays },
     { para: rotas.prof.anotacoes, rotulo: 'Anotações', icone: SquarePen },
     { para: rotas.prof.notificacoes, rotulo: 'Notificações', icone: Bell },
-    {
-      para: rotas.prof.configuracoes,
-      rotulo: 'Configurações',
-      icone: Settings,
-    },
+    configuracoes.profissional,
   ],
   responsavel: [
     { para: rotas.resp.dashboard, rotulo: 'Dashboard', icone: House },
@@ -45,6 +54,7 @@ export const menus: Record<Perfil, ItemMenu[]> = {
     { para: rotas.resp.vincular, rotulo: 'Vincular criança', icone: LinkIcone },
     { para: rotas.resp.anotacoes, rotulo: 'Anotações', icone: SquarePen },
     { para: rotas.resp.notificacoes, rotulo: 'Notificações', icone: Bell },
+    configuracoes.responsavel,
   ],
 }
 
@@ -53,14 +63,14 @@ export const extras: Record<Perfil, ItemMenu[]> = {
   profissional: [
     { para: rotas.prof.rede, rotulo: 'Rede de profissionais', icone: Contact },
   ],
-  responsavel: [
-    {
-      para: rotas.resp.configuracoes,
-      rotulo: 'Configurações',
-      icone: Settings,
-    },
-  ],
+  responsavel: [],
 }
+
+/** O que abre ao tocar no nome: as telas de fora do menu e as configurações. */
+export const atalhosDaConta = (perfil: Perfil) => [
+  ...extras[perfil],
+  configuracoes[perfil],
+]
 
 /** Quatro destinos principais do menu de baixo; o restante fica em "Mais". */
 export const principais: Record<

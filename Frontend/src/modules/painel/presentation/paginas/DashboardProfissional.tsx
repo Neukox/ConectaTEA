@@ -4,7 +4,7 @@ import { useUsuario } from '~/modules/autenticacao'
 import { Interpretador } from '~/modules/interpretador'
 import { lerMetas, RoscaDeMetas, useContagemDeMetas } from '~/modules/metas'
 import { AppShell } from '~/shared/layout/AppShell'
-import { CapiProfissional } from '~/shared/layout/CapiMenu'
+import { CapiDoMenu } from '~/shared/layout/CapiMenu'
 import { DataDeHoje } from '~/shared/layout/DataDeHoje'
 import { CabecalhoPagina } from '~/shared/layout/Pagina'
 import { AbasMoveis } from '~/shared/ui/AbasMoveis'
@@ -26,7 +26,8 @@ export function DashboardProfissional() {
     <AppShell
       perfil='profissional'
       capi={
-        <CapiProfissional
+        <CapiDoMenu
+          perfil='profissional'
           linhas={[
             'Estou aqui para',
             'apoiar o seu dia a dia',

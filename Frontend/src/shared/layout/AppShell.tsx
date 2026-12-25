@@ -3,8 +3,7 @@ import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router'
 import fundoProf from '~/assets/bg/app-prof.webp'
 import fundoResp from '~/assets/bg/app-resp.webp'
-import lateralProf from '~/assets/bg/side-prof.webp'
-import lateralResp from '~/assets/bg/side-resp.webp'
+import lateral from '~/assets/bg/side-prof.webp'
 import coracaoProf from '~/assets/decor/coracao-prof.webp'
 import coracaoResp from '~/assets/decor/coracao-resp.webp'
 import { useSimulacao } from '~/shared/application/simulacao'
@@ -15,7 +14,6 @@ import { Busca } from './Busca'
 import { useConta } from './conta'
 import { LinkPular } from './LinkPular'
 import { FaixaDaSimulacao } from './FaixaDaSimulacao'
-import { linksDoSite } from './linksDoSite'
 import { Marca } from './Marca'
 import { MenuDeBaixo } from './MenuDeBaixo'
 import { ehPainel, menus } from './menus'
@@ -25,15 +23,12 @@ import { MenuUsuario } from './MenuUsuario'
 export function AppShell({
   perfil,
   capi,
-  folgado = false,
   mostrarCoracao = true,
   children,
 }: {
   perfil: Perfil
   /** Balão e ilustração do rodapé do menu lateral. */
   capi: ReactNode
-  /** Menu com mais respiro, usado no detalhe da criança do responsável. */
-  folgado?: boolean
   mostrarCoracao?: boolean
   children: ReactNode
 }) {
@@ -54,69 +49,23 @@ export function AppShell({
       <LinkPular />
       <FaixaDaSimulacao />
 
-      <header
-        className={cx(
-          'shadow-header sticky top-(--faixa) z-20 flex h-58 items-center rounded-b-[1.75rem] bg-white/95 px-16 backdrop-blur-sm lg:px-0',
-          prof ? 'lg:h-76' : 'lg:h-66',
-        )}
-      >
+      <header className='shadow-header sticky top-(--faixa) z-20 flex h-58 items-center rounded-b-[1.75rem] bg-white/95 px-16 backdrop-blur-sm lg:h-76 lg:px-0'>
         <Link
           to={prof ? rotas.prof.dashboard : rotas.resp.dashboard}
           aria-label='ConectaTEA, ir para o dashboard'
-          className={cx(
-            'rd-12',
-            prof ? 'lg:ml-41' : folgado ? 'lg:ml-37' : 'lg:ml-31',
-          )}
+          className='rd-12 lg:ml-41'
         >
           <Marca
-            simboloClassName={
-              prof ? 'size-38 lg:size-53 lg:-mt-6' : 'size-38 lg:size-46'
-            }
-            textoClassName={
-              prof
-                ? 'fs-21 ml-7 max-lg:in-[[data-letra-grande]]:fs-18 lg:fs-34.25 lg:ml-10'
-                : 'fs-21 ml-6 max-lg:in-[[data-letra-grande]]:fs-18 lg:fs-28 lg:ml-9'
-            }
+            simboloClassName='size-38 lg:size-53 lg:-mt-6'
+            textoClassName='fs-21 ml-7 max-lg:in-[[data-letra-grande]]:fs-18 lg:fs-34.25 lg:ml-10'
           />
         </Link>
-        {prof ? (
-          <>
-            <nav
-              aria-label='Site'
-              className='ml-auto hidden lg:ml-113 lg:block'
-            >
-              <ul className='fs-16.25 flex gap-x-39 font-normal tracking-[-0.03em] text-[#25278f]'>
-                {linksDoSite.map(([rotulo, ancora]) => (
-                  <li key={ancora}>
-                    <Link
-                      to={rotas.home + ancora}
-                      className='hover:text-primary rounded-md'
-                    >
-                      {rotulo}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-            <Busca
-              perfil={perfil}
-              placeholder='Buscar crianças, anotações, sessões...'
-              className='ml-auto hidden h-46 w-319 lg:block'
-            />
-          </>
-        ) : (
-          <Busca
-            perfil={perfil}
-            placeholder='Buscar crianças, profissionais, sessões, anotações...'
-            className='ml-auto hidden h-42 w-594 lg:absolute lg:left-319 lg:block'
-          />
-        )}
-        <div
-          className={cx(
-            'ml-auto flex items-center',
-            prof ? 'lg:mr-34 lg:ml-26' : 'lg:mr-29',
-          )}
-        >
+        <Busca
+          perfil={perfil}
+          placeholder='Buscar crianças, profissionais, sessões, anotações...'
+          className='ml-auto hidden h-46 w-560 lg:absolute lg:left-330 lg:block'
+        />
+        <div className='ml-auto flex items-center lg:mr-34'>
           <button
             type='button'
             onClick={abrirAjuda}
@@ -159,25 +108,15 @@ export function AppShell({
             aria-hidden='true'
             className='bg-line mr-17 ml-25 hidden h-36 w-1 lg:block'
           />
-          <MenuUsuario
-            perfil={perfil}
-            folgado={folgado}
-          />
+          <MenuUsuario perfil={perfil} />
         </div>
       </header>
 
       <div className='lg:flex'>
         <aside
           id='menu-lateral'
-          className={cx(
-            'shadow-card hidden overflow-y-auto border-r border-white bg-white/95 bg-[length:100%_auto] bg-bottom bg-no-repeat lg:sticky lg:block lg:shrink-0',
-            prof
-              ? 'lg:top-[calc(4.75rem+var(--faixa))] lg:h-[calc(100dvh-4.75rem-var(--faixa))] lg:w-259'
-              : 'lg:top-[calc(4.125rem+var(--faixa))] lg:h-[calc(100dvh-4.125rem-var(--faixa))] lg:w-284',
-          )}
-          style={{
-            backgroundImage: `url(${prof ? lateralProf : lateralResp})`,
-          }}
+          className='shadow-card hidden overflow-y-auto border-r border-white bg-white/95 bg-[length:100%_auto] bg-bottom bg-no-repeat lg:sticky lg:top-[calc(4.75rem+var(--faixa))] lg:block lg:h-[calc(100dvh-4.75rem-var(--faixa))] lg:w-259 lg:shrink-0'
+          style={{ backgroundImage: `url(${lateral})` }}
         >
           <div className='flex min-h-full flex-col'>
             <nav
@@ -185,12 +124,7 @@ export function AppShell({
               data-treino='menu'
               className='rd-20 mx-8 mt-20 px-9 pt-10'
             >
-              <ul
-                className={cx(
-                  'grid',
-                  prof ? 'gap-5' : folgado ? 'gap-7' : 'gap-6',
-                )}
-              >
+              <ul className='grid gap-5'>
                 {menus[perfil].map(({ para, rotulo, icone: Icon }) => (
                   <li key={para}>
                     <NavLink
@@ -198,8 +132,7 @@ export function AppShell({
                       end={ehPainel(para)}
                       className={({ isActive }) =>
                         cx(
-                          'fs-17.5 rd-13 flex items-center pl-18 transition-colors',
-                          prof ? 'h-46' : folgado ? 'lg:fs-18 h-49' : 'h-47',
+                          'fs-17.5 rd-13 flex h-46 items-center pl-18 transition-colors',
                           isActive
                             ? 'text-primary-strong bg-[linear-gradient(90deg,#e8f4ff,#e0efff)]'
                             : 'text-[#2c338f] hover:bg-[#eef6ff]',

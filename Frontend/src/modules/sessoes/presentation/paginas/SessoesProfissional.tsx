@@ -2,7 +2,7 @@ import { CalendarPlus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { AppShell } from '~/shared/layout/AppShell'
-import { CapiProfissional } from '~/shared/layout/CapiMenu'
+import { CapiDoMenu } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina } from '~/shared/layout/Pagina'
 import { useTelaPequena } from '~/shared/lib/useTelaPequena'
 import { Botao, Cartao } from '~/shared/ui'
@@ -89,7 +89,8 @@ export function SessoesProfissional() {
     <AppShell
       perfil='profissional'
       capi={
-        <CapiProfissional
+        <CapiDoMenu
+          perfil='profissional'
           linhas={[
             'Estou aqui para',
             'apoiar o seu dia a dia',

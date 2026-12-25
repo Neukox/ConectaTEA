@@ -2,11 +2,8 @@ import { useState } from 'react'
 import logo from '~/assets/brand/logo.svg'
 import brilhosConfig from '~/assets/decor/brilhos-config.webp'
 import brilhosProf from '~/assets/decor/brilhos-prof.webp'
-import brilhosResp from '~/assets/decor/brilhos-resp.webp'
-import coracao from '~/assets/decor/coracao-resp.webp'
 import { CapiInterativo } from '~/shared/capi/CapiInterativo'
-import { cx } from '~/shared/lib/cx'
-import { Linhas } from '~/shared/ui'
+import type { Perfil } from '~/shared/domain/perfil'
 import { LightbulbIcon } from '~/shared/ui/icones'
 
 /** Cada toque no Capi traz outra dica para o balão. */
@@ -36,15 +33,17 @@ function useDicas(perfil: keyof typeof dicas, primeira: string[]) {
   }
 }
 
-/** Capi do menu do profissional. Sem `linhas`, aparece sem o balão. */
-export function CapiProfissional({
+/** Capi do menu lateral, igual nos dois perfis. Sem `linhas`, aparece sem o balão. */
+export function CapiDoMenu({
+  perfil,
   linhas: primeira,
   icone = 'marca',
 }: {
+  perfil: Perfil
   linhas?: string[]
   icone?: 'marca' | 'lampada'
 }) {
-  const { linhas, trocar } = useDicas('profissional', primeira ?? [])
+  const { linhas, trocar } = useDicas(perfil, primeira ?? [])
   if (!primeira)
     return (
       <div className='relative pb-24 pl-30'>
@@ -58,7 +57,7 @@ export function CapiProfissional({
     )
   return (
     <div className='pb-6'>
-      <div className='rd-18 border-line relative mx-16 border bg-white/90 pt-19 pb-12 pl-59 lg:ml-26 lg:min-h-118'>
+      <div className='rd-18 border-line relative mx-16 border bg-white/90 pt-19 pr-10 pb-12 pl-59 lg:ml-26 lg:min-h-118'>
         {icone === 'marca' ? (
           <img
             src={logo}
@@ -73,9 +72,9 @@ export function CapiProfissional({
         </p>
         <p
           key={linhas[0]}
-          className='fs-13.75 animate-surgir leading-19 whitespace-nowrap'
+          className='fs-13.75 animate-surgir leading-19'
         >
-          <Linhas>{linhas}</Linhas>
+          {linhas.join(' ')}
         </p>
         <span
           aria-hidden='true'
@@ -91,53 +90,6 @@ export function CapiProfissional({
           src={brilhosProf}
           alt=''
           className='absolute top-3 left-192 w-42'
-        />
-      </div>
-    </div>
-  )
-}
-
-export function CapiResponsavel({
-  linhas: primeira,
-  elevado = false,
-  compacto = false,
-}: {
-  linhas: string[]
-  elevado?: boolean
-  compacto?: boolean
-}) {
-  const { linhas, trocar } = useDicas('responsavel', primeira)
-  return (
-    <div className={cx('relative', elevado ? 'pb-52' : 'pb-11')}>
-      <img
-        src={coracao}
-        alt=''
-        className='absolute -top-66 left-14 w-72 opacity-90'
-      />
-      <div className='rd-22 shadow-card relative mr-14 ml-40 border border-white bg-[#eef8ff]/90 px-20 py-13'>
-        <p
-          key={linhas[0]}
-          className={cx(
-            'fs-16.75 animate-surgir text-[#0a51ee]',
-            compacto ? 'leading-20.25' : 'leading-22.25',
-          )}
-        >
-          <Linhas>{linhas}</Linhas>
-        </p>
-        <span
-          aria-hidden='true'
-          className='absolute -bottom-8 left-52 size-18 rotate-45 border-r border-b border-white bg-[#eef8ff]'
-        />
-      </div>
-      <div className='relative mt-6 pl-33'>
-        <CapiInterativo
-          className='w-164'
-          aoTocar={trocar}
-        />
-        <img
-          src={brilhosResp}
-          alt=''
-          className='absolute top-20 left-203 w-56'
         />
       </div>
     </div>

@@ -10,7 +10,7 @@ import { lerMissao, ResumoEmCasa, useMissaoAtual } from '~/modules/missoes'
 import { portaDoRelogio, usePorta } from '~/shared/application/portas'
 import { Capi } from '~/shared/capi/Capi'
 import { AppShell } from '~/shared/layout/AppShell'
-import { CapiProfissional } from '~/shared/layout/CapiMenu'
+import { CapiDoMenu } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
 import { diaMesAno, somarMeses } from '~/shared/lib/datas'
@@ -75,7 +75,8 @@ function ProgressoDaCrianca({ crianca }: { crianca: CriancaEmFoco }) {
     <AppShell
       perfil='profissional'
       capi={
-        <CapiProfissional
+        <CapiDoMenu
+          perfil='profissional'
           icone='lampada'
           linhas={[
             'Estou aqui para',

@@ -5,7 +5,7 @@ import { Avancos, ExplicarProgresso } from '~/modules/progresso'
 import { PedidosDeEntrada } from '~/modules/vinculos'
 import { rotas } from '~/shared/config/rotas'
 import { AppShell } from '~/shared/layout/AppShell'
-import { CapiResponsavel } from '~/shared/layout/CapiMenu'
+import { CapiDoMenu } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina, TituloCartao } from '~/shared/layout/Pagina'
 import { chamar } from '~/shared/lib/chamar'
 import { cx } from '~/shared/lib/cx'
@@ -37,10 +37,9 @@ export function DetalheCriancaResponsavel() {
   return (
     <AppShell
       perfil='responsavel'
-      folgado
       capi={
-        <CapiResponsavel
-          elevado
+        <CapiDoMenu
+          perfil='responsavel'
           linhas={[
             'Aqui você acompanha',
             'tudo o que os profissionais',

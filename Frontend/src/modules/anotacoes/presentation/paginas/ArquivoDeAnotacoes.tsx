@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { rotas } from '~/shared/config/rotas'
 import { AppShell } from '~/shared/layout/AppShell'
-import { CapiProfissional } from '~/shared/layout/CapiMenu'
+import { CapiDoMenu } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina } from '~/shared/layout/Pagina'
 import { contar, contem } from '~/shared/lib/texto'
 import { CampoBusca, Cartao, EstadoVazio, Etiqueta, Seletor } from '~/shared/ui'
@@ -35,7 +35,8 @@ export function ArquivoDeAnotacoes() {
     <AppShell
       perfil='profissional'
       capi={
-        <CapiProfissional
+        <CapiDoMenu
+          perfil='profissional'
           icone='lampada'
           linhas={['O que você escreveu', 'continua guardado', 'aqui.']}
         />

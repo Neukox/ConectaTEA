@@ -1,7 +1,7 @@
 import { Plus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { AppShell } from '~/shared/layout/AppShell'
-import { CapiProfissional } from '~/shared/layout/CapiMenu'
+import { CapiDoMenu } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina } from '~/shared/layout/Pagina'
 import { useDestaque } from '~/shared/lib/destaque'
 import { contar, contem } from '~/shared/lib/texto'
@@ -38,7 +38,8 @@ export function CriancasProfissional() {
       perfil='profissional'
       mostrarCoracao={false}
       capi={
-        <CapiProfissional
+        <CapiDoMenu
+          perfil='profissional'
           linhas={[
             'Estou aqui para',
             'apoiar o seu dia a dia',
