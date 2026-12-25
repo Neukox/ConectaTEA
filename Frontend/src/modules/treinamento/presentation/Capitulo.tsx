@@ -7,6 +7,7 @@ import { usePreferencias } from '~/shared/lib/preferencias'
 import { Botao } from '~/shared/ui'
 import { useNarracao } from '~/shared/voz/useNarracao'
 import { Cena } from './Cena'
+import { SeloDeSimulacao } from './componentes/SeloDeSimulacao'
 import type { Licao } from './conteudo/roteiros'
 import { BotaoVoz, ControlesDaFala, Legenda } from './partes'
 
@@ -49,7 +50,9 @@ export function Capitulo({
       aoSair={aoSair}
       className='bg-[linear-gradient(165deg,rgb(10_14_86/0.9),rgb(9_74_126/0.86))] backdrop-blur-sm'
     >
-      <div className='flex items-center justify-end gap-4 px-14 pt-12 sm:px-28 sm:pt-20'>
+      <div className='flex items-center gap-4 px-14 pt-12 sm:px-28 sm:pt-20'>
+        <SeloDeSimulacao className='mr-auto max-sm:hidden' />
+        <span className='ml-auto' />
         <BotaoVoz clara />
         <button
           type='button'

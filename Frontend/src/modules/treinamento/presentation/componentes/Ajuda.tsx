@@ -5,7 +5,8 @@ import { cx } from '~/shared/lib/cx'
 import { Botao } from '~/shared/ui'
 import { ConfortoDeUso } from '~/shared/ui/ConfortoDeUso'
 import { Painel } from '~/shared/ui/Painel'
-import { explicacoes, licoes } from '../conteudo/roteiros'
+import { explicacoes } from '../conteudo/roteiros'
+import { useLicoes } from '../licoes'
 import { Estrelas } from './Estrelas'
 
 export function Ajuda({
@@ -24,7 +25,7 @@ export function Ajuda({
   aoFechar: () => void
 }) {
   const tela = explicacoes[pathname]
-  const lista = licoes[perfil]
+  const lista = useLicoes()[perfil]
   const prontas = lista.filter((m) => feitas.includes(m.id)).length
   return (
     <Painel

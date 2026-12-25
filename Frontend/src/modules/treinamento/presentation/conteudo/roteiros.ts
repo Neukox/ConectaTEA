@@ -19,6 +19,8 @@ export interface Licao {
   /** O que o Capi diz ao chegar nesta parte da visita guiada. */
   abertura: string
   passos: Passo[]
+  /** Usa a criança fictícia, por isso só existe para quem visita sem ter conta. */
+  soNaSimulacao?: true
 }
 
 const { prof, resp } = rotas
@@ -52,6 +54,29 @@ export const licoes: Record<Perfil, Licao[]> = {
           titulo: 'O menu está sempre aqui',
           texto:
             'E este é o menu. Por ele você chega a qualquer parte do ConectaTEA. No celular e no tablet, ele fica embaixo, perto do polegar.',
+        },
+      ],
+    },
+    {
+      id: 'prof-crianca',
+      titulo: 'Conhecer a ficha da criança',
+      resumo: 'Os dados, a família e a equipe em um lugar.',
+      abertura: 'Agora, a ficha da criança. Tudo sobre ela fica reunido aqui.',
+      soNaSimulacao: true,
+      passos: [
+        {
+          rota: prof.crianca,
+          alvo: 'resumo-da-crianca',
+          titulo: 'Uma ficha por criança',
+          texto:
+            'Este é o Lucas, uma criança fictícia. No topo ficam a idade, o diagnóstico e a situação do acompanhamento.',
+        },
+        {
+          rota: prof.crianca,
+          alvo: 'convidar-familia',
+          titulo: 'Convide a família',
+          texto:
+            'Para a família participar, você convida pelo e-mail. A pessoa recebe um código e um QR Code, e só ela consegue usar.',
         },
       ],
     },
@@ -171,6 +196,29 @@ export const licoes: Record<Perfil, Licao[]> = {
       ],
     },
     {
+      id: 'prof-avisos',
+      titulo: 'Avisos e configurações',
+      resumo: 'Saber das novidades e deixar tudo do seu jeito.',
+      abertura: 'E como você fica sabendo das novidades? Pelos avisos.',
+      soNaSimulacao: true,
+      passos: [
+        {
+          rota: prof.notificacoes,
+          alvo: 'avisos-da-equipe',
+          titulo: 'As novidades da equipe',
+          texto:
+            'Quando alguém da equipe compartilha uma anotação, o aviso chega aqui. Toque nele para ler.',
+        },
+        {
+          rota: prof.configuracoes,
+          alvo: 'escolher-avisos',
+          titulo: 'Do seu jeito',
+          texto:
+            'Nas configurações, você cuida do seu perfil e da senha, e escolhe quais avisos quer receber.',
+        },
+      ],
+    },
+    {
       id: 'prof-missao',
       titulo: 'Enviar a missão da semana',
       resumo: 'Levar uma meta para a rotina de casa.',
@@ -237,6 +285,29 @@ export const licoes: Record<Perfil, Licao[]> = {
           titulo: 'O menu está sempre aqui',
           texto:
             'Este é o menu. No celular, ele fica embaixo, perto do polegar. Em “Mais” estão as outras opções.',
+        },
+      ],
+    },
+    {
+      id: 'resp-crianca',
+      titulo: 'Conhecer a página da criança',
+      resumo: 'O progresso, as sessões e a equipe.',
+      abertura: 'Agora, a página da criança. Tudo sobre ela fica reunido aqui.',
+      soNaSimulacao: true,
+      passos: [
+        {
+          rota: resp.crianca,
+          alvo: 'perfil-da-crianca',
+          titulo: 'Uma página por criança',
+          texto:
+            'Este é o Lucas, uma criança fictícia. Aqui ficam os dados dele, e você pode atualizar quando precisar.',
+        },
+        {
+          rota: resp.crianca,
+          alvo: 'equipe-da-crianca',
+          titulo: 'Quem cuida junto com você',
+          texto:
+            'Estes são os profissionais que acompanham a criança. É você quem decide quem entra e quem sai.',
         },
       ],
     },

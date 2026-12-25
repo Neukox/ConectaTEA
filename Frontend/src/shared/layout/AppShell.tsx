@@ -7,12 +7,14 @@ import lateralProf from '~/assets/bg/side-prof.webp'
 import lateralResp from '~/assets/bg/side-resp.webp'
 import coracaoProf from '~/assets/decor/coracao-prof.webp'
 import coracaoResp from '~/assets/decor/coracao-resp.webp'
+import { useSimulacao } from '~/shared/application/simulacao'
 import { rotas } from '~/shared/config/rotas'
 import type { Perfil } from '~/shared/domain/perfil'
 import { cx } from '~/shared/lib/cx'
 import { Busca } from './Busca'
 import { useConta } from './conta'
 import { LinkPular } from './LinkPular'
+import { FaixaDaSimulacao } from './FaixaDaSimulacao'
 import { linksDoSite } from './linksDoSite'
 import { Marca } from './Marca'
 import { MenuDeBaixo } from './MenuDeBaixo'
@@ -37,10 +39,12 @@ export function AppShell({
 }) {
   const prof = perfil === 'profissional'
   const { abrirAjuda, novas } = useConta()
+  const { ativa } = useSimulacao()
 
   return (
     <div
       className={cx(
+        ativa ? '[--faixa:2.75rem]' : '[--faixa:0px]',
         'relative min-h-dvh bg-[#f3f9ff] bg-[length:100%_auto] bg-no-repeat lg:bg-fixed',
         !prof &&
           '[--color-body:#6169b4] [--color-ink:#1d1fa0] [--color-navy:#030391]',
@@ -48,10 +52,11 @@ export function AppShell({
       style={{ backgroundImage: `url(${prof ? fundoProf : fundoResp})` }}
     >
       <LinkPular />
+      <FaixaDaSimulacao />
 
       <header
         className={cx(
-          'shadow-header sticky top-0 z-20 flex h-58 items-center rounded-b-[1.75rem] bg-white/95 px-16 backdrop-blur-sm lg:px-0',
+          'shadow-header sticky top-(--faixa) z-20 flex h-58 items-center rounded-b-[1.75rem] bg-white/95 px-16 backdrop-blur-sm lg:px-0',
           prof ? 'lg:h-76' : 'lg:h-66',
         )}
       >
@@ -167,8 +172,8 @@ export function AppShell({
           className={cx(
             'shadow-card hidden overflow-y-auto border-r border-white bg-white/95 bg-[length:100%_auto] bg-bottom bg-no-repeat lg:sticky lg:block lg:shrink-0',
             prof
-              ? 'lg:top-76 lg:h-[calc(100dvh-4.75rem)] lg:w-259'
-              : 'lg:top-66 lg:h-[calc(100dvh-4.125rem)] lg:w-284',
+              ? 'lg:top-[calc(4.75rem+var(--faixa))] lg:h-[calc(100dvh-4.75rem-var(--faixa))] lg:w-259'
+              : 'lg:top-[calc(4.125rem+var(--faixa))] lg:h-[calc(100dvh-4.125rem-var(--faixa))] lg:w-284',
           )}
           style={{
             backgroundImage: `url(${prof ? lateralProf : lateralResp})`,

@@ -149,3 +149,19 @@ describe('Escolher notificações', () => {
     ).toBeChecked()
   })
 })
+
+describe('Dados da família', () => {
+  it('edita o telefone e guarda', async () => {
+    await abrir(rotas.resp.configuracoes)
+    expect(screen.getByText('E-mail confirmado')).toBeInTheDocument()
+    await tocar('Editar perfil')
+    const telefone = screen.getByLabelText('Telefone')
+    await agir(() =>
+      fireEvent.change(telefone, { target: { value: '(71) 90000-0000' } }),
+    )
+    await agir(() => fireEvent.submit(telefone.closest('form')!))
+    expect(aviso()).toHaveTextContent('Dados atualizados.')
+    expect(telefone).toHaveValue('(71) 90000-0000')
+    expect(telefone).toHaveAttribute('readonly')
+  })
+})

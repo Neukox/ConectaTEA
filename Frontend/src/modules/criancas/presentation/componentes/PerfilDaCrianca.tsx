@@ -13,6 +13,7 @@ export function PerfilDaCrianca({ ficha }: { ficha: FichaDaFamilia }) {
   return (
     <Cartao
       aria-label={ficha.nome}
+      data-treino='perfil-da-crianca'
       className='animate-surgir flex items-center gap-14 p-12 lg:h-193 lg:flex-nowrap lg:items-start lg:gap-18 lg:pt-13'
     >
       <Avatar

@@ -8,10 +8,12 @@ export const portaDaConta = criarPorta<ServicoDaConta>('ServicoDaConta')
 /** A mesma família de quem está na sessão: o nome e a foto do topo mudam junto. */
 const CHAVE = ['acesso']
 
+/** Para os ajustes que ainda não existem e só podem ser experimentados. */
+export const useDemonstracao = () => usePorta(portaDaConta).demonstracao
+
 export function useConta() {
   const servico = usePorta(portaDaConta)
   return {
-    demonstracao: servico.demonstracao,
     conta: useConsulta([...CHAVE, 'conta'], () => servico.obter()),
     salvar: useComando(CHAVE, (mudanca: MudancaNaConta) =>
       servico.salvar(mudanca),

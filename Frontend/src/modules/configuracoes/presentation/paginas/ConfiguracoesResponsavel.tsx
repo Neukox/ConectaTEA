@@ -1,67 +1,70 @@
-import { Lock } from 'lucide-react'
-import { useState } from 'react'
-import { AlterarSenha } from '~/modules/autenticacao'
+import { Bell, Lock, Settings, UserRound } from 'lucide-react'
 import { AppShell } from '~/shared/layout/AppShell'
 import { CapiResponsavel } from '~/shared/layout/CapiMenu'
-import { CabecalhoPagina, TituloCartao } from '~/shared/layout/Pagina'
-import { useTitulo } from '~/shared/lib/useTitulo'
-import { Botao, Cartao, Selo } from '~/shared/ui'
+import { CabecalhoPagina } from '~/shared/layout/Pagina'
+import { cx } from '~/shared/lib/cx'
+import { AbasMoveis } from '~/shared/ui/AbasMoveis'
 import { ConfortoDeUso } from '~/shared/ui/ConfortoDeUso'
+import { useAbas } from '~/shared/ui/useAbas'
+import { ContaDaFamilia } from '../componentes/ContaDaFamilia'
 import { EscolherAvisos } from '../componentes/EscolherAvisos'
+import { PerfilDaFamilia } from '../componentes/PerfilDaFamilia'
+import { PrecisaDeAjuda } from '../componentes/PrecisaDeAjuda'
+import { Preferencias } from '../componentes/Preferencias'
+import { Seguranca } from '../componentes/Seguranca'
 
 export function ConfiguracoesResponsavel() {
-  useTitulo('Configurações')
-  const [trocandoSenha, setTrocandoSenha] = useState(false)
+  const abas = useAbas<'perfil' | 'seguranca' | 'preferencias' | 'avisos'>(
+    'perfil',
+  )
   return (
     <AppShell
       perfil='responsavel'
       capi={
         <CapiResponsavel
           linhas={[
-            'Aqui você escolhe',
-            'o que quer receber',
+            'Aqui você cuida',
+            'dos seus dados',
             'e deixa o ConectaTEA',
             'do seu jeito.',
           ]}
         />
       }
     >
-      <div className='grid gap-14 lg:pr-20 lg:pl-18'>
+      <div className='lg:pr-20 lg:pl-18'>
         <CabecalhoPagina
           titulo='Configurações'
-          subtitulo='Escolha seus avisos, cuide da senha e ajuste a leitura.'
+          subtitulo='Cuide dos seus dados, da segurança e dos avisos que quer receber.'
           className='lg:h-105 lg:pl-18'
         />
-        <EscolherAvisos />
-        <Cartao className='animate-surgir px-18 py-12'>
-          <TituloCartao
-            className='gap-17'
-            tituloClassName='fs-19.25'
-            selo={
-              <Selo
-                quadrado
-                tom='azul'
-                icone={Lock}
-                className='size-42 lg:w-48'
-              />
-            }
-            titulo='Senha'
-            acao={
-              <Botao
-                variante='suave'
-                className='fs-15.5 rd-12 h-44 px-18'
-                onClick={() => setTrocandoSenha(true)}
-              >
-                Alterar senha
-              </Botao>
-            }
-          />
-        </Cartao>
-        <ConfortoDeUso className='shadow-card bg-white!' />
+        <AbasMoveis
+          rotulo='Partes das configurações'
+          abas={abas}
+          itens={[
+            { id: 'perfil', rotulo: 'Dados', icone: UserRound },
+            { id: 'seguranca', rotulo: 'Segurança', icone: Lock },
+            { id: 'preferencias', rotulo: 'Ajustes', icone: Settings },
+            { id: 'avisos', rotulo: 'Avisos', icone: Bell },
+          ]}
+        />
+        <div className='grid gap-14 lg:grid-cols-[836fr_507fr]'>
+          <div className={abas.em('perfil')}>
+            <PerfilDaFamilia />
+          </div>
+          <ContaDaFamilia className={abas.em('perfil')} />
+        </div>
+        <div className='grid gap-14 lg:mt-13 lg:grid-cols-[666fr_677fr]'>
+          <Seguranca className={abas.em('seguranca')} />
+          <Preferencias className={abas.em('preferencias')} />
+        </div>
+        <div className={cx('lg:mt-13', abas.em('preferencias'))}>
+          <ConfortoDeUso className='shadow-card bg-white! max-lg:mt-12' />
+        </div>
+        <div className='grid gap-12 lg:mt-13 lg:grid-cols-[896fr_449fr]'>
+          <EscolherAvisos className={abas.em('avisos')} />
+          <PrecisaDeAjuda className={abas.em('seguranca', 'avisos')} />
+        </div>
       </div>
-      {trocandoSenha && (
-        <AlterarSenha aoFechar={() => setTrocandoSenha(false)} />
-      )}
     </AppShell>
   )
 }

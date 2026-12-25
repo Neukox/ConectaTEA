@@ -49,7 +49,9 @@ describe('Treinamento', () => {
         screen.getByRole('button', { name: 'Fazer a visita guiada' }),
       ),
     )
-    const [primeira, segunda] = licoes.profissional
+    const [primeira, segunda] = licoes.profissional.filter(
+      (l) => !l.soNaSimulacao,
+    )
     expect(
       screen.getByRole('dialog', { name: `Parte 1 de 6: ${primeira!.titulo}` }),
     ).toBeInTheDocument()

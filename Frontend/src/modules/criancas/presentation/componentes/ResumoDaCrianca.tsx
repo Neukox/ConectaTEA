@@ -79,6 +79,7 @@ export function ResumoDaCrianca({
   return (
     <Cartao
       aria-label='Resumo da criança'
+      data-treino='resumo-da-crianca'
       className='animate-surgir relative flex items-center gap-x-14 gap-y-10 p-14 lg:h-154 lg:gap-0 lg:pt-0 lg:pb-3 lg:pl-17'
     >
       <Avatar

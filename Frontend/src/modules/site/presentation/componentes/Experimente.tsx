@@ -4,7 +4,7 @@ import {
   Stethoscope,
   UsersRound,
 } from 'lucide-react'
-import { useTreino } from '~/modules/treinamento'
+import { useSimulacao } from '~/shared/application/simulacao'
 import { CapiInterativo } from '~/shared/capi/CapiInterativo'
 import type { Perfil } from '~/shared/domain/perfil'
 import { cx } from '~/shared/lib/cx'
@@ -35,7 +35,7 @@ const opcoes: Array<{
 
 /** Convite para conhecer a plataforma por dentro, sem cadastro, guiado pelo Capi. */
 export function Experimente() {
-  const { apresentar } = useTreino()
+  const { abrir } = useSimulacao()
   return (
     <Cartao
       aria-labelledby='titulo-experimente'
@@ -52,7 +52,7 @@ export function Experimente() {
               aria-hidden='true'
               className='size-22'
             />
-            Sem cadastro
+            Tour de simulação, sem cadastro
           </p>
           <h2
             id='titulo-experimente'
@@ -61,7 +61,8 @@ export function Experimente() {
             Veja como funciona, na prática
           </h2>
           <p className='fs-16 lg:fs-20 mt-6 leading-[1.4]'>
-            O Capi se apresenta e mostra as telas de verdade, passo a passo.
+            O Capi mostra as telas de verdade, passo a passo, com dados
+            fictícios.
           </p>
         </div>
       </div>
@@ -70,7 +71,7 @@ export function Experimente() {
           <Botao
             key={o.perfil}
             variante='neutro'
-            onClick={() => apresentar(o.perfil)}
+            onClick={() => abrir(o.perfil)}
             className='group rd-20 eleva h-auto min-h-84 !justify-start gap-14 px-16 py-12 text-left !whitespace-normal lg:min-h-110'
           >
             <span

@@ -102,6 +102,7 @@ export function ResponsaveisVinculados({
       </ul>
       <Botao
         variante='suave'
+        data-treino='convidar-familia'
         className='fs-14 rd-10 mt-10 h-34 w-full gap-14'
         onClick={aoConvidar}
       >

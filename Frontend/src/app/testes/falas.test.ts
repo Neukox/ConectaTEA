@@ -27,8 +27,9 @@ import { lerEvolucao } from '~/modules/progresso/domain/lerEvolucao'
 import { lerRelacao } from '~/modules/progresso/domain/lerRelacao'
 import { historicoDoLucas } from '~/modules/progresso/infrastructure/demo/dados'
 import {
-  apresentacao,
+  apresentacaoDaSimulacao,
   despedida,
+  despedidaDaSimulacao,
   licaoConcluida,
   textoDoPasso,
 } from '~/modules/treinamento/presentation/conteudo/falas'
@@ -82,10 +83,11 @@ function frasesDaDemonstracao() {
     ...Object.values(licoes)
       .flat()
       .flatMap((l) => [l.abertura, ...l.passos.map(textoDoPasso)]),
-    ...Object.values(apresentacao)
+    ...Object.values(apresentacaoDaSimulacao)
       .flat()
       .map((c) => c.fala),
     ...Object.values(despedida),
+    despedidaDaSimulacao,
     licaoConcluida,
     ...leituras.map(textoDaLeitura),
     ...modelos.map(textoDaMissao),

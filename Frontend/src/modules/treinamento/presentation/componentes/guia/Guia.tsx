@@ -10,6 +10,7 @@ import { textoDoPasso } from '../../conteudo/falas'
 import type { Licao } from '../../conteudo/roteiros'
 import { fecharPaineis } from '../../fecharPaineis'
 import { BotaoVoz, ControlesDaFala, Legenda } from '../../partes'
+import { SeloDeSimulacao } from '../SeloDeSimulacao'
 import { encontrar } from './encontrar'
 import { useLuz } from './useLuz'
 
@@ -149,6 +150,7 @@ export function Guia({
             style={{ width: `${((indice + 1) / licao.passos.length) * 100}%` }}
           />
         </span>
+        <SeloDeSimulacao className='mt-10' />
         <div className='mt-10 flex items-start gap-12'>
           <Capi
             fala

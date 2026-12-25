@@ -178,7 +178,7 @@ export function NotificacoesProfissional() {
                 {contar(visiveis.length, 'notificação', 'notificações')} na
                 lista
               </p>
-              <ul>
+              <ul data-treino='avisos-da-equipe'>
                 {visiveis.map((n, i) => (
                   <ItemDeNotificacao
                     key={n.id}

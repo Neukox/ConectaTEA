@@ -1,7 +1,8 @@
 import type { Perfil } from '~/shared/domain/perfil'
 import type { Passo } from './roteiros'
 
-export type IdDaCena = 'ola' | 'nome' | 'conexao' | 'perfil' | 'escolha'
+export type IdDaCena =
+  'ola' | 'simulacao' | 'nome' | 'conexao' | 'perfil' | 'escolha'
 
 /** Apresentação do Capi, cena por cena. O texto é a legenda exata de cada gravação. */
 export const apresentacao: Record<
@@ -43,6 +44,22 @@ export const despedida: Record<Perfil, string> = {
   responsavel:
     'Prontinho! Agora o ConectaTEA é seu. Se quiser rever alguma parte, toque na interrogação, lá no topo. Conte comigo no caminho!',
 }
+
+/** Vem logo depois do "oi" para quem visita sem ter conta. */
+const avisoDeSimulacao = {
+  id: 'simulacao' as const,
+  fala: 'Este é um tour de simulação. As crianças, as famílias e os números que você vai ver são fictícios, não são de pessoas reais. Pode tocar em tudo, porque nada fica guardado.',
+}
+
+export const apresentacaoDaSimulacao = Object.fromEntries(
+  Object.entries(apresentacao).map(([perfil, [ola, ...resto]]) => [
+    perfil,
+    [ola!, avisoDeSimulacao, ...resto],
+  ]),
+) as typeof apresentacao
+
+export const despedidaDaSimulacao =
+  'Prontinho! Esta foi a nossa simulação, com dados fictícios. Quando quiser começar de verdade, crie a sua conta. Espero você lá!'
 
 export const licaoConcluida = 'Muito bem! Mais uma lição concluída.'
 
