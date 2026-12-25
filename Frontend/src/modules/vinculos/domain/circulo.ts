@@ -43,6 +43,10 @@ export interface NovoConvite {
   email: string
 }
 
+/** Cada e-mail só pode ter um convite sem resposta por criança. */
+export const convitePara = (convites: ConviteEnviado[], email: string) =>
+  convites.find((c) => c.email.toLowerCase() === email.trim().toLowerCase())
+
 export interface ConviteCriado {
   /** Mostrado uma única vez. */
   codigo: string

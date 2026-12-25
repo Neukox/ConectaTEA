@@ -1,9 +1,16 @@
 import { Bell, CalendarDays, Mail, SquarePen } from 'lucide-react'
 import { cx } from '~/shared/lib/cx'
-import { Cartao, Interruptor, Selo, type Icone, type Tom } from '~/shared/ui'
+import {
+  Botao,
+  Cartao,
+  Interruptor,
+  Selo,
+  type Icone,
+  type Tom,
+} from '~/shared/ui'
 import { TargetIcon } from '~/shared/ui/icones'
 import { useAvisosAceitos } from '../../application/useAvisosAceitos'
-import { ASSUNTOS, type Assunto } from '../../domain/avisos'
+import { ASSUNTOS, type Assunto, type AvisosAceitos } from '../../domain/avisos'
 
 const textos: Record<
   Assunto,
@@ -43,9 +50,9 @@ const textos: Record<
 
 /** Uma chave por assunto. Cada toque já fica salvo. */
 export function EscolherAvisos({ className }: { className?: string }) {
-  const { aceitos, mudar, ocupado } = useAvisosAceitos()
+  const { aceitos, falhou, tentarDeNovo, mudar, ocupado } = useAvisosAceitos()
 
-  const linha = (assunto: Assunto) => {
+  const linhaDe = (aceitos: AvisosAceitos) => (assunto: Assunto) => {
     const { titulo, texto, icone, tom } = textos[assunto]
     return (
       <li
@@ -90,10 +97,34 @@ export function EscolherAvisos({ className }: { className?: string }) {
         <h2 className='fs-19.25'>Notificações</h2>
         <p className='fs-13.75'>Escolha quais notificações deseja receber.</p>
       </div>
-      <div className='grid gap-x-26 lg:grid-cols-[447fr_377fr] lg:pr-6'>
-        <ul>{ASSUNTOS.slice(0, 3).map(linha)}</ul>
-        <ul className='lg:[&>li]:min-h-52'>{ASSUNTOS.slice(3).map(linha)}</ul>
-      </div>
+      {aceitos ? (
+        <div className='grid gap-x-26 lg:grid-cols-[447fr_377fr] lg:pr-6'>
+          <ul>{ASSUNTOS.slice(0, 3).map(linhaDe(aceitos))}</ul>
+          <ul className='lg:[&>li]:min-h-52'>
+            {ASSUNTOS.slice(3).map(linhaDe(aceitos))}
+          </ul>
+        </div>
+      ) : (
+        <div
+          role='status'
+          className='grid min-h-133 place-content-center justify-items-center gap-12 text-center'
+        >
+          <p className='fs-15.5 leading-22'>
+            {falhou
+              ? 'Não deu para abrir as suas notificações agora. O resto da tela funciona normalmente.'
+              : 'Carregando…'}
+          </p>
+          {falhou && (
+            <Botao
+              variante='contorno'
+              className='fs-15.5 rd-12 h-44 px-18'
+              onClick={tentarDeNovo}
+            >
+              Tentar de novo
+            </Botao>
+          )}
+        </div>
+      )}
     </Cartao>
   )
 }

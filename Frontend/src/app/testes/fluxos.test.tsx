@@ -1,5 +1,7 @@
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { AcessoDemo } from '~/modules/autenticacao/infrastructure/demo/AcessoDemo'
+import { AvisosDemo } from '~/modules/configuracoes/infrastructure/demo/AvisosDemo'
 import { VinculosDemo } from '~/modules/vinculos/infrastructure/demo/VinculosDemo'
 import { FalhaDoServidor } from '~/shared/application/FalhaDoServidor'
 import { rotas } from '~/shared/config/rotas'
@@ -115,20 +117,68 @@ describe('Vínculo', () => {
   })
 
   it('sem o e-mail confirmado, mostra a saída e confere de novo', async () => {
+    const emailPendente = new FalhaDoServidor(
+      409,
+      'EMAIL_NOT_CONFIRMED',
+      'Confirme seu e-mail',
+    )
     const conferir = vi
       .spyOn(VinculosDemo.prototype, 'conferir')
-      .mockRejectedValueOnce(
-        new FalhaDoServidor(409, 'EMAIL_NOT_CONFIRMED', 'Confirme seu e-mail'),
-      )
+      .mockRejectedValueOnce(emailPendente)
+      .mockRejectedValueOnce(emailPendente)
+    const pedirLink = vi.spyOn(AcessoDemo.prototype, 'pedirConfirmacaoDeEmail')
     await abrir(rotas.resp.vincular)
+    await tocar('Já confirmei')
     expect(
-      screen.getByRole('link', { name: 'Pedir um novo link' }),
-    ).toHaveAttribute('href', rotas.confirmarEmail)
+      screen.getByText('Este e-mail ainda não foi confirmado.'),
+    ).toBeInTheDocument()
+    await tocar('Enviar novo link')
+    expect(pedirLink).toHaveBeenCalledWith('mariana.silva@exemplo.com')
+    pedirLink.mockRestore()
     await tocar('Já confirmei')
     expect(
       screen.getByText('Código válido! Criança encontrada.'),
     ).toBeInTheDocument()
     conferir.mockRestore()
+  })
+})
+
+describe('Convite repetido', () => {
+  it('troca o convite sem resposta por um novo na mesma janela', async () => {
+    const convidar = async (email: string) => {
+      const campo = screen.getByLabelText(/^E-mail da pessoa/)
+      await agir(() => fireEvent.change(campo, { target: { value: email } }))
+      await agir(() => fireEvent.submit(campo.closest('form')!))
+    }
+    await abrir(rotas.resp.crianca)
+    await tocar(/círculo/i)
+    await tocar('Convidar pessoa')
+    await convidar('ana@exemplo.com')
+    await tocar('Ver quem está no círculo')
+    await tocar('Convidar pessoa')
+    await convidar('Ana@Exemplo.com')
+    expect(screen.getByText('ana@exemplo.com já tem um convite')).toBeVisible()
+    await tocar('Cancelar o antigo e criar outro')
+    expect(screen.getByText('Código do convite')).toBeVisible()
+    await tocar('Ver quem está no círculo')
+    expect(screen.getAllByRole('button', { name: 'Cancelar' })).toHaveLength(1)
+  })
+})
+
+describe('Configurações', () => {
+  it('abre mesmo quando as notificações falham', async () => {
+    const obter = vi
+      .spyOn(AvisosDemo.prototype, 'obter')
+      .mockRejectedValueOnce(new FalhaDoServidor(404, 'NOT_FOUND', ''))
+    await abrir(rotas.prof.configuracoes)
+    expect(
+      screen.getByText(/Não deu para abrir as suas notificações/),
+    ).toBeInTheDocument()
+    await tocar('Tentar de novo')
+    expect(
+      screen.getByRole('switch', { name: 'Metas e progresso' }),
+    ).toBeInTheDocument()
+    obter.mockRestore()
   })
 })
 

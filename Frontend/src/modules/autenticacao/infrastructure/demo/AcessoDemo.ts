@@ -6,12 +6,14 @@ import type { NovaConta, Usuario } from '../../domain/usuario'
 const usuarios: Record<Perfil, Usuario> = {
   profissional: {
     nome: 'Dra. Camila Rocha',
+    email: 'camila.rocha@exemplo.com',
     perfil: 'profissional',
     papel: 'Psicóloga',
     foto: camila,
   },
   responsavel: {
     nome: 'Mariana Silva',
+    email: 'mariana.silva@exemplo.com',
     perfil: 'responsavel',
     papel: 'Responsável',
   },

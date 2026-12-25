@@ -30,7 +30,12 @@ const estiloDaAtividade: Record<
   meta: { icone: TargetIcon, tom: 'teal', para: rotas.prof.metas },
   familia: { icone: GroupIcon, tom: 'azul', para: rotas.prof.anotacoes },
 }
-const alturasDasAtividades = ['lg:h-53', 'lg:h-56', 'lg:h-62', 'lg:h-66']
+const alturasDasAtividades = [
+  'lg:min-h-53',
+  'lg:min-h-56',
+  'lg:min-h-62',
+  'lg:min-h-66',
+]
 
 export function UltimaAtividade({
   className,
@@ -87,7 +92,7 @@ export function UltimaAtividade({
                   className='size-45'
                 />
                 <span className='ml-20 min-w-0 flex-1'>
-                  <span className='fs-14 text-navy block leading-18 font-semibold'>
+                  <span className='fs-14 text-navy block leading-18 font-semibold lg:before:float-right lg:before:h-18 lg:before:w-98'>
                     <Linhas>{a.titulo}</Linhas>
                   </span>
                   <span className='fs-13.75 block leading-19'>{a.nota}</span>

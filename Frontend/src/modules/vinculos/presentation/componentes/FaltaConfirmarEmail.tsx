@@ -1,26 +1,59 @@
-import { ArrowUpRight, RotateCw } from 'lucide-react'
-import { rotas } from '~/shared/config/rotas'
-import { Botao, BotaoLink } from '~/shared/ui'
+import { Mail, RotateCw } from 'lucide-react'
+import { useState } from 'react'
+import { useLinksPorEmail, useUsuario } from '~/modules/autenticacao'
+import type { Perfil } from '~/shared/domain/perfil'
+import { Botao } from '~/shared/ui'
 
-/** O pedido do link abre em outra aba para o código do convite continuar na tela. */
+const botao = 'fs-15.5 rd-12 h-44 gap-8 px-18'
+
+/** Tudo acontece aqui mesmo para o código do convite continuar na tela. */
 export function FaltaConfirmarEmail({
+  perfil,
   conferindo,
   aoConferirDeNovo,
 }: {
+  perfil: Perfil
   conferindo: boolean
   aoConferirDeNovo: () => void
 }) {
+  const { email } = useUsuario(perfil)
+  const { pedirConfirmacaoDeEmail, ocupado } = useLinksPorEmail()
+  const [enviou, setEnviou] = useState(false)
+  const [conferiu, setConferiu] = useState(false)
+  const destino = <strong className='text-ink break-words'>{email}</strong>
+
   return (
     <div className='rd-14 animate-surgir mt-8 grid gap-12 bg-[#fff7e6] px-16 py-14 lg:mr-10'>
-      <p className='fs-15.5 leading-22'>
-        Abra o link que enviamos para o seu e-mail quando você criou a conta.
-        Depois, volte aqui e confira de novo.
+      <p
+        role='status'
+        className='fs-15.5 leading-22'
+      >
+        {conferiu && !conferindo && (
+          <strong className='text-rose mb-4 block'>
+            Este e-mail ainda não foi confirmado.
+          </strong>
+        )}
+        {enviou ? (
+          <>
+            Pedimos um novo link para {destino}. Abra a mensagem, confirme e
+            volte aqui. Se ela não chegar em 5 minutos, olhe o spam e peça
+            outro.
+          </>
+        ) : (
+          <>
+            Enviamos um link para {destino} quando você criou a conta. Abra a
+            mensagem, confirme e volte aqui. Se não achar, peça um novo link.
+          </>
+        )}
       </p>
       <div className='flex flex-wrap gap-10'>
         <Botao
-          className='fs-15.5 rd-12 h-44 gap-8 px-18'
+          className={botao}
           disabled={conferindo}
-          onClick={aoConferirDeNovo}
+          onClick={() => {
+            setConferiu(true)
+            aoConferirDeNovo()
+          }}
         >
           <RotateCw
             aria-hidden='true'
@@ -28,18 +61,23 @@ export function FaltaConfirmarEmail({
           />
           Já confirmei
         </Botao>
-        <BotaoLink
-          to={rotas.confirmarEmail}
-          target='_blank'
+        <Botao
           variante='contorno'
-          className='fs-15.5 rd-12 h-44 gap-8 px-18'
+          className={botao}
+          disabled={ocupado}
+          onClick={() =>
+            pedirConfirmacaoDeEmail(email, () => {
+              setEnviou(true)
+              setConferiu(false)
+            })
+          }
         >
-          Pedir um novo link
-          <ArrowUpRight
+          <Mail
             aria-hidden='true'
             className='size-18'
           />
-        </BotaoLink>
+          Enviar novo link
+        </Botao>
       </div>
     </div>
   )

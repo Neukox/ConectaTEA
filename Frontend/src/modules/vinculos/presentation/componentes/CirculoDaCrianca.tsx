@@ -67,6 +67,7 @@ export function CirculoDaCrianca({
         <ConvidarPessoa
           crianca={crianca.id}
           papeis={papeis}
+          convites={circulo.convites}
         />
         <Botao
           variante='suave'

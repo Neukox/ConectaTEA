@@ -173,6 +173,7 @@ function VincularCrianca({ perfil }: { perfil: Perfil }) {
 
               <div className='mt-16 grid gap-20 lg:mt-24'>
                 <InformarCodigo
+                  perfil={perfil}
                   aba={aba}
                   className={noPasso(1)}
                   codigo={codigo}

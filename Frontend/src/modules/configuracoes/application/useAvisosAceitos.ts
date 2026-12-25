@@ -1,6 +1,6 @@
 import {
   useComando,
-  useConsulta,
+  useConsultaSolta,
   useOcupado,
 } from '~/shared/application/consultas'
 import { criarPorta, usePorta } from '~/shared/application/portas'
@@ -13,8 +13,16 @@ const CHAVE = ['avisos-aceitos']
 
 export function useAvisosAceitos() {
   const escolha = usePorta(portaDaEscolhaDeAvisos)
+  // Uma falha aqui não pode fechar a tela, que também guarda a senha e os dados da conta.
+  const { dado, falha, tentarDeNovo } = useConsultaSolta(
+    CHAVE,
+    () => escolha.obter(),
+    true,
+  )
   return {
-    aceitos: useConsulta(CHAVE, () => escolha.obter()),
+    aceitos: dado,
+    falhou: falha !== null,
+    tentarDeNovo,
     mudar: useComando(CHAVE, (mudanca: Partial<AvisosAceitos>) =>
       escolha.mudar(mudanca),
     ),

@@ -1,4 +1,5 @@
 import { Check, CircleCheck } from 'lucide-react'
+import type { Perfil } from '~/shared/domain/perfil'
 import { cx } from '~/shared/lib/cx'
 import { limparCodigo } from '../../domain/convite'
 import { LeitorDeQr } from './LeitorDeQr'
@@ -11,6 +12,7 @@ export type SituacaoDoCodigo =
   | { tipo: 'espera' | 'falha'; texto: string }
 
 export function InformarCodigo({
+  perfil,
   aba,
   className,
   codigo,
@@ -20,6 +22,7 @@ export function InformarCodigo({
   conferindo,
   aoConferirDeNovo,
 }: {
+  perfil: Perfil
   aba: 'codigo' | 'qr'
   className?: string
   codigo: string
@@ -97,6 +100,7 @@ export function InformarCodigo({
           </p>
           {emailPendente && (
             <FaltaConfirmarEmail
+              perfil={perfil}
               conferindo={conferindo}
               aoConferirDeNovo={aoConferirDeNovo}
             />

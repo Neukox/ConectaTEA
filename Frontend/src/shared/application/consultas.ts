@@ -6,6 +6,7 @@ import {
   useSuspenseQuery,
   type QueryKey,
 } from '@tanstack/react-query'
+import { useState } from 'react'
 
 /**
  * Leitura de dados. O componente recebe o valor pronto: a espera e a falha são tratadas uma única
@@ -27,11 +28,16 @@ export function useConsultaSolta<T>(
     enabled: pronta,
     retry: false,
   })
+  // A nova tentativa apaga o erro da consulta; sem isto, o recado some e volta na tela.
+  const [falhaAnterior, setFalhaAnterior] = useState<Error | null>(null)
   return {
     dado: data,
-    falha: error,
+    falha: error ?? falhaAnterior,
     buscando: isFetching,
-    tentarDeNovo: () => void refetch(),
+    tentarDeNovo: () => {
+      setFalhaAnterior(error)
+      void refetch().finally(() => setFalhaAnterior(null))
+    },
   }
 }
 

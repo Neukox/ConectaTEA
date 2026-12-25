@@ -5,6 +5,7 @@ import { AcessoHttp } from './AcessoHttp'
 
 const conta = {
   nome: 'Ana Souza',
+  email: 'ana@exemplo.com',
   perfil: 'RESPONSAVEL',
   profissao: null,
   fotoUrl: null,
@@ -22,6 +23,7 @@ describe('AcessoHttp', () => {
     api.ler.mockResolvedValueOnce(conta)
     await expect(acesso.obterUsuario()).resolves.toEqual({
       nome: 'Ana Souza',
+      email: 'ana@exemplo.com',
       perfil: 'responsavel',
       papel: 'Responsável',
       foto: undefined,
