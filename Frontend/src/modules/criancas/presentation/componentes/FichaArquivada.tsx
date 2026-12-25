@@ -6,7 +6,7 @@ export function FichaArquivada({ aoReativar }: { aoReativar?: () => void }) {
   return (
     <Cartao
       role='status'
-      className='mb-13 flex flex-wrap items-center gap-x-16 gap-y-10 p-14'
+      className='mb-13 flex flex-wrap items-center gap-x-16 gap-y-10 p-14 lg:pr-110'
     >
       <Archive
         aria-hidden='true'

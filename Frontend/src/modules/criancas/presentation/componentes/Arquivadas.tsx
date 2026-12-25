@@ -14,17 +14,19 @@ export function Arquivadas({ perfil }: { perfil: Perfil }) {
   if (!criancas.length) return null
   return (
     <>
-      <Botao
-        variante='suave'
-        className='fs-16 rd-13 mx-auto mt-16 flex h-46 gap-10 px-20'
-        onClick={() => setAberta(true)}
-      >
-        <Archive
-          aria-hidden='true'
-          className='size-19'
-        />
-        Ver arquivadas ({criancas.length})
-      </Botao>
+      <div className='mt-16 text-center'>
+        <Botao
+          variante='suave'
+          className='fs-16 rd-13 h-46 gap-10 px-20'
+          onClick={() => setAberta(true)}
+        >
+          <Archive
+            aria-hidden='true'
+            className='size-19'
+          />
+          Ver arquivadas ({criancas.length})
+        </Botao>
+      </div>
       {aberta && (
         <Painel
           titulo='Crianças arquivadas'

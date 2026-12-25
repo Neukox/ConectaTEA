@@ -59,7 +59,7 @@ function Pagina({
       {aoPedirMais && dado.temMais && (
         <Botao
           variante='contorno'
-          className='fs-16 rd-13 mx-auto flex h-46 px-24'
+          className='fs-16 rd-13 h-46 justify-self-center px-24'
           onClick={aoPedirMais}
         >
           Mostrar mais

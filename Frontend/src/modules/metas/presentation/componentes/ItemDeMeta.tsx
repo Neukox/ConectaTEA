@@ -95,7 +95,7 @@ export function ItemDeMeta({
         className='size-48 lg:mt-12 lg:ml-19 lg:size-82'
         iconeClassName='size-27 lg:size-44'
       />
-      <div className='min-w-0 flex-1 lg:mt-11 lg:ml-37 lg:w-412 lg:flex-none'>
+      <div className='min-w-0 flex-1 max-lg:min-h-92 lg:mt-11 lg:ml-37 lg:w-412 lg:flex-none'>
         <h2 className='fs-18 lg:fs-21.25 pr-44 leading-24 lg:pr-0 lg:leading-29'>
           {meta.titulo}
         </h2>
