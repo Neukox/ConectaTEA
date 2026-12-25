@@ -1,7 +1,7 @@
 import { ArrowLeft, Clock, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { Folha, usePassaporte } from '~/modules/passaporte'
+import { Folha, ResumoDoPassaporte, usePassaporte } from '~/modules/passaporte'
 import { rotas } from '~/shared/config/rotas'
 import { AppShell } from '~/shared/layout/AppShell'
 import { CapiProfissional } from '~/shared/layout/CapiMenu'
@@ -71,7 +71,12 @@ export function DetalheCriancaProfissional() {
             { id: 'dados', rotulo: 'Dados', icone: UserRound },
           ]}
         />
-        <div className='grid gap-13 lg:mt-17 lg:grid-cols-[385fr_538fr_415fr]'>
+        <ResumoDoPassaporte
+          className={cx('lg:mt-17', abas.em('agora'))}
+          passaporte={passaporte}
+          aoAbrir={() => setPassaporteAberto(true)}
+        />
+        <div className='grid gap-13 lg:mt-13 lg:grid-cols-[385fr_538fr_415fr]'>
           <div className='grid content-start gap-13'>
             <InformacoesDaCrianca
               className={abas.em('dados')}
