@@ -7,6 +7,9 @@ export const rotas = {
   login: '/entrar',
   registro: '/criar-conta',
   recuperar: '/recuperar-senha',
+  /** Abertos pelos links dos e-mails, com `?token=`. */
+  novaSenha: '/redefinir-senha',
+  confirmarEmail: '/verificar-email',
   /** Página que a escola ou outro profissional abre pelo link, sem conta. */
   passaporte: '/passaporte',
   prof: {

@@ -1,12 +1,4 @@
-import {
-  ArrowRight,
-  Circle,
-  CircleCheck,
-  Heart,
-  Lock,
-  Mail,
-  UserRound,
-} from 'lucide-react'
+import { ArrowRight, Heart, Lock, Mail, UserRound } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import capi from '~/assets/art/registro-capi.webp'
@@ -17,21 +9,21 @@ import { painelDe, rotas } from '~/shared/config/rotas'
 import type { Perfil } from '~/shared/domain/perfil'
 import { LinkPular } from '~/shared/layout/LinkPular'
 import { SiteHeader } from '~/shared/layout/SiteHeader'
-import { cx } from '~/shared/lib/cx'
 import { useTitulo } from '~/shared/lib/useTitulo'
 import { Botao, Linhas, Selo, type Icone, type Tom } from '~/shared/ui'
 import { BarsSolidIcon, GroupIcon, HeartIcon } from '~/shared/ui/icones'
 import { useAviso } from '~/shared/ui/useAviso'
 import { useAcesso } from '../../application/useAcesso'
 import {
+  erroDeConfirmacao,
   erroDeEmail,
   erroDeSenhaNova,
-  regrasDeSenha,
   semErros,
   type Erros,
 } from '../../domain/validacao'
 import { AceiteDosTermos } from '../componentes/AceiteDosTermos'
 import { Campo } from '../componentes/Campo'
+import { RegrasDaSenha } from '../componentes/RegrasDaSenha'
 import { EscolhaDePerfil } from '../componentes/EscolhaDePerfil'
 
 const beneficios: Array<{
@@ -71,7 +63,7 @@ export function Registro() {
   const navegar = useNavigate()
   const avisar = useAviso()
   const { receberContaNova } = useTreino()
-  const { criarConta } = useAcesso()
+  const { criarConta, ocupado } = useAcesso()
   const [erros, setErros] = useState<Erros>({})
   const [valores, setValores] = useState({
     nome: '',
@@ -95,10 +87,7 @@ export function Registro() {
           : 'Informe o seu nome completo.',
       email: erroDeEmail(texto('email')),
       senha: erroDeSenhaNova(texto('senha')),
-      confirmacao:
-        texto('confirmacao') && texto('confirmacao') === texto('senha')
-          ? undefined
-          : 'As senhas precisam ser iguais.',
+      confirmacao: erroDeConfirmacao(texto('senha'), texto('confirmacao')),
       'perfil-profissional': texto('perfil')
         ? undefined
         : 'Escolha o seu perfil.',
@@ -117,7 +106,7 @@ export function Registro() {
       },
       (perfil) => {
         receberContaNova(perfil)
-        avisar('Conta criada nesta demonstração. Boas-vindas ao ConectaTEA!')
+        avisar('Conta criada. Boas-vindas ao ConectaTEA!')
         navegar(painelDe[perfil])
       },
     )
@@ -236,37 +225,10 @@ export function Registro() {
                 {...campo}
               />
             </div>
-            {valores.senha && (
-              <ul className='fs-15 animate-surgir mt-8 flex flex-wrap gap-x-18 gap-y-4'>
-                {regrasDeSenha(valores.senha, valores.confirmacao).map(
-                  ([regra, ok]) => (
-                    <li
-                      key={regra}
-                      className={cx(
-                        'flex items-center gap-6 transition-colors duration-300',
-                        ok ? 'text-teal-strong font-medium' : 'text-body',
-                      )}
-                    >
-                      {ok ? (
-                        <CircleCheck
-                          aria-hidden='true'
-                          className='animate-confirmar size-18'
-                        />
-                      ) : (
-                        <Circle
-                          aria-hidden='true'
-                          className='size-18'
-                        />
-                      )}
-                      {regra}
-                      <span className='sr-only'>
-                        {ok ? ' (pronto)' : ' (falta)'}
-                      </span>
-                    </li>
-                  ),
-                )}
-              </ul>
-            )}
+            <RegrasDaSenha
+              senha={valores.senha}
+              confirmacao={valores.confirmacao}
+            />
             <EscolhaDePerfil erros={erros} />
             <AceiteDosTermos
               erros={erros}
@@ -274,6 +236,7 @@ export function Registro() {
             />
             <Botao
               type='submit'
+              disabled={ocupado}
               className='group fs-20 rd-15 mt-14 h-57 w-full gap-14 !bg-[linear-gradient(100deg,#0064ff_50%,#0a74f5)] !font-medium'
             >
               Criar conta

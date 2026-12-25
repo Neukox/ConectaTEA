@@ -36,7 +36,6 @@ const modulos = [
 const enderecosAntigos: Record<string, string> = {
   '/login': rotas.login,
   '/register': rotas.registro,
-  '/redefinir-senha': rotas.recuperar,
   '/dashboard': rotas.login,
   '/profissional/dashboard': rotas.prof.dashboard,
   '/profissional/perfil': rotas.prof.configuracoes,

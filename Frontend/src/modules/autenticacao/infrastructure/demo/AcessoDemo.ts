@@ -4,12 +4,22 @@ import type { ServicoDeAcesso } from '../../domain/ServicoDeAcesso'
 import type { NovaConta, Usuario } from '../../domain/usuario'
 
 const usuarios: Record<Perfil, Usuario> = {
-  profissional: { nome: 'Dra. Camila Rocha', papel: 'Psicóloga', foto: camila },
-  responsavel: { nome: 'Mariana Silva', papel: 'Responsável' },
+  profissional: {
+    nome: 'Dra. Camila Rocha',
+    perfil: 'profissional',
+    papel: 'Psicóloga',
+    foto: camila,
+  },
+  responsavel: {
+    nome: 'Mariana Silva',
+    perfil: 'responsavel',
+    papel: 'Responsável',
+  },
 }
 
 /** Aceita qualquer credencial e abre o painel do último perfil escolhido. Nada é gravado. */
 export class AcessoDemo implements ServicoDeAcesso {
+  readonly enviaEmails = false
   private perfil: Perfil = 'profissional'
 
   async entrar() {
@@ -23,9 +33,15 @@ export class AcessoDemo implements ServicoDeAcesso {
 
   async pedirNovaSenha() {}
 
+  async definirNovaSenha() {}
+
+  async pedirConfirmacaoDeEmail() {}
+
+  async confirmarEmail() {}
+
   async sair() {}
 
-  async obterUsuario(perfil: Perfil) {
-    return usuarios[perfil]
+  async obterUsuario(area: Perfil) {
+    return usuarios[area]
   }
 }

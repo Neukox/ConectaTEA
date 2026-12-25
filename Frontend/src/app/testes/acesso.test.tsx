@@ -6,7 +6,7 @@ import {
   erroDeSenhaNova,
 } from '~/modules/autenticacao/domain/validacao'
 import { rotas } from '~/shared/config/rotas'
-import { abrir } from './apoio'
+import { abrir, tocar } from './apoio'
 
 describe('validação', () => {
   it('aceita e-mails completos e recusa os incompletos', () => {
@@ -63,5 +63,33 @@ describe('cadastro', () => {
     expect(
       await screen.findByRole('dialog', { name: 'Oi, eu sou o Capi!' }),
     ).toBeInTheDocument()
+  })
+})
+
+describe('links dos e-mails', () => {
+  it('define a senha nova só quando as duas são iguais', async () => {
+    await abrir(`${rotas.novaSenha}?token=abc`)
+    const usuario = userEvent.setup()
+    await usuario.type(screen.getByLabelText('Nova senha'), 'abcd1234')
+    await usuario.type(screen.getByLabelText('Confirmar nova senha'), 'abcd123')
+    await tocar('Salvar nova senha')
+    expect(screen.getByLabelText('Confirmar nova senha')).toBeInvalid()
+    await usuario.type(screen.getByLabelText('Confirmar nova senha'), '4')
+    await tocar('Salvar nova senha')
+    expect(screen.getByText('Senha nova criada')).toBeInTheDocument()
+  })
+
+  it('um link sem token oferece pedir outro', async () => {
+    await abrir(rotas.novaSenha)
+    expect(screen.queryByLabelText('Nova senha')).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Pedir um novo link' }),
+    ).toHaveAttribute('href', rotas.recuperar)
+  })
+
+  it('confirma o e-mail com um toque', async () => {
+    await abrir(`${rotas.confirmarEmail}?token=abc`)
+    await tocar('Confirmar meu e-mail')
+    expect(screen.getByText('E-mail confirmado')).toBeInTheDocument()
   })
 })

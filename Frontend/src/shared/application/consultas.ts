@@ -1,4 +1,5 @@
 import {
+  useIsMutating,
   useMutation,
   useQueryClient,
   useSuspenseQuery,
@@ -28,6 +29,7 @@ export function useComando<Entrada, Saida>(
 ) {
   const cliente = useQueryClient()
   const { mutate } = useMutation({
+    mutationKey: chave,
     mutationFn: ({ entrada }: Pedido<Entrada, Saida>) => executar(entrada),
     onSuccess: async (saida, { aoConcluir }) => {
       await cliente.invalidateQueries({ queryKey: chave })
@@ -36,4 +38,14 @@ export function useComando<Entrada, Saida>(
   })
   return (entrada: Entrada, aoConcluir?: (saida: Saida) => void) =>
     mutate({ entrada, aoConcluir })
+}
+
+/** Verdadeiro enquanto um comando da `chave` espera a resposta, para não enviar duas vezes. */
+export const useOcupado = (chave: QueryKey) =>
+  useIsMutating({ mutationKey: chave }) > 0
+
+/** Descarta o que foi lido por quem usava antes. As consultas da tela atual continuam. */
+export function useEsquecerConsultas() {
+  const cliente = useQueryClient()
+  return () => cliente.removeQueries({ type: 'inactive' })
 }

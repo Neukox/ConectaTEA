@@ -27,7 +27,7 @@ const DENTRO_DO_MODULO = {
 const DE_SHARED = {
   domain: ['domain', 'lib'],
   application: ['domain', 'lib', 'application'],
-  infrastructure: ['domain', 'lib', 'application'],
+  infrastructure: ['domain', 'lib', 'application', 'infrastructure'],
   presentation: null,
   raiz: null,
 }

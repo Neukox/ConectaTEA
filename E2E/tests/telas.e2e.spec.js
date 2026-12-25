@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test'
 const SENHA = 'ConectaTEA-2026'
 
 const enderecos = {
-  publicas: ['/', '/home-ampliada', '/entrar', '/criar-conta', '/recuperar-senha'],
+  publicas: ['/', '/home-ampliada', '/entrar', '/criar-conta', '/recuperar-senha', '/redefinir-senha', '/verificar-email'],
   profissional: [
     '/profissional',
     '/profissional/criancas',
