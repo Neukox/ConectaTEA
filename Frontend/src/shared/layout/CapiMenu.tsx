@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import logo from '~/assets/brand/logo.webp'
+import logo from '~/assets/brand/logo.svg'
 import brilhosConfig from '~/assets/decor/brilhos-config.webp'
 import brilhosProf from '~/assets/decor/brilhos-prof.webp'
 import brilhosResp from '~/assets/decor/brilhos-resp.webp'

@@ -1,4 +1,4 @@
-import logo from '~/assets/brand/logo.webp'
+import logo from '~/assets/brand/logo.svg'
 import { cx } from '~/shared/lib/cx'
 
 export function Marca({
