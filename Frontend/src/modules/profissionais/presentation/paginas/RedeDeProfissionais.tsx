@@ -2,7 +2,7 @@ import { Search } from 'lucide-react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { AppShell } from '~/shared/layout/AppShell'
-import { CapiProfissional } from '~/shared/layout/CapiMenu'
+import { CapiDoMenu } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina } from '~/shared/layout/Pagina'
 import { useEspera } from '~/shared/lib/useEspera'
 import { useTitulo } from '~/shared/lib/useTitulo'
@@ -52,7 +52,8 @@ export function RedeDeProfissionais() {
     <AppShell
       perfil='profissional'
       capi={
-        <CapiProfissional
+        <CapiDoMenu
+          perfil='profissional'
           linhas={['Conheça colegas', 'e aproxime quem', 'cuida junto.']}
         />
       }

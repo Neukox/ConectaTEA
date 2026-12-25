@@ -6,7 +6,7 @@ import { rotas } from '~/shared/config/rotas'
 import type { Perfil } from '~/shared/domain/perfil'
 import { FalhaDoServidor } from '~/shared/application/FalhaDoServidor'
 import { AppShell } from '~/shared/layout/AppShell'
-import { CapiProfissional, CapiResponsavel } from '~/shared/layout/CapiMenu'
+import { CapiDoMenu } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
 import { Botao, BotaoLink, Cartao, Linhas } from '~/shared/ui'
@@ -99,8 +99,8 @@ function VincularCrianca({ perfil }: { perfil: Perfil }) {
       perfil={perfil}
       capi={
         daFamilia ? (
-          <CapiResponsavel
-            compacto
+          <CapiDoMenu
+            perfil='responsavel'
             linhas={[
               'Aqui você pode vincular',
               'uma criança à sua conta',
@@ -111,7 +111,8 @@ function VincularCrianca({ perfil }: { perfil: Perfil }) {
             ]}
           />
         ) : (
-          <CapiProfissional
+          <CapiDoMenu
+            perfil='profissional'
             linhas={[
               'Com o código do convite,',
               'você entra no círculo',

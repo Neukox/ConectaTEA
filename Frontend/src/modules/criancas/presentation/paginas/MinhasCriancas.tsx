@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { rotas } from '~/shared/config/rotas'
 import { AppShell } from '~/shared/layout/AppShell'
-import { CapiResponsavel } from '~/shared/layout/CapiMenu'
+import { CapiDoMenu } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina } from '~/shared/layout/Pagina'
 import { contar, contem } from '~/shared/lib/texto'
 import { Cartao, EstadoVazio } from '~/shared/ui'
@@ -34,7 +34,8 @@ export function MinhasCriancas() {
     <AppShell
       perfil='responsavel'
       capi={
-        <CapiResponsavel
+        <CapiDoMenu
+          perfil='responsavel'
           linhas={[
             'Aqui você vê todas',
             'as crianças vinculadas',

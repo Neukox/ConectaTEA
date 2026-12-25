@@ -12,7 +12,7 @@ import { Capi } from '~/shared/capi/Capi'
 import { rotas } from '~/shared/config/rotas'
 import { contar } from '~/shared/lib/texto'
 import { AppShell } from '~/shared/layout/AppShell'
-import { CapiProfissional } from '~/shared/layout/CapiMenu'
+import { CapiDoMenu } from '~/shared/layout/CapiMenu'
 import { cx } from '~/shared/lib/cx'
 import { useDestaque } from '~/shared/lib/destaque'
 import { useTitulo } from '~/shared/lib/useTitulo'
@@ -111,7 +111,8 @@ function MetasDaCrianca({ crianca }: { crianca: CriancaEmFoco }) {
     <AppShell
       perfil='profissional'
       capi={
-        <CapiProfissional
+        <CapiDoMenu
+          perfil='profissional'
           icone='lampada'
           linhas={[
             'As metas ajudam',

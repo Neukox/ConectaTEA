@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Capi } from '~/shared/capi/Capi'
 import { contar } from '~/shared/lib/texto'
 import { AppShell } from '~/shared/layout/AppShell'
-import { CapiProfissional } from '~/shared/layout/CapiMenu'
+import { CapiDoMenu } from '~/shared/layout/CapiMenu'
 import { DataDeHoje } from '~/shared/layout/DataDeHoje'
 import { CabecalhoPagina } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
@@ -58,7 +58,8 @@ export function NotificacoesProfissional() {
     <AppShell
       perfil='profissional'
       capi={
-        <CapiProfissional
+        <CapiDoMenu
+          perfil='profissional'
           icone='lampada'
           linhas={[
             'Eu te aviso quando',

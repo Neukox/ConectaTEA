@@ -7,7 +7,7 @@ import {
 } from '~/modules/foco'
 import { MissaoHoje } from '~/modules/missoes'
 import { AppShell } from '~/shared/layout/AppShell'
-import { CapiResponsavel } from '~/shared/layout/CapiMenu'
+import { CapiDoMenu } from '~/shared/layout/CapiMenu'
 import { DataDeHoje } from '~/shared/layout/DataDeHoje'
 import { CabecalhoPagina } from '~/shared/layout/Pagina'
 import { Linhas } from '~/shared/ui'
@@ -42,7 +42,8 @@ function PainelDaCrianca({ crianca }: { crianca: CriancaEmFoco }) {
     <AppShell
       perfil='responsavel'
       capi={
-        <CapiResponsavel
+        <CapiDoMenu
+          perfil='responsavel'
           linhas={[
             'Aqui você acompanha',
             'tudo o que os profissionais',

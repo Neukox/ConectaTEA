@@ -187,7 +187,11 @@ describe('Configurações da família', () => {
     await abrir(rotas.resp.dashboard)
     await tocar(/Responsável/)
     await agir(() =>
-      fireEvent.click(screen.getByRole('link', { name: 'Configurações' })),
+      fireEvent.click(
+        within(document.getElementById('menu-usuario')!).getByRole('link', {
+          name: 'Configurações',
+        }),
+      ),
     )
     expect(
       screen.getByRole('heading', { level: 1, name: 'Configurações' }),

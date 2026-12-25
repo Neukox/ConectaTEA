@@ -1,7 +1,7 @@
 import { Bell, Lock, Settings, UserRound } from 'lucide-react'
 import { EncerrarConta } from '~/modules/autenticacao'
 import { AppShell } from '~/shared/layout/AppShell'
-import { CapiProfissional } from '~/shared/layout/CapiMenu'
+import { CapiDoMenu } from '~/shared/layout/CapiMenu'
 import { DataDeHoje } from '~/shared/layout/DataDeHoje'
 import { CabecalhoPagina } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
@@ -23,7 +23,7 @@ export function ConfiguracoesProfissional() {
   return (
     <AppShell
       perfil='profissional'
-      capi={<CapiProfissional />}
+      capi={<CapiDoMenu perfil='profissional' />}
     >
       <div className='lg:pr-34 lg:pl-22'>
         <CabecalhoPagina

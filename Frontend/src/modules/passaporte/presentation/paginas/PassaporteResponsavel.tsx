@@ -9,7 +9,7 @@ import {
 } from '~/modules/foco'
 import { rotas } from '~/shared/config/rotas'
 import { AppShell } from '~/shared/layout/AppShell'
-import { CapiResponsavel } from '~/shared/layout/CapiMenu'
+import { CapiDoMenu } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
 import { Avatar, Botao, Cartao } from '~/shared/ui'
@@ -43,8 +43,8 @@ function PassaporteDaCrianca({ crianca }: { crianca: CriancaEmFoco }) {
     <AppShell
       perfil='responsavel'
       capi={
-        <CapiResponsavel
-          compacto
+        <CapiDoMenu
+          perfil='responsavel'
           linhas={[
             'Você escolhe o que',
             'aparece e pode encerrar',

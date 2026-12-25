@@ -1,7 +1,7 @@
 import { Bell, Lock, Settings, UserRound } from 'lucide-react'
 import { EncerrarConta } from '~/modules/autenticacao'
 import { AppShell } from '~/shared/layout/AppShell'
-import { CapiResponsavel } from '~/shared/layout/CapiMenu'
+import { CapiDoMenu } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
 import { AbasMoveis } from '~/shared/ui/AbasMoveis'
@@ -22,7 +22,8 @@ export function ConfiguracoesResponsavel() {
     <AppShell
       perfil='responsavel'
       capi={
-        <CapiResponsavel
+        <CapiDoMenu
+          perfil='responsavel'
           linhas={[
             'Aqui você cuida',
             'dos seus dados',

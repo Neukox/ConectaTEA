@@ -65,7 +65,7 @@ export function CartaoDaFamilia({
     <Cartao
       aria-label={crianca.nome}
       className={cx(
-        'eleva relative flex items-center gap-10 p-12 lg:grid lg:grid-cols-[18.6875rem_18rem_16.375rem_17.8125rem_1fr] lg:gap-0 lg:p-0 lg:pr-18 lg:pl-22',
+        'eleva relative flex items-center gap-10 p-12 lg:grid lg:grid-cols-[19.5rem_18rem_17.25rem_17.8125rem_1fr] lg:gap-0 lg:p-0 lg:pr-18 lg:pl-22',
         className,
       )}
     >
@@ -75,7 +75,7 @@ export function CartaoDaFamilia({
           className='size-70 lg:size-122'
         />
         <div className='min-w-0 lg:mt-18'>
-          <h2 className='fs-19 lg:fs-26.5 leading-25 tracking-[-0.045em] whitespace-nowrap lg:leading-34'>
+          <h2 className='fs-19 lg:fs-26.5 truncate leading-25 tracking-[-0.045em] lg:leading-34 lg:whitespace-normal'>
             {crianca.nome}
           </h2>
           <p className='fs-15.5 lg:fs-20.5 leading-21 lg:leading-31'>
@@ -97,7 +97,7 @@ export function CartaoDaFamilia({
         <p className='fs-15 leading-25 text-[#5358a8]'>
           {crianca.acompanhamento}
         </p>
-        <p className='fs-15 mt-3 leading-21 lg:whitespace-nowrap'>
+        <p className='fs-15 mt-3 leading-21'>
           <Linhas>{crianca.resumo}</Linhas>
         </p>
       </Bloco>
@@ -110,7 +110,7 @@ export function CartaoDaFamilia({
         {crianca.atualizacao && (
           <p className='fs-15 leading-25'>{crianca.atualizacao}</p>
         )}
-        <p className='fs-14.25 mt-3 leading-20.5 lg:whitespace-nowrap'>
+        <p className='fs-14.25 mt-3 leading-20.5'>
           <Linhas>{crianca.nota}</Linhas>
         </p>
       </Bloco>

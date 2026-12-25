@@ -6,7 +6,7 @@ import {
   type CriancaEmFoco,
 } from '~/modules/foco'
 import { AppShell } from '~/shared/layout/AppShell'
-import { CapiResponsavel } from '~/shared/layout/CapiMenu'
+import { CapiDoMenu } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina, TituloCartao } from '~/shared/layout/Pagina'
 import { Avatar, Botao, Cartao, EstadoVazio, Etiqueta, Selo } from '~/shared/ui'
 import { BotaoOuvir } from '~/shared/ui/BotaoOuvir'
@@ -36,8 +36,8 @@ function PaginaDaMissao({ crianca }: { crianca: CriancaEmFoco }) {
     <AppShell
       perfil='responsavel'
       capi={
-        <CapiResponsavel
-          compacto
+        <CapiDoMenu
+          perfil='responsavel'
           linhas={[
             'Um pouquinho por dia',
             'já ajuda. E tudo bem',

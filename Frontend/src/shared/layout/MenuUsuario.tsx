@@ -1,27 +1,19 @@
-import { ChevronDown, LogOut, Settings } from 'lucide-react'
+import { ChevronDown, LogOut } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { rotas } from '~/shared/config/rotas'
 import type { Perfil } from '~/shared/domain/perfil'
 import { cx } from '~/shared/lib/cx'
 import { Avatar } from '~/shared/ui'
 import { useConta } from './conta'
-import { extras } from './menus'
+import { atalhosDaConta } from './menus'
 
 const item =
   'fs-15.5 rd-10 text-ink flex items-center gap-12 px-12 py-11 font-medium hover:bg-[#eef6ff]'
 
-export function MenuUsuario({
-  perfil,
-  folgado,
-}: {
-  perfil: Perfil
-  folgado: boolean
-}) {
+export function MenuUsuario({ perfil }: { perfil: Perfil }) {
   const [aberto, setAberto] = useState(false)
   const raiz = useRef<HTMLDivElement>(null)
   const { usuario, sair } = useConta()
-  const prof = perfil === 'profissional'
 
   useEffect(() => {
     if (!aberto) return
@@ -61,23 +53,17 @@ export function MenuUsuario({
         ) : (
           <span
             aria-hidden='true'
-            className='fs-20 grid size-43 place-items-center rounded-full bg-[#078f93] font-medium text-white'
+            className='fs-20 grid size-40 shrink-0 place-items-center rounded-full bg-[#078f93] font-medium text-white lg:size-52'
           >
             {usuario.nome[0]}
           </span>
         )}
-        <span
-          className={cx(
-            'hidden md:block',
-            prof ? 'ml-13 w-150' : folgado ? 'ml-14 w-172' : 'ml-14 w-143',
-          )}
-        >
-          <span className='fs-16.5 block leading-21 font-semibold whitespace-nowrap text-[#10106b]'>
+        {/* O nome empurra a seta até o limite; depois disso, termina em reticências. */}
+        <span className='ml-13 hidden max-w-240 min-w-150 md:block'>
+          <span className='fs-16.5 block truncate leading-21 font-semibold text-[#10106b]'>
             {usuario.nome}
           </span>
-          <span
-            className={cx('block leading-20', prof ? 'fs-15.25' : 'fs-15.5')}
-          >
+          <span className='fs-15.25 block truncate leading-20'>
             {usuario.papel}
           </span>
         </span>
@@ -86,8 +72,7 @@ export function MenuUsuario({
           aria-hidden='true'
           strokeWidth={2.8}
           className={cx(
-            'ml-5 size-19 text-[#10106b] transition-transform',
-            !prof && 'lg:ml-9',
+            'ml-10 size-19 shrink-0 text-[#10106b] transition-transform',
             aberto && 'rotate-180',
           )}
         />
@@ -97,7 +82,7 @@ export function MenuUsuario({
           id='menu-usuario'
           className='rd-16 animate-surgir border-line shadow-lift absolute top-full right-0 z-30 mt-10 w-230 border bg-white p-8'
         >
-          {extras[perfil].map(({ para, rotulo, icone: Icon }) => (
+          {atalhosDaConta(perfil).map(({ para, rotulo, icone: Icon }) => (
             <Link
               key={para}
               to={para}
@@ -111,19 +96,6 @@ export function MenuUsuario({
               {rotulo}
             </Link>
           ))}
-          {prof && (
-            <Link
-              to={rotas.prof.configuracoes}
-              onClick={() => setAberto(false)}
-              className={item}
-            >
-              <Settings
-                aria-hidden='true'
-                className='size-19'
-              />
-              Configurações
-            </Link>
-          )}
           <button
             type='button'
             onClick={sair}
