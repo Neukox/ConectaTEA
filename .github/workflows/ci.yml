@@ -33,7 +33,8 @@ jobs:
         working-directory: Frontend
 
   e2e:
-    runs-on: ubuntu-latest
+    # Versão fixa: o Playwright só instala o navegador em sistemas que já conhece.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     services:
       postgres:
