@@ -8,14 +8,17 @@ import {
 import { diaEHora, quandoFoi } from '~/shared/lib/datas'
 import type {
   Anotacao,
+  AnotacaoArquivada,
   AnotacaoCompartilhada,
   ConteudoDaAnotacao,
   EdicaoDeAnotacao,
   Leitor,
   NovaAnotacao,
   Tema,
+  VersaoAnterior,
 } from '../../domain/anotacao'
 import type {
+  HistoricoDeAnotacoes,
   RepositorioDeAnotacoes,
   RepositorioDeAnotacoesCompartilhadas,
 } from '../../domain/RepositorioDeAnotacoes'
@@ -28,7 +31,21 @@ interface AnotacaoDaApi {
   temas: string[]
   visibilidade: 'PRIVADA' | 'COMPARTILHADA'
   criadaEm: string
+  atualizadaEm: string
   podeEditar: boolean
+}
+
+type ArquivadaDaApi = Pick<
+  AnotacaoDaApi,
+  'id' | 'titulo' | 'conteudo' | 'temas' | 'visibilidade' | 'criadaEm'
+> & { criancaNome: string | null }
+
+interface VersaoDaApi {
+  numero: number
+  titulo: string
+  conteudo: string
+  motivo: string | null
+  substituidaEm: string
 }
 
 interface MembroDaApi {
@@ -55,6 +72,12 @@ const MAXIMO = 100
 const NO_PAINEL = 3
 const TONS: Array<Tema['tom']> = ['azul', 'roxo', 'teal']
 
+const paraTemas = (temas: string[]) =>
+  temas.map((nome, i): Tema => ({ nome, tom: TONS[i % TONS.length]! }))
+
+const paraVisibilidade = (visibilidade: AnotacaoDaApi['visibilidade']) =>
+  visibilidade === 'PRIVADA' ? 'Privada' : 'Compartilhada'
+
 /** O que a leitura da equipe e a da família têm em comum. */
 class LeituraDeAnotacoes {
   protected readonly api: ClienteHttp
@@ -76,8 +99,13 @@ class LeituraDeAnotacoes {
     })
   }
 
-  protected quando(dados: AnotacaoDaApi) {
-    return quandoFoi(dados.criadaEm, this.relogio.hoje())
+  protected quando(instante: string) {
+    return quandoFoi(instante, this.relogio.hoje())
+  }
+
+  protected diaEHorario(instante: string) {
+    const { dia, hora } = this.quando(instante)
+    return `${dia}  •  ${hora}`
   }
 
   protected traduzir(dados: AnotacaoDaApi) {
@@ -89,20 +117,46 @@ class LeituraDeAnotacoes {
       foto,
       titulo: dados.titulo,
       texto: [dados.conteudo],
-      temas: dados.temas.map((tema, i) => ({
-        nome: tema,
-        tom: TONS[i % TONS.length]!,
-      })),
+      temas: paraTemas(dados.temas),
+      alterada: dados.atualizadaEm > dados.criadaEm,
     }
   }
 }
 
 export class AnotacoesHttp
   extends LeituraDeAnotacoes
-  implements RepositorioDeAnotacoes
+  implements RepositorioDeAnotacoes, HistoricoDeAnotacoes
 {
   async listar(criancaId: string) {
     return (await this.ler({ criancaId })).map((dados) => this.daEquipe(dados))
+  }
+
+  async listarArquivo(): Promise<AnotacaoArquivada[]> {
+    const escritas = await this.api.ler<ArquivadaDaApi[]>(
+      '/anotacoes/arquivo-proprio',
+    )
+    return escritas.map((dados) => ({
+      id: dados.id,
+      crianca: dados.criancaNome ?? 'Criança sem nome guardado',
+      titulo: dados.titulo,
+      texto: [dados.conteudo],
+      temas: paraTemas(dados.temas),
+      quando: this.diaEHorario(dados.criadaEm),
+      visibilidade: paraVisibilidade(dados.visibilidade),
+    }))
+  }
+
+  async listarVersoes(id: string): Promise<VersaoAnterior[]> {
+    const versoes = await this.api.ler<VersaoDaApi[]>(
+      `${caminhoDe(id)}/versoes`,
+    )
+    return versoes.map((versao) => ({
+      numero: versao.numero,
+      titulo: versao.titulo,
+      texto: versao.conteudo,
+      motivo: versao.motivo ?? undefined,
+      trocadaEm: this.diaEHorario(versao.substituidaEm),
+    }))
   }
 
   async listarUltimasDaEquipe() {
@@ -154,12 +208,10 @@ export class AnotacoesHttp
   }
 
   private daEquipe(dados: AnotacaoDaApi): Anotacao {
-    const { dia, hora } = this.quando(dados)
     return {
       ...this.traduzir(dados),
-      quando: `${dia}  •  ${hora}`,
-      visibilidade:
-        dados.visibilidade === 'PRIVADA' ? 'Privada' : 'Compartilhada',
+      quando: this.diaEHorario(dados.criadaEm),
+      visibilidade: paraVisibilidade(dados.visibilidade),
       podeEditar: dados.podeEditar,
     }
   }
@@ -180,7 +232,7 @@ export class AnotacoesCompartilhadasHttp
   private daFamilia(anotacoes: AnotacaoDaApi[]): AnotacaoCompartilhada[] {
     return anotacoes.map((dados) => ({
       ...this.traduzir(dados),
-      ...this.quando(dados),
+      ...this.quando(dados.criadaEm),
       mes: diaEHora(dados.criadaEm).dia.slice(0, 7),
     }))
   }

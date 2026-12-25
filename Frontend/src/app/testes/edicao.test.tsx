@@ -67,6 +67,38 @@ describe('Editar anotação', () => {
     expect(within(edicao).getByLabelText('Motivo da correção')).toBeRequired()
     expect(within(edicao).queryByText('Apagar anotação')).toBeNull()
   })
+
+  it('guarda o texto de antes da correção, com o motivo', async () => {
+    await criar(true)
+    expect(screen.queryByText('Ver versões anteriores')).toBeNull()
+    await tocar('Editar: Dia calmo')
+    await preencher(
+      {
+        [texto]: 'Brincou com os blocos e pediu mais.',
+        'Motivo da correção': 'Faltou o pedido',
+      },
+      janela('Editar anotação'),
+    )
+    await tocar('Ver versões anteriores: Dia calmo')
+    const versoes = janela('Versões anteriores')
+    expect(
+      await within(versoes).findByText('Brincou com os blocos.'),
+    ).toBeInTheDocument()
+    expect(versoes).toHaveTextContent('Faltou o pedido')
+  })
+
+  it('reúne o que a pessoa escreveu, de todas as crianças', async () => {
+    await abrir(rotas.prof.arquivoDeAnotacoes)
+    await agir(() =>
+      fireEvent.change(screen.getByLabelText('Criança'), {
+        target: { value: 'Helena Souza' },
+      }),
+    )
+    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(1)
+    expect(
+      screen.getByText('Encerramento do acompanhamento'),
+    ).toBeInTheDocument()
+  })
 })
 
 describe('Arquivar criança', () => {
@@ -163,5 +195,19 @@ describe('Dados da família', () => {
     expect(aviso()).toHaveTextContent('Dados atualizados.')
     expect(telefone).toHaveValue('(71) 90000-0000')
     expect(telefone).toHaveAttribute('readonly')
+  })
+})
+
+describe('Encerrar a conta', () => {
+  it('só libera depois de a pessoa escrever a palavra', async () => {
+    await abrir(rotas.resp.configuracoes)
+    await tocar('Encerrar minha conta')
+    const pergunta = janela('Encerrar sua conta?')
+    const confirmar = within(pergunta).getByRole('button', {
+      name: 'Encerrar conta',
+    })
+    expect(confirmar).toBeDisabled()
+    await preencher({ 'Digite ENCERRAR para confirmar': 'encerrar' }, pergunta)
+    expect(aviso()).toHaveTextContent('Sua conta foi encerrada.')
   })
 })

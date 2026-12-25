@@ -61,6 +61,14 @@ export function useTrocarSenha() {
   )
 }
 
+export function useEncerrarConta() {
+  const servico = usePorta(portaDeAcesso)
+  return {
+    encerrar: useComando<void, void>(CHAVE, () => servico.encerrarConta()),
+    ocupado: useOcupado(CHAVE),
+  }
+}
+
 /** O que depende de um link enviado por e-mail. */
 export function useLinksPorEmail() {
   const servico = usePorta(portaDeAcesso)

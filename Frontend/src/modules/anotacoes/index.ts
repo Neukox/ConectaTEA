@@ -1,6 +1,7 @@
 export {
   portaDeAnotacoes,
   portaDeAnotacoesCompartilhadas,
+  portaDoHistorico,
   useCriarAnotacao,
   useUltimasCompartilhadas,
   useUltimasDaEquipe,

@@ -2,6 +2,7 @@ import camila from '~/assets/avatar/camila-topo.webp'
 import {
   portaDeAnotacoes,
   portaDeAnotacoesCompartilhadas,
+  portaDoHistorico,
 } from '~/modules/anotacoes'
 import {
   AnotacoesCompartilhadasDemo,
@@ -100,6 +101,7 @@ export function dependenciasDeDemonstracao(): Ligacao[] {
     ligar(portaDoRelogio, relogio),
     ligar(portaDeAcesso, new AcessoDemo()),
     ligar(portaDeAnotacoes, fontes.anotacoes),
+    ligar(portaDoHistorico, fontes.anotacoes),
     ligar(portaDeAnotacoesCompartilhadas, fontes.compartilhadas),
     ligar(portaDeCirculos, new CirculosDemo()),
     ligar(portaDeCriancas, fontes.criancas),

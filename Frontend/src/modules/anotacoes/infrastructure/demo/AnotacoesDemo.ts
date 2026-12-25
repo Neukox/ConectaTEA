@@ -2,15 +2,26 @@ import type {
   Anotacao,
   EdicaoDeAnotacao,
   NovaAnotacao,
+  VersaoAnterior,
 } from '../../domain/anotacao'
 import type {
+  HistoricoDeAnotacoes,
   RepositorioDeAnotacoes,
   RepositorioDeAnotacoesCompartilhadas,
 } from '../../domain/RepositorioDeAnotacoes'
-import { anotacoesIniciais, leitores, ultimasDaEquipe } from './daEquipe'
+import {
+  anotacoesIniciais,
+  arquivoInicial,
+  leitores,
+  ultimasDaEquipe,
+} from './daEquipe'
 import { anotacoesCompartilhadas, ultimasDaFamilia } from './daFamilia'
 
-export class AnotacoesDemo implements RepositorioDeAnotacoes {
+export class AnotacoesDemo
+  implements RepositorioDeAnotacoes, HistoricoDeAnotacoes
+{
+  private readonly versoes = new Map<string, VersaoAnterior[]>()
+
   private anotacoes: Anotacao[] = anotacoesIniciais.map((a) => ({
     ...a,
     podeEditar: false,
@@ -25,6 +36,18 @@ export class AnotacoesDemo implements RepositorioDeAnotacoes {
 
   async listar() {
     return this.anotacoes
+  }
+
+  async listarArquivo() {
+    const escritas = this.anotacoes.filter((a) => a.podeEditar)
+    return [
+      ...escritas.map((a) => ({ ...a, crianca: 'Lucas Silva' })),
+      ...arquivoInicial,
+    ]
+  }
+
+  async listarVersoes(id: string) {
+    return this.versoes.get(id) ?? []
   }
 
   async listarUltimasDaEquipe() {
@@ -52,10 +75,24 @@ export class AnotacoesDemo implements RepositorioDeAnotacoes {
 
   async editar(
     id: string,
-    { titulo, conteudo, visibilidade }: EdicaoDeAnotacao,
+    { titulo, conteudo, visibilidade, motivo }: EdicaoDeAnotacao,
   ) {
+    const antes = this.anotacoes.find((a) => a.id === id)
+    if (antes?.visibilidade === 'Compartilhada') {
+      const guardadas = this.versoes.get(id) ?? []
+      const versao: VersaoAnterior = {
+        numero: guardadas.length + 1,
+        titulo: antes.titulo,
+        texto: antes.texto.join(' '),
+        motivo,
+        trocadaEm: 'Agora',
+      }
+      this.versoes.set(id, [versao, ...guardadas])
+    }
     this.anotacoes = this.anotacoes.map((a) =>
-      a.id === id ? { ...a, titulo, texto: [conteudo], visibilidade } : a,
+      a.id === id
+        ? { ...a, titulo, texto: [conteudo], visibilidade, alterada: true }
+        : a,
     )
   }
 

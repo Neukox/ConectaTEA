@@ -1,4 +1,5 @@
 import { Bell, Lock, Settings, UserRound } from 'lucide-react'
+import { EncerrarConta } from '~/modules/autenticacao'
 import { AppShell } from '~/shared/layout/AppShell'
 import { CapiProfissional } from '~/shared/layout/CapiMenu'
 import { DataDeHoje } from '~/shared/layout/DataDeHoje'
@@ -65,6 +66,7 @@ export function ConfiguracoesProfissional() {
           <EscolherAvisos className={abas.em('avisos')} />
           <PrecisaDeAjuda className={abas.em('seguranca', 'avisos')} />
         </div>
+        <EncerrarConta className={abas.em('seguranca')} />
       </div>
     </AppShell>
   )

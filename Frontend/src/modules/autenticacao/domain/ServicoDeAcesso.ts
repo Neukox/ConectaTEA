@@ -16,6 +16,8 @@ export interface ServicoDeAcesso {
   obterUsuario(area: Perfil): Promise<Usuario | null>
   /** Para quem está na conta e sabe a senha atual. */
   trocarSenha(atual: string, nova: string): Promise<void>
+  /** Tira a pessoa de todos os círculos e fecha a conta para novas entradas. */
+  encerrarConta(): Promise<void>
   pedirNovaSenha(email: string): Promise<void>
   /** O token vem no link do e-mail e vale uma vez. */
   definirNovaSenha(token: string, senha: string): Promise<void>

@@ -17,10 +17,13 @@ const convite: Record<Perfil, { para: string; botao: string }> = {
 export function ComCriancaEmFoco({
   perfil,
   titulo,
+  extra,
   children,
 }: {
   perfil: Perfil
   titulo: string
+  /** O que continua útil mesmo sem nenhuma criança. */
+  extra?: ReactNode
   children: (crianca: CriancaEmFoco) => ReactNode
 }) {
   const { crianca } = useCriancaEmFoco()
@@ -50,6 +53,7 @@ export function ComCriancaEmFoco({
             {botao}
           </BotaoLink>
         </Cartao>
+        {extra}
       </div>
     </AppShell>
   )

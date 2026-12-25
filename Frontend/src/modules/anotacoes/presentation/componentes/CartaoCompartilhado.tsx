@@ -1,4 +1,5 @@
 import { cx } from '~/shared/lib/cx'
+import { noDia } from '~/shared/lib/datas'
 import { Avatar, Etiqueta, Linhas, SetaCircular } from '~/shared/ui'
 import { BotaoOuvir } from '~/shared/ui/BotaoOuvir'
 import type { useVoz } from '~/shared/voz'
@@ -6,6 +7,7 @@ import {
   textoDaAnotacao,
   type AnotacaoCompartilhada,
 } from '../../domain/anotacao'
+import { VersoesAnteriores } from './VersoesAnteriores'
 
 const alturas = [
   'lg:min-h-106',
@@ -69,10 +71,12 @@ export function CartaoCompartilhado({
         </p>
         {aberta && (
           <p className='fs-15 animate-surgir mt-8 leading-22'>
-            Compartilhada por {anotacao.autor} ({anotacao.area}) em{' '}
-            {anotacao.dia === 'Hoje' ? 'hoje' : anotacao.dia}, às{' '}
-            {anotacao.hora}.
+            Compartilhada por {anotacao.autor} ({anotacao.area}){' '}
+            {noDia(anotacao.dia)}, às {anotacao.hora}.
           </p>
+        )}
+        {aberta && anotacao.alterada && (
+          <VersoesAnteriores anotacao={anotacao} />
         )}
         {aberta && (
           <BotaoOuvir

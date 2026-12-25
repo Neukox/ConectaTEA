@@ -28,6 +28,28 @@ const respostas: Record<string, unknown> = {
       visibilidade: 'COMPARTILHADA',
       podeEditar: true,
       criadaEm: emInstante('2026-12-24', '14:30'),
+      atualizadaEm: emInstante('2026-12-24', '15:00'),
+    },
+  ],
+  '/anotacoes/4/versoes': [
+    {
+      numero: 1,
+      titulo: 'Bom dia',
+      conteudo: 'Chegou.',
+      temas: [],
+      motivo: 'Faltou detalhe',
+      substituidaEm: emInstante('2026-12-24', '15:00'),
+    },
+  ],
+  '/anotacoes/arquivo-proprio': [
+    {
+      id: '2',
+      criancaNome: 'Bruna Costa',
+      titulo: 'Despedida',
+      conteudo: 'Última sessão.',
+      temas: [],
+      visibilidade: 'PRIVADA',
+      criadaEm: emInstante('2025-11-20', '09:30'),
     },
   ],
   '/auth/me': { id: '1' },
@@ -96,6 +118,28 @@ describe('AnotacoesHttp', () => {
       visibilidade: 'COMPARTILHADA',
       motivo: 'Faltou detalhe',
     })
+  })
+
+  it('mostra o que mudou e tudo o que a pessoa escreveu', async () => {
+    const anotacoes = new AnotacoesHttp(api, relogio)
+
+    expect(await anotacoes.listar('7')).toMatchObject([{ alterada: true }])
+    expect(await anotacoes.listarVersoes('4')).toEqual([
+      {
+        numero: 1,
+        titulo: 'Bom dia',
+        texto: 'Chegou.',
+        motivo: 'Faltou detalhe',
+        trocadaEm: 'Ontem  •  15:00',
+      },
+    ])
+    expect(await anotacoes.listarArquivo()).toMatchObject([
+      {
+        crianca: 'Bruna Costa',
+        quando: '20/11/2025  •  09:30',
+        visibilidade: 'Privada',
+      },
+    ])
   })
 
   it('dá à família o mês para o filtro de período', async () => {

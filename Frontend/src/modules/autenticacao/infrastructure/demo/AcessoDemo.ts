@@ -35,6 +35,8 @@ export class AcessoDemo implements ServicoDeAcesso {
 
   async trocarSenha() {}
 
+  async encerrarConta() {}
+
   async pedirNovaSenha() {}
 
   async definirNovaSenha() {}
