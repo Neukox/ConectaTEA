@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { papeisParaConvidar, type Circulo, type Membro } from './circulo'
+import { codigoNoTexto } from './convite'
 
 const circulo = (
   souGestor: boolean,
@@ -41,5 +42,15 @@ describe('papeisParaConvidar', () => {
     expect(
       papeisParaConvidar(circulo(false, [...papeis]), 'responsavel'),
     ).toEqual([])
+  })
+})
+
+describe('codigoNoTexto', () => {
+  it('acha o código no endereço do QR Code ou sozinho', () => {
+    expect(
+      codigoNoTexto('https://app.exemplo/convite?codigo=ctea-7f3k-9d2m'),
+    ).toBe('CTEA-7F3K-9D2M')
+    expect(codigoNoTexto('CTEA-7F3K-9D2M')).toBe('CTEA-7F3K-9D2M')
+    expect(codigoNoTexto('https://outro.exemplo')).toBeUndefined()
   })
 })

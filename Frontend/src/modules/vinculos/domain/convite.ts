@@ -33,3 +33,7 @@ const FORMATO = /^CTEA-[A-Z0-9]{4}-[A-Z0-9]{4}$/
 
 export const codigoValido = (codigo: string) => FORMATO.test(codigo)
 export const limparCodigo = (digitado: string) => digitado.toUpperCase().trim()
+
+/** O QR Code leva o endereço do convite; o código sozinho também serve. */
+export const codigoNoTexto = (texto: string) =>
+  /CTEA-[A-Z0-9]{4}-[A-Z0-9]{4}/.exec(texto.toUpperCase())?.[0]

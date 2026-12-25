@@ -1,7 +1,10 @@
 import type { Relogio } from '~/shared/domain/relogio'
 import type { ClienteHttp } from '~/shared/infrastructure/ClienteHttp'
+import { fotoDe } from '~/shared/infrastructure/contrato'
+import { idadeEm } from '~/shared/lib/datas'
+import type { Arquivo } from '../../domain/Arquivo'
 import type { EditorDeCadastro, MudancaNoCadastro } from '../../domain/cadastro'
-import type { NovaCrianca } from '../../domain/crianca'
+import { idadePorExtenso, type NovaCrianca } from '../../domain/crianca'
 import type {
   RepositorioDeCriancas,
   RepositorioDeCriancasDaFamilia,
@@ -103,7 +106,14 @@ export class CadastroHttp implements EditorDeCadastro {
 
   async abrir(id: string) {
     const crianca = await this.api.ler<CriancaDaApi>(caminhoDe(id))
-    return { cadastro: paraCadastro(crianca), status: statusDe(crianca) }
+    return {
+      cadastro: paraCadastro(crianca),
+      status: statusDe(crianca),
+      foto: {
+        endereco: fotoDe(crianca, this.api),
+        enviada: crianca.fotoUrl !== null,
+      },
+    }
   }
 
   async salvar(id: string, { campos, situacao }: MudancaNoCadastro) {
@@ -114,5 +124,52 @@ export class CadastroHttp implements EditorDeCadastro {
         status: paraStatusDaApi(situacao.status),
         motivo: situacao.motivo,
       })
+  }
+
+  async trocarFoto(id: string, foto: File) {
+    await this.api.alterar('PUT', `${caminhoDe(id)}/foto`, foto)
+  }
+
+  async removerFoto(id: string) {
+    await this.api.alterar('DELETE', `${caminhoDe(id)}/foto`)
+  }
+}
+
+export class ArquivoHttp implements Arquivo {
+  private readonly api: ClienteHttp
+  private readonly relogio: Relogio
+
+  constructor(api: ClienteHttp, relogio: Relogio) {
+    this.api = api
+    this.relogio = relogio
+  }
+
+  async listar() {
+    const criancas = await this.api.ler<CriancaResumidaDaApi[]>('/criancas', {
+      arquivadas: true,
+    })
+    return criancas.map((crianca) => ({
+      id: crianca.id,
+      nome: crianca.nome,
+      idade: idadePorExtenso(
+        idadeEm(crianca.dataNascimento, this.relogio.hoje()),
+      ),
+      foto: fotoDe(crianca, this.api),
+    }))
+  }
+
+  arquivar(id: string, motivo: string) {
+    return this.mudar(id, true, motivo)
+  }
+
+  reativar(id: string, motivo: string) {
+    return this.mudar(id, false, motivo)
+  }
+
+  private async mudar(id: string, arquivada: boolean, motivo: string) {
+    await this.api.alterar('PATCH', `${caminhoDe(id)}/arquivamento`, {
+      arquivada,
+      motivo,
+    })
   }
 }

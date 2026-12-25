@@ -29,9 +29,11 @@ import { AcessoHttp } from '~/modules/autenticacao/infrastructure/http/AcessoHtt
 import {
   portaDeCriancas,
   portaDeCriancasDaFamilia,
+  portaDoArquivo,
   portaDoCadastro,
 } from '~/modules/criancas'
 import {
+  ArquivoHttp,
   CadastroHttp,
   CriancasDaFamiliaHttp,
   CriancasHttp,
@@ -91,6 +93,7 @@ function dependenciasDaApi(endereco: string): Ligacao[] {
     ligar(portaDoLeitorDePassaporte, new LeitorHttp(api)),
     ligar(portaDaConta, new ContaHttp(api)),
     ligar(portaDoPainel, new PainelHttp(api, relogio)),
+    ligar(portaDoArquivo, new ArquivoHttp(api, relogio)),
     ligar(portaDoCadastro, new CadastroHttp(api)),
   ]
 }

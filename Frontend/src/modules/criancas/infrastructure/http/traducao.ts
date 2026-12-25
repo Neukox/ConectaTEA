@@ -161,13 +161,23 @@ export const paraAlteracao = (campos: MudancaNoCadastro['campos']) =>
     ]),
   )
 
+/** O profissional cuida do cadastro até a família assumir a gestão. */
+const cuidaDoCadastro = (
+  { souGestor, membros }: CirculoDaApi,
+  profissional: boolean,
+) =>
+  souGestor ||
+  (profissional && !membros.some(({ papel }) => papel === 'RESPONSAVEL_GESTOR'))
+
 /** O que a equipe e a família veem igual. */
 function paraFicha(
   crianca: CriancaDaApi,
-  { membros }: CirculoDaApi,
+  circulo: CirculoDaApi,
   contexto: Contexto,
+  profissional: boolean,
 ) {
-  const cuidado = membros.map((membro): PessoaDoCuidado => ({
+  const { arquivada } = crianca
+  const cuidado = circulo.membros.map((membro): PessoaDoCuidado => ({
     nome: membro.nome,
     papel: papelDe(membro),
     foto: fotoDe(membro, contexto),
@@ -179,6 +189,8 @@ function paraFicha(
     status: statusDe(crianca),
     foto: fotoDe(crianca, contexto),
     podeEditar: crianca.podeEditar,
+    arquivada,
+    podeReativar: arquivada && cuidaDoCadastro(circulo, profissional),
     cuidado: escolherParaOCiclo(cuidado),
   }
 }
@@ -190,7 +202,7 @@ export function paraFichaDaEquipe(
   contexto: Contexto,
 ): FichaDaEquipe {
   return {
-    ...paraFicha(crianca, circulo, contexto),
+    ...paraFicha(crianca, circulo, contexto, true),
     ...novidadesDaEquipe(novidades, contexto, contexto.hoje),
     responsaveis: circulo.membros
       .filter(({ papel }) => papel !== 'PROFISSIONAL')
@@ -214,7 +226,7 @@ export function paraFichaDaFamilia(
   contexto: Contexto,
 ): FichaDaFamilia {
   return {
-    ...paraFicha(crianca, circulo, contexto),
+    ...paraFicha(crianca, circulo, contexto, false),
     ...novidadesDaFamilia(novidades, contexto, contexto.hoje),
     equipe: circulo.membros
       .filter(({ papel }) => papel === 'PROFISSIONAL')

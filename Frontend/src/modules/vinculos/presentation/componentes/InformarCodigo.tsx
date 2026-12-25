@@ -1,8 +1,7 @@
-import { Check, CircleCheck, QrCode } from 'lucide-react'
+import { Check, CircleCheck } from 'lucide-react'
 import { cx } from '~/shared/lib/cx'
-import { Botao } from '~/shared/ui'
-import { useAviso } from '~/shared/ui/useAviso'
 import { limparCodigo } from '../../domain/convite'
+import { LeitorDeQr } from './LeitorDeQr'
 import { Passo } from './Passo'
 
 /** O que a pessoa lê embaixo do código. */
@@ -14,15 +13,16 @@ export function InformarCodigo({
   className,
   codigo,
   aoMudarCodigo,
+  aoLerQr,
   situacao,
 }: {
   aba: 'codigo' | 'qr'
   className?: string
   codigo: string
   aoMudarCodigo: (valor: string) => void
+  aoLerQr: (codigo: string) => void
   situacao: SituacaoDoCodigo
 }) {
-  const avisar = useAviso()
   const encontrado = situacao.tipo === 'encontrado'
   return (
     <div
@@ -97,24 +97,7 @@ export function InformarCodigo({
             Aponte a câmera para o QR Code mostrado pelo profissional
             responsável.
           </p>
-          <div className='rd-16 mt-13 grid place-items-center gap-12 border-2 border-dashed border-[#bcd4fb] bg-[#f5f9ff] py-22 lg:mr-10'>
-            <QrCode
-              aria-hidden='true'
-              className='text-primary size-72'
-              strokeWidth={1.5}
-            />
-            <Botao
-              variante='contorno'
-              className='fs-15.5 rd-12 h-44 px-20'
-              onClick={() =>
-                avisar(
-                  'A leitura pela câmera chega na próxima etapa. Por enquanto, use o código.',
-                )
-              }
-            >
-              Abrir câmera
-            </Botao>
-          </div>
+          <LeitorDeQr aoLer={aoLerQr} />
         </Passo>
       )}
     </div>

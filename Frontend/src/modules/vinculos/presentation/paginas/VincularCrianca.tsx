@@ -173,6 +173,11 @@ function VincularCrianca({ perfil }: { perfil: Perfil }) {
                   className={noPasso(1)}
                   codigo={codigo}
                   aoMudarCodigo={setCodigo}
+                  aoLerQr={(lido) => {
+                    setCodigo(lido)
+                    // Volta ao campo, que conta se o convite vale.
+                    setAba('codigo')
+                  }}
                   situacao={situacaoDe(codigo, conferencia)}
                 />
 

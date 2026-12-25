@@ -30,7 +30,7 @@ export function DetalheCriancaResponsavel() {
   const abas = useAbas<'progresso' | 'sessoes' | 'equipe' | 'dados'>(
     'progresso',
   )
-  const { editar, abrirCirculo, janelas } = useJanelasDaFicha(
+  const { editar, abrirCirculo, faixa, janelas } = useJanelasDaFicha(
     ficha,
     'responsavel',
   )
@@ -72,6 +72,7 @@ export function DetalheCriancaResponsavel() {
           />
         </div>
 
+        {faixa}
         <PedidosDeEntrada
           crianca={ficha.id}
           perfil='responsavel'

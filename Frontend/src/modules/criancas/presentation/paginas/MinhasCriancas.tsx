@@ -7,6 +7,7 @@ import { CabecalhoPagina } from '~/shared/layout/Pagina'
 import { contem } from '~/shared/lib/texto'
 import { Cartao, EstadoVazio } from '~/shared/ui'
 import { useMinhasCriancas } from '../../application/useCriancas'
+import { Arquivadas } from '../componentes/Arquivadas'
 import { CartaoDaFamilia } from '../componentes/CartaoDaFamilia'
 import { FiltrosDaFamilia } from '../componentes/FiltrosDaFamilia'
 
@@ -104,6 +105,7 @@ export function MinhasCriancas() {
             </EstadoVazio>
           </Cartao>
         )}
+        <Arquivadas perfil='responsavel' />
       </div>
     </AppShell>
   )

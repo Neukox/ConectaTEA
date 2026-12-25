@@ -32,7 +32,7 @@ export function DetalheCriancaProfissional() {
   const nome = chamar(ficha)
   const passaporte = usePassaporte(ficha.id)
   const [passaporteAberto, setPassaporteAberto] = useState(false)
-  const { editar, abrirCirculo, convidar, janelas } = useJanelasDaFicha(
+  const { editar, abrirCirculo, convidar, faixa, janelas } = useJanelasDaFicha(
     ficha,
     'profissional',
   )
@@ -63,6 +63,7 @@ export function DetalheCriancaProfissional() {
           Voltar para crianças
         </Link>
 
+        {faixa}
         <ResumoDaCrianca
           ficha={ficha}
           aoAbrirPassaporte={

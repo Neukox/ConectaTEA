@@ -7,6 +7,7 @@ import { useDestaque } from '~/shared/lib/destaque'
 import { contem } from '~/shared/lib/texto'
 import { Botao, Cartao, EstadoVazio } from '~/shared/ui'
 import { useCriancas } from '../../application/useCriancas'
+import { Arquivadas } from '../componentes/Arquivadas'
 import { CartaoDaCrianca } from '../componentes/CartaoDaCrianca'
 import { filtrosIniciais } from '../componentes/filtros'
 import { FiltrosDeCriancas } from '../componentes/FiltrosDeCriancas'
@@ -106,6 +107,7 @@ export function CriancasProfissional() {
             </EstadoVazio>
           </Cartao>
         )}
+        <Arquivadas perfil='profissional' />
       </div>
       {criando && <NovaCrianca aoFechar={() => setCriando(false)} />}
     </AppShell>

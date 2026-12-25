@@ -12,8 +12,10 @@ import { AcessoDemo } from '~/modules/autenticacao/infrastructure/demo/AcessoDem
 import {
   portaDeCriancas,
   portaDeCriancasDaFamilia,
+  portaDoArquivo,
   portaDoCadastro,
 } from '~/modules/criancas'
+import { ArquivoDemo } from '~/modules/criancas/infrastructure/demo/ArquivoDemo'
 import {
   CadastroDemo,
   CriancasDaFamiliaDemo,
@@ -68,6 +70,7 @@ const profissional = {
  * basta trocar aqui o adaptador de um módulo: nenhuma tela muda.
  */
 export function dependenciasDeDemonstracao(): Ligacao[] {
+  const arquivo = new ArquivoDemo()
   const cadastro = new CadastroDemo(relogio)
   const links = new LinksDemo(relogio)
   const passaporte = new PassaporteDemo()
@@ -77,8 +80,11 @@ export function dependenciasDeDemonstracao(): Ligacao[] {
     ligar(portaDeAnotacoes, new AnotacoesDemo(profissional)),
     ligar(portaDeAnotacoesCompartilhadas, new AnotacoesCompartilhadasDemo()),
     ligar(portaDeCirculos, new CirculosDemo()),
-    ligar(portaDeCriancas, new CriancasDemo(relogio, cadastro)),
-    ligar(portaDeCriancasDaFamilia, new CriancasDaFamiliaDemo(cadastro)),
+    ligar(portaDeCriancas, new CriancasDemo(relogio, cadastro, arquivo)),
+    ligar(
+      portaDeCriancasDaFamilia,
+      new CriancasDaFamiliaDemo(cadastro, arquivo),
+    ),
     ligar(portaDeLinks, links),
     ligar(portaDeMetas, new MetasDemo()),
     ligar(portaDeMissoes, new MissoesDemo(profissional.nome)),
@@ -88,6 +94,7 @@ export function dependenciasDeDemonstracao(): Ligacao[] {
     ligar(portaDeSessoes, new SessoesDemo(relogio, profissional)),
     ligar(portaDeVinculos, new VinculosDemo()),
     ligar(portaDaListaDeCriancas, new ListaDemo()),
+    ligar(portaDoArquivo, arquivo),
     ligar(portaDoCadastro, cadastro),
     ligar(portaDoLeitorDePassaporte, new LeitorDemo(links, passaporte)),
     ligar(portaDaConta, new ContaDemo()),
