@@ -6,7 +6,7 @@ Aplicação web que aproxima famílias e profissionais no acompanhamento de cria
 
 ## Como rodar
 
-Precisa do Node 22.22.3 ou mais novo.
+Precisa do Node 22.22.0 ou mais novo.
 
 ```bash
 npm ci
