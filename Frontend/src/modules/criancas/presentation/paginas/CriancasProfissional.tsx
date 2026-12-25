@@ -4,7 +4,7 @@ import { AppShell } from '~/shared/layout/AppShell'
 import { CapiProfissional } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina } from '~/shared/layout/Pagina'
 import { useDestaque } from '~/shared/lib/destaque'
-import { contem } from '~/shared/lib/texto'
+import { contar, contem } from '~/shared/lib/texto'
 import { Botao, Cartao, EstadoVazio } from '~/shared/ui'
 import { useCriancas } from '../../application/useCriancas'
 import { Arquivadas } from '../componentes/Arquivadas'
@@ -79,7 +79,11 @@ export function CriancasProfissional() {
           className='sr-only'
           role='status'
         >
-          {visiveis.length} crianças encontradas
+          {contar(
+            visiveis.length,
+            'criança encontrada',
+            'crianças encontradas',
+          )}
         </p>
         <ul className='mt-13 grid gap-14'>
           {visiveis.map((c, i) => (

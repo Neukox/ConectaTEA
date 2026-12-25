@@ -45,6 +45,13 @@ import { portaDeProgresso } from '~/modules/progresso'
 import { ProgressoDemo } from '~/modules/progresso/infrastructure/demo/ProgressoDemo'
 import { portaDeSessoes } from '~/modules/sessoes'
 import { SessoesDemo } from '~/modules/sessoes/infrastructure/demo/SessoesDemo'
+import { portaDaBusca } from '~/modules/busca'
+import { BuscaDemo } from '~/modules/busca/infrastructure/demo/BuscaDemo'
+import { portaDasConexoes, portaDoDiretorio } from '~/modules/profissionais'
+import {
+  ConexoesDemo,
+  DiretorioDemo,
+} from '~/modules/profissionais/infrastructure/demo/ProfissionaisDemo'
 import { portaDeCirculos, portaDeVinculos } from '~/modules/vinculos'
 import {
   CirculosDemo,
@@ -74,29 +81,38 @@ export function dependenciasDeDemonstracao(): Ligacao[] {
   const cadastro = new CadastroDemo(relogio)
   const links = new LinksDemo(relogio)
   const passaporte = new PassaporteDemo()
+  const fontes = {
+    criancas: new CriancasDemo(relogio, cadastro, arquivo),
+    criancasDaFamilia: new CriancasDaFamiliaDemo(cadastro, arquivo),
+    sessoes: new SessoesDemo(relogio, profissional),
+    anotacoes: new AnotacoesDemo(profissional),
+    compartilhadas: new AnotacoesCompartilhadasDemo(),
+    metas: new MetasDemo(),
+    profissionais: new DiretorioDemo(),
+  }
   return [
     ligar(portaDoRelogio, relogio),
     ligar(portaDeAcesso, new AcessoDemo()),
-    ligar(portaDeAnotacoes, new AnotacoesDemo(profissional)),
-    ligar(portaDeAnotacoesCompartilhadas, new AnotacoesCompartilhadasDemo()),
+    ligar(portaDeAnotacoes, fontes.anotacoes),
+    ligar(portaDeAnotacoesCompartilhadas, fontes.compartilhadas),
     ligar(portaDeCirculos, new CirculosDemo()),
-    ligar(portaDeCriancas, new CriancasDemo(relogio, cadastro, arquivo)),
-    ligar(
-      portaDeCriancasDaFamilia,
-      new CriancasDaFamiliaDemo(cadastro, arquivo),
-    ),
+    ligar(portaDeCriancas, fontes.criancas),
+    ligar(portaDeCriancasDaFamilia, fontes.criancasDaFamilia),
     ligar(portaDeLinks, links),
-    ligar(portaDeMetas, new MetasDemo()),
+    ligar(portaDeMetas, fontes.metas),
     ligar(portaDeMissoes, new MissoesDemo(profissional.nome)),
     ligar(portaDeNotificacoes, criarCaixasDemo()),
     ligar(portaDePassaporte, passaporte),
     ligar(portaDeProgresso, new ProgressoDemo()),
-    ligar(portaDeSessoes, new SessoesDemo(relogio, profissional)),
+    ligar(portaDeSessoes, fontes.sessoes),
     ligar(portaDeVinculos, new VinculosDemo()),
     ligar(portaDaListaDeCriancas, new ListaDemo()),
     ligar(portaDoArquivo, arquivo),
     ligar(portaDoCadastro, cadastro),
     ligar(portaDoLeitorDePassaporte, new LeitorDemo(links, passaporte)),
+    ligar(portaDaBusca, new BuscaDemo(fontes)),
+    ligar(portaDoDiretorio, fontes.profissionais),
+    ligar(portaDasConexoes, new ConexoesDemo()),
     ligar(portaDaConta, new ContaDemo()),
     ligar(portaDoPainel, new PainelDemo()),
   ]

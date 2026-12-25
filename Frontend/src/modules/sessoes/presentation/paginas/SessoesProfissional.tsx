@@ -1,5 +1,6 @@
 import { CalendarPlus } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { AppShell } from '~/shared/layout/AppShell'
 import { CapiProfissional } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina } from '~/shared/layout/Pagina'
@@ -26,11 +27,13 @@ export function SessoesProfissional() {
   const pequena = useTelaPequena()
   const sessoes = useSessoes()
   const { cancelar, marcarFalta, restaurar } = useDesmarcarSessao()
-  const [aberta, setAberta] = useState(false)
+  /** Vem da busca, que abre uma sessão específica. */
+  const pedida = useSearchParams()[0].get('sessao') ?? ''
+  const [aberta, setAberta] = useState(pedida !== '')
   const [pedido, setPedido] = useState<Pedido | null>(null)
   const [dia, setDia] = useState('')
-  const [aba, setAba] = useState<Aba>('proximas')
-  const [selecionada, setSelecionada] = useState('')
+  const [aba, setAba] = useState<Aba>(pedida ? 'todas' : 'proximas')
+  const [selecionada, setSelecionada] = useState(pedida)
   const [ordem, setOrdem] = useState<Ordem>({
     coluna: 'data',
     crescente: true,

@@ -1,6 +1,7 @@
 import { Navigate, type RouteObject } from 'react-router'
 import { rotasDeAnotacoes } from '~/modules/anotacoes'
 import { rotasDeAutenticacao } from '~/modules/autenticacao'
+import { rotasDeBusca } from '~/modules/busca'
 import { rotasDeConfiguracoes } from '~/modules/configuracoes'
 import { rotasDeCriancas } from '~/modules/criancas'
 import { rotasDeMetas } from '~/modules/metas'
@@ -8,6 +9,7 @@ import { rotasDeMissoes } from '~/modules/missoes'
 import { rotasDeNotificacoes } from '~/modules/notificacoes'
 import { rotasDePainel } from '~/modules/painel'
 import { rotasDePassaporte } from '~/modules/passaporte'
+import { rotasDeProfissionais } from '~/modules/profissionais'
 import { rotasDeProgresso } from '~/modules/progresso'
 import { rotasDeSessoes } from '~/modules/sessoes'
 import { rotasDeSite } from '~/modules/site'
@@ -19,6 +21,7 @@ import { NaoEncontrada } from './NaoEncontrada'
 const modulos = [
   rotasDeAnotacoes,
   rotasDeAutenticacao,
+  rotasDeBusca,
   rotasDeConfiguracoes,
   rotasDeCriancas,
   rotasDeMetas,
@@ -26,6 +29,7 @@ const modulos = [
   rotasDeNotificacoes,
   rotasDePainel,
   rotasDePassaporte,
+  rotasDeProfissionais,
   rotasDeProgresso,
   rotasDeSessoes,
   rotasDeSite,

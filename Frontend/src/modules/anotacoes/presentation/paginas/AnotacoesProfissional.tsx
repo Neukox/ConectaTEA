@@ -12,7 +12,7 @@ import { AppShell } from '~/shared/layout/AppShell'
 import { CapiProfissional } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina } from '~/shared/layout/Pagina'
 import { useDestaque } from '~/shared/lib/destaque'
-import { contem } from '~/shared/lib/texto'
+import { contar, contem } from '~/shared/lib/texto'
 import { comTransicao } from '~/shared/lib/transicao'
 import { Avatar, Botao, Cartao, EstadoVazio } from '~/shared/ui'
 import { useAnotacoes } from '../../application/useAnotacoes'
@@ -111,7 +111,7 @@ function AnotacoesDaCrianca({ crianca }: { crianca: CriancaEmFoco }) {
               className='sr-only'
               role='status'
             >
-              {visiveis.length} anotações na lista
+              {contar(visiveis.length, 'anotação', 'anotações')} na lista
             </p>
             <ul className='mt-12 grid grid-cols-1 gap-10'>
               {visiveis.map((a) => (

@@ -4,7 +4,7 @@ import { rotas } from '~/shared/config/rotas'
 import { AppShell } from '~/shared/layout/AppShell'
 import { CapiResponsavel } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina } from '~/shared/layout/Pagina'
-import { contem } from '~/shared/lib/texto'
+import { contar, contem } from '~/shared/lib/texto'
 import { Cartao, EstadoVazio } from '~/shared/ui'
 import { useMinhasCriancas } from '../../application/useCriancas'
 import { Arquivadas } from '../componentes/Arquivadas'
@@ -70,7 +70,11 @@ export function MinhasCriancas() {
           className='sr-only'
           role='status'
         >
-          {visiveis.length} crianças encontradas
+          {contar(
+            visiveis.length,
+            'criança encontrada',
+            'crianças encontradas',
+          )}
         </p>
         <ul className='mt-12 grid grid-cols-1 gap-12 lg:mt-18 lg:gap-19'>
           {visiveis.map((c, i) => (

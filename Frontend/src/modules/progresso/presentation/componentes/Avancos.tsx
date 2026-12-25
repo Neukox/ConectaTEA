@@ -131,10 +131,16 @@ export function Avancos({
                 compacto ? 'fs-13.75' : 'fs-14.5',
               )}
             >
-              <strong className='text-navy font-semibold'>
-                {a.feitos} de {TOTAL_DE_PASSOS}
-              </strong>{' '}
-              passos alcançados
+              {a.aCaminho ? (
+                'A caminho do primeiro passo'
+              ) : (
+                <>
+                  <strong className='text-navy font-semibold'>
+                    {a.feitos} de {TOTAL_DE_PASSOS}
+                  </strong>{' '}
+                  passos alcançados
+                </>
+              )}
             </p>
           </li>
         )

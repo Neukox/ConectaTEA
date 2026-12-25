@@ -2,7 +2,7 @@
 
 Aplicação web que aproxima famílias e profissionais no acompanhamento de crianças com TEA. React 19, TypeScript, Vite, Tailwind CSS 4, React Router e TanStack Query.
 
-> **Situação atual:** o acesso (entrar, criar conta, sair, recuperar senha e confirmar e-mail) já usa a API. Os outros módulos ainda mostram dados de demonstração, guardados só enquanto a página está aberta.
+> **Situação atual:** todos os módulos usam a API em TypeScript quando `VITE_API_URL` está configurada. Sem ela, o app roda com dados de demonstração, guardados só enquanto a página está aberta.
 
 ## Como rodar
 
@@ -21,7 +21,9 @@ O app abre em `http://localhost:5173`, em modo de demonstração: qualquer e-mai
 2. Aqui, copie `.env.example` para `.env` e rode `npm run dev` de novo.
 3. Use sempre `http://localhost:5173`, e não `127.0.0.1`: a API só aceita o endereço que estiver em `CORS_ORIGINS`.
 
-Todos os módulos usam a API quando ela está configurada; sem `VITE_API_URL`, o app inteiro roda com dados de demonstração. Ainda avisam que chegam na próxima etapa: a busca do topo, a leitura do QR Code, as duas etapas, os dispositivos, o plano e a escolha de notificações.
+Todos os módulos usam a API quando ela está configurada; sem `VITE_API_URL`, o app inteiro roda com dados de demonstração. Ainda avisam que chegam na próxima etapa: as duas etapas, os dispositivos, o plano e a escolha de notificações.
+
+A câmera que lê o QR Code do convite só abre em `https` ou em `localhost`, por regra dos navegadores.
 
 Sem uma chave de e-mail na API, os links de confirmação e de nova senha aparecem no log dela.
 
@@ -56,7 +58,7 @@ src/
 └── previa/              Barra de revisão da prévia. Não entra no build de produção
 ```
 
-**Módulos:** `anotacoes`, `autenticacao`, `configuracoes`, `criancas`, `foco`, `interpretador`, `metas`, `missoes`, `notificacoes`, `painel`, `passaporte`, `progresso`, `sessoes`, `site`, `treinamento` e `vinculos`. Um módulo só tem as camadas de que precisa: `site` e `treinamento`, por exemplo, são só apresentação.
+**Módulos:** `anotacoes`, `autenticacao`, `busca`, `configuracoes`, `criancas`, `foco`, `interpretador`, `metas`, `missoes`, `notificacoes`, `painel`, `passaporte`, `profissionais`, `progresso`, `sessoes`, `site`, `treinamento` e `vinculos`. Um módulo só tem as camadas de que precisa: `site` e `treinamento`, por exemplo, são só apresentação.
 
 ### Para onde as dependências apontam
 

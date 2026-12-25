@@ -1,3 +1,5 @@
+import { contar } from '~/shared/lib/texto'
+
 export const STATUS_DA_CRIANCA = [
   'Em acompanhamento',
   'Em avaliação',
@@ -61,9 +63,6 @@ export interface CriancaDaFamilia {
   nota: string[]
   profissionais: Array<[nome: string, area: string]>
 }
-
-const contar = (quantos: number, um: string, varios: string) =>
-  `${quantos} ${quantos === 1 ? um : varios}`
 
 export const anosPorExtenso = (anos: number) => contar(anos, 'ano', 'anos')
 

@@ -6,6 +6,10 @@ import type { Perfil } from '~/shared/domain/perfil'
 import { cx } from '~/shared/lib/cx'
 import { Avatar } from '~/shared/ui'
 import { useConta } from './conta'
+import { extras } from './menus'
+
+const item =
+  'fs-15.5 rd-10 text-ink flex items-center gap-12 px-12 py-11 font-medium hover:bg-[#eef6ff]'
 
 export function MenuUsuario({
   perfil,
@@ -93,11 +97,25 @@ export function MenuUsuario({
           id='menu-usuario'
           className='rd-16 animate-surgir border-line shadow-lift absolute top-full right-0 z-30 mt-10 w-230 border bg-white p-8'
         >
+          {extras[perfil].map(({ para, rotulo, icone: Icon }) => (
+            <Link
+              key={para}
+              to={para}
+              onClick={() => setAberto(false)}
+              className={item}
+            >
+              <Icon
+                aria-hidden='true'
+                className='size-19'
+              />
+              {rotulo}
+            </Link>
+          ))}
           {prof && (
             <Link
               to={rotas.prof.configuracoes}
               onClick={() => setAberto(false)}
-              className='fs-15.5 rd-10 text-ink flex items-center gap-12 px-12 py-11 font-medium hover:bg-[#eef6ff]'
+              className={item}
             >
               <Settings
                 aria-hidden='true'
@@ -109,7 +127,7 @@ export function MenuUsuario({
           <button
             type='button'
             onClick={sair}
-            className='fs-15.5 rd-10 text-ink flex w-full items-center gap-12 px-12 py-11 text-left font-medium hover:bg-[#eef6ff]'
+            className={cx(item, 'w-full text-left')}
           >
             <LogOut
               aria-hidden='true'

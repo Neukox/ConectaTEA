@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react'
 import { useState } from 'react'
 import { useCriancaEmFoco } from '~/modules/foco'
+import { contar } from '~/shared/lib/texto'
 import { AppShell } from '~/shared/layout/AppShell'
 import { CapiResponsavel } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina } from '~/shared/layout/Pagina'
@@ -118,7 +119,7 @@ export function NotificacoesResponsavel() {
               className='sr-only'
               role='status'
             >
-              {visiveis.length} notificações na lista
+              {contar(visiveis.length, 'notificação', 'notificações')} na lista
             </p>
             <ul className='mt-12 grid gap-8 lg:mt-24 lg:mr-0 lg:ml-2 lg:gap-14'>
               {visiveis.map((n, i) => (

@@ -1,6 +1,7 @@
 import { Bell, Check, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Capi } from '~/shared/capi/Capi'
+import { contar } from '~/shared/lib/texto'
 import { AppShell } from '~/shared/layout/AppShell'
 import { CapiProfissional } from '~/shared/layout/CapiMenu'
 import { DataDeHoje } from '~/shared/layout/DataDeHoje'
@@ -174,7 +175,8 @@ export function NotificacoesProfissional() {
                 className='sr-only'
                 role='status'
               >
-                {visiveis.length} notificações na lista
+                {contar(visiveis.length, 'notificação', 'notificações')} na
+                lista
               </p>
               <ul>
                 {visiveis.map((n, i) => (

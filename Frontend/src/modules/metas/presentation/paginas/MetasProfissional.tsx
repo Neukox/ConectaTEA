@@ -10,6 +10,7 @@ import {
 import { portaDoRelogio, usePorta } from '~/shared/application/portas'
 import { Capi } from '~/shared/capi/Capi'
 import { rotas } from '~/shared/config/rotas'
+import { contar } from '~/shared/lib/texto'
 import { AppShell } from '~/shared/layout/AppShell'
 import { CapiProfissional } from '~/shared/layout/CapiMenu'
 import { cx } from '~/shared/lib/cx'
@@ -61,7 +62,7 @@ function MetasDaCrianca({ crianca }: { crianca: CriancaEmFoco }) {
   const [editando, setEditando] = useState<Meta | null>(null)
   const [festa, setFesta] = useState<string | null>(null)
   const abas = useAbas<'metas' | 'resumo' | 'prazos'>('metas')
-  const contar = (st?: StatusMeta) =>
+  const quantasEm = (st?: StatusMeta) =>
     metas.filter((m) => !st || m.status === st).length
   const status = filtros[filtro]?.status
   const visiveis = metas.filter((m) => !status || m.status === status)
@@ -164,7 +165,7 @@ function MetasDaCrianca({ crianca }: { crianca: CriancaEmFoco }) {
             className={abas.em('metas')}
             filtro={filtro}
             aoFiltrar={setFiltro}
-            contar={contar}
+            contar={quantasEm}
             aoCriar={() => setCriando(true)}
           />
 
@@ -179,7 +180,7 @@ function MetasDaCrianca({ crianca }: { crianca: CriancaEmFoco }) {
               className='sr-only'
               role='status'
             >
-              Mostrando {visiveis.length} metas
+              Mostrando {contar(visiveis.length, 'meta', 'metas')}
             </p>
             <ul className='grid gap-13'>
               {visiveis.map((m, i) => (
@@ -210,7 +211,7 @@ function MetasDaCrianca({ crianca }: { crianca: CriancaEmFoco }) {
         <div className='grid content-start gap-16 lg:mt-91'>
           <ResumoDasMetas
             className={abas.em('resumo')}
-            contar={contar}
+            contar={quantasEm}
             atrasadas={metas.filter((m) => estaAtrasada(m, hoje)).length}
           />
 
