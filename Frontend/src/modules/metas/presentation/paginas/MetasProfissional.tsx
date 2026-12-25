@@ -28,6 +28,7 @@ import {
   type Situacao,
   type StatusMeta,
 } from '../../domain/meta'
+import { EditarMeta } from '../componentes/EditarMeta'
 import { FiltroDeMetas } from '../componentes/FiltroDeMetas'
 import { filtros } from '../componentes/filtros'
 import { ItemDeMeta } from '../componentes/ItemDeMeta'
@@ -57,6 +58,7 @@ function MetasDaCrianca({ crianca }: { crianca: CriancaEmFoco }) {
   const [filtro, setFiltro] = useState(0)
   const [criando, setCriando] = useState(false)
   const [pausando, setPausando] = useState<Meta | null>(null)
+  const [editando, setEditando] = useState<Meta | null>(null)
   const [festa, setFesta] = useState<string | null>(null)
   const abas = useAbas<'metas' | 'resumo' | 'prazos'>('metas')
   const contar = (st?: StatusMeta) =>
@@ -188,6 +190,7 @@ function MetasDaCrianca({ crianca }: { crianca: CriancaEmFoco }) {
                   nova={destaque === `meta-${m.id}`}
                   emFesta={festa === m.id}
                   aoAvancar={() => subirUmPasso(m)}
+                  aoEditar={() => setEditando(m)}
                   aoPausar={() =>
                     m.status === 'Pausada' ? retomar(m) : setPausando(m)
                   }
@@ -245,6 +248,12 @@ function MetasDaCrianca({ crianca }: { crianca: CriancaEmFoco }) {
         <NovaMeta
           crianca={crianca.id}
           aoFechar={() => setCriando(false)}
+        />
+      )}
+      {editando && (
+        <EditarMeta
+          meta={editando}
+          aoFechar={() => setEditando(null)}
         />
       )}
       {pausando && (

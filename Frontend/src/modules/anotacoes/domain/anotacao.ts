@@ -18,19 +18,40 @@ export interface Anotacao extends Autoria {
   titulo: string
   texto: string[]
   temas: Tema[]
+  /** Só quem escreveu muda a anotação. */
+  podeEditar: boolean
 }
 
 /** Uma palavra solta não ajuda quem lê depois. */
 export const MINIMO_DE_LETRAS = 10
 
-export interface NovaAnotacao {
+export const MAXIMO_DE_LETRAS = 2000
+
+/** O que a pessoa escreve ao criar ou editar uma anotação. */
+export interface ConteudoDaAnotacao {
+  titulo: string
+  conteudo: string
+  visibilidade: Visibilidade
+}
+
+/** Quem já leu precisa saber por que o texto mudou. */
+export interface EdicaoDeAnotacao extends ConteudoDaAnotacao {
+  /** Só nas anotações que já eram compartilhadas. */
+  motivo?: string
+}
+
+/** O que já foi lido pela família e pela equipe não some. */
+export const podeApagar = ({
+  podeEditar,
+  visibilidade,
+}: Pick<Anotacao, 'podeEditar' | 'visibilidade'>) =>
+  podeEditar && visibilidade === 'Privada'
+
+export interface NovaAnotacao extends ConteudoDaAnotacao {
   /** Id da criança. */
   crianca: string
   /** Sessão em que a anotação foi feita. */
   sessao?: string
-  titulo: string
-  conteudo: string
-  visibilidade: Visibilidade
 }
 
 /** Anotação como a família recebe: só existe quando foi compartilhada. */

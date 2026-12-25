@@ -9,6 +9,8 @@ import { diaEHora, quandoFoi } from '~/shared/lib/datas'
 import type {
   Anotacao,
   AnotacaoCompartilhada,
+  ConteudoDaAnotacao,
+  EdicaoDeAnotacao,
   Leitor,
   NovaAnotacao,
   Tema,
@@ -26,6 +28,7 @@ interface AnotacaoDaApi {
   temas: string[]
   visibilidade: 'PRIVADA' | 'COMPARTILHADA'
   criadaEm: string
+  podeEditar: boolean
 }
 
 interface MembroDaApi {
@@ -35,6 +38,18 @@ interface MembroDaApi {
   profissao: string | null
   fotoUrl: string | null
 }
+
+const caminhoDe = (id: string) => `/anotacoes/${encodeURIComponent(id)}`
+
+const paraConteudo = ({
+  titulo,
+  conteudo,
+  visibilidade,
+}: ConteudoDaAnotacao) => ({
+  titulo,
+  conteudo,
+  visibilidade: visibilidade === 'Privada' ? 'PRIVADA' : 'COMPARTILHADA',
+})
 
 const MAXIMO = 100
 const NO_PAINEL = 3
@@ -119,14 +134,23 @@ export class AnotacoesHttp
     })
   }
 
-  criar({ crianca, sessao, titulo, conteudo, visibilidade }: NovaAnotacao) {
+  criar({ crianca, sessao, ...conteudo }: NovaAnotacao) {
     return this.api.alterar<{ id: string }>('POST', '/anotacoes', {
       criancaId: crianca,
       sessaoId: sessao,
-      titulo,
-      conteudo,
-      visibilidade: visibilidade === 'Privada' ? 'PRIVADA' : 'COMPARTILHADA',
+      ...paraConteudo(conteudo),
     })
+  }
+
+  async editar(id: string, { motivo, ...conteudo }: EdicaoDeAnotacao) {
+    await this.api.alterar('PATCH', caminhoDe(id), {
+      ...paraConteudo(conteudo),
+      motivo,
+    })
+  }
+
+  async apagar(id: string) {
+    await this.api.alterar('DELETE', caminhoDe(id))
   }
 
   private daEquipe(dados: AnotacaoDaApi): Anotacao {
@@ -136,6 +160,7 @@ export class AnotacoesHttp
       quando: `${dia}  •  ${hora}`,
       visibilidade:
         dados.visibilidade === 'PRIVADA' ? 'Privada' : 'Compartilhada',
+      podeEditar: dados.podeEditar,
     }
   }
 }

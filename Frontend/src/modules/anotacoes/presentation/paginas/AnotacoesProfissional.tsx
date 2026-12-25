@@ -16,9 +16,10 @@ import { contem } from '~/shared/lib/texto'
 import { comTransicao } from '~/shared/lib/transicao'
 import { Avatar, Botao, Cartao, EstadoVazio } from '~/shared/ui'
 import { useAnotacoes } from '../../application/useAnotacoes'
-import type { Visibilidade } from '../../domain/anotacao'
+import type { Anotacao, Visibilidade } from '../../domain/anotacao'
 import { BoasPraticas } from '../componentes/BoasPraticas'
 import { CartaoDeAnotacao } from '../componentes/CartaoDeAnotacao'
+import { EditarAnotacao } from '../componentes/EditarAnotacao'
 import { FiltrosDeAnotacoes } from '../componentes/FiltrosDeAnotacoes'
 import { NovaAnotacao } from '../componentes/NovaAnotacao'
 
@@ -39,6 +40,7 @@ function AnotacoesDaCrianca({ crianca }: { crianca: CriancaEmFoco }) {
   const [filtro, setFiltro] = useState<Visibilidade | null>(null)
   const [busca, setBusca] = useState('')
   const [criando, setCriando] = useState(false)
+  const [editando, setEditando] = useState<Anotacao | null>(null)
   const [aberta, setAberta] = useState<string | null>(null)
   const [fixadas, setFixadas] = useState<string[]>([])
 
@@ -122,6 +124,7 @@ function AnotacoesDaCrianca({ crianca }: { crianca: CriancaEmFoco }) {
                     nova={destaque === `anotacao-${a.id}`}
                     fixada={fixadas.includes(a.id)}
                     inteira={aberta === a.id}
+                    aoEditar={() => setEditando(a)}
                     aoFixar={() => alternarFixada(a.id)}
                     aoAlternar={() =>
                       setAberta((v) => (v === a.id ? null : a.id))
@@ -173,6 +176,13 @@ function AnotacoesDaCrianca({ crianca }: { crianca: CriancaEmFoco }) {
           </div>
         </div>
       </div>
+      {editando && (
+        <EditarAnotacao
+          crianca={crianca.id}
+          anotacao={editando}
+          aoFechar={() => setEditando(null)}
+        />
+      )}
       {criando && (
         <NovaAnotacao
           crianca={crianca}

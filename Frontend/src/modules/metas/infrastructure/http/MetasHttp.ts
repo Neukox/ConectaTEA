@@ -8,6 +8,7 @@ import {
 import {
   areaDoTema,
   proximosPrazos,
+  type ConteudoDaMeta,
   type Meta,
   type NovaMeta,
   type Situacao,
@@ -34,6 +35,13 @@ interface ContagemDaApi {
   pausadas: number
   concluidas: number
 }
+
+const paraConteudo = ({ titulo, texto, tema, prazo }: ConteudoDaMeta) => ({
+  titulo,
+  descricao: texto,
+  categoria: categoriaDe(tema),
+  dataFim: prazo,
+})
 
 const statusDe: Record<StatusDaApi, StatusMeta> = {
   EM_ANDAMENTO: 'Em andamento',
@@ -84,17 +92,22 @@ export class MetasHttp implements RepositorioDeMetas {
     }
   }
 
-  async criar({ crianca, titulo, texto, tema, prazo }: NovaMeta) {
+  async criar({ crianca, ...conteudo }: NovaMeta) {
     return paraMeta(
       await this.api.alterar<MetaDaApi>('POST', '/metas', {
         criancaId: crianca,
-        titulo,
-        descricao: texto,
-        categoria: categoriaDe(tema),
+        ...paraConteudo(conteudo),
         prioridade: 'MEDIA',
         dataInicio: this.relogio.hoje(),
-        dataFim: prazo,
       }),
+    )
+  }
+
+  async editar(id: string, conteudo: ConteudoDaMeta) {
+    await this.api.alterar(
+      'PATCH',
+      `/metas/${encodeURIComponent(id)}`,
+      paraConteudo(conteudo),
     )
   }
 

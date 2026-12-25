@@ -1,4 +1,12 @@
-import { Activity, CalendarDays, Cog, Pause, Play, Plus } from 'lucide-react'
+import {
+  Activity,
+  CalendarDays,
+  Cog,
+  Pause,
+  Pencil,
+  Play,
+  Plus,
+} from 'lucide-react'
 import type { Tema } from '~/shared/domain/tema'
 import { cx } from '~/shared/lib/cx'
 import { diaResumido } from '~/shared/lib/datas'
@@ -14,6 +22,9 @@ const estiloStatus = {
   Pausada: { tom: 'roxo', barra: 'bg-[#a673f2]' },
   Concluída: { tom: 'azul', barra: 'bg-[#1767f5]' },
 } as const
+
+const botaoDoCanto =
+  'rd-12 border-line text-primary hover:border-primary grid size-43 place-items-center border bg-white transition-colors'
 
 const iconeDaArea: Record<Tema, Icone> = {
   comunicacao: Cog,
@@ -50,6 +61,7 @@ export function ItemDeMeta({
   emFesta,
   aoAvancar,
   aoPausar,
+  aoEditar,
 }: {
   meta: Meta
   posicao: number
@@ -59,8 +71,10 @@ export function ItemDeMeta({
   emFesta: boolean
   aoAvancar: () => void
   aoPausar: () => void
+  aoEditar: () => void
 }) {
   const pequena = useTelaPequena()
+  const pausada = meta.status === 'Pausada'
   const { tom, barra } = estiloStatus[meta.status]
   const IconeArea = iconeDaArea[meta.tema]
   const prazo = diaResumido(meta.prazo)
@@ -88,7 +102,7 @@ export function ItemDeMeta({
         <p className='fs-15 lg:fs-16.25 mt-2 pr-44 leading-20 max-lg:line-clamp-2 lg:mt-3 lg:pr-0 lg:leading-21'>
           <Linhas>{meta.texto}</Linhas>
         </p>
-        {meta.status === 'Pausada' && meta.motivoDaPausa && (
+        {pausada && meta.motivoDaPausa && (
           <p className='fs-15 text-purple-strong mt-3 leading-20'>
             Motivo da pausa: {meta.motivoDaPausa}
           </p>
@@ -147,26 +161,43 @@ export function ItemDeMeta({
           className='h-13 lg:ml-4 lg:w-291'
         />
       </div>
-      <button
-        type='button'
-        aria-label={`${meta.status === 'Pausada' ? 'Retomar' : 'Pausar'} ${meta.titulo}`}
-        title={meta.status === 'Pausada' ? 'Retomar meta' : 'Pausar meta'}
-        hidden={!meta.podeEditar || meta.status === 'Concluída'}
-        onClick={aoPausar}
-        className='rd-12 border-line text-primary hover:border-primary absolute top-10 right-10 grid size-43 place-items-center border bg-white transition-colors lg:top-12 lg:right-14'
-      >
-        {meta.status === 'Pausada' ? (
-          <Play
-            aria-hidden='true'
-            className='size-20 fill-current'
-          />
-        ) : (
-          <Pause
-            aria-hidden='true'
-            className='size-20 fill-current stroke-none'
-          />
-        )}
-      </button>
+      {meta.podeEditar && (
+        <div className='absolute top-10 right-10 grid gap-8 lg:top-12 lg:right-14'>
+          {meta.status !== 'Concluída' && (
+            <button
+              type='button'
+              aria-label={`${pausada ? 'Retomar' : 'Pausar'} ${meta.titulo}`}
+              title={pausada ? 'Retomar meta' : 'Pausar meta'}
+              onClick={aoPausar}
+              className={botaoDoCanto}
+            >
+              {pausada ? (
+                <Play
+                  aria-hidden='true'
+                  className='size-20 fill-current'
+                />
+              ) : (
+                <Pause
+                  aria-hidden='true'
+                  className='size-20 fill-current stroke-none'
+                />
+              )}
+            </button>
+          )}
+          <button
+            type='button'
+            aria-label={`Editar ${meta.titulo}`}
+            title='Editar meta'
+            onClick={aoEditar}
+            className={botaoDoCanto}
+          >
+            <Pencil
+              aria-hidden='true'
+              className='size-19'
+            />
+          </button>
+        </div>
+      )}
     </li>
   )
 }
