@@ -46,3 +46,12 @@ export interface PedidoDaApi {
     fotoUrl: string | null
   }
 }
+
+export interface PedidoFeitoDaApi {
+  id: string
+  criancaPrimeiroNome: string
+  papel: PapelDaApi
+  status: 'PENDENTE' | 'APROVADA' | 'RECUSADA'
+  criadaEm: string
+  decididaEm: string | null
+}

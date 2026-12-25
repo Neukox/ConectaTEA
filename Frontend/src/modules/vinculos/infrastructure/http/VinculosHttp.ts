@@ -6,6 +6,7 @@ import type {
   Aceite,
   Convite,
   PapelNoCirculo,
+  PedidoFeito,
   ResultadoDoVinculo,
 } from '../../domain/convite'
 import type {
@@ -18,6 +19,7 @@ import type {
   ConviteEmitidoDaApi,
   PapelDaApi,
   PedidoDaApi,
+  PedidoFeitoDaApi,
 } from './contrato'
 
 const papelDe: Record<PapelDaApi, PapelNoCirculo> = {
@@ -31,7 +33,14 @@ const papelDaApi: Record<PapelNoCirculo, PapelDaApi> = {
   profissional: 'PROFISSIONAL',
 }
 
-const ultimoDia = (instante: string) => paraBr(diaEHora(instante).dia)
+const situacaoDe: Record<PedidoFeitoDaApi['status'], PedidoFeito['situacao']> =
+  {
+    PENDENTE: 'aguardando',
+    APROVADA: 'aprovado',
+    RECUSADA: 'recusado',
+  }
+
+const diaDe = (instante: string) => paraBr(diaEHora(instante).dia)
 
 const fotoDe = (
   api: ClienteHttp,
@@ -86,6 +95,19 @@ export class VinculosHttp implements ServicoDeVinculos {
     })
     return situacao === 'VINCULADO' ? 'vinculado' : 'aguardando'
   }
+
+  async listarPedidosFeitos(): Promise<PedidoFeito[]> {
+    const pedidos = await this.api.ler<PedidoFeitoDaApi[]>(
+      '/vinculos/solicitacoes',
+    )
+    return pedidos.map((pedido) => ({
+      id: pedido.id,
+      crianca: pedido.criancaPrimeiroNome,
+      papel: papelDe[pedido.papel],
+      situacao: situacaoDe[pedido.status],
+      dia: diaDe(pedido.decididaEm ?? pedido.criadaEm),
+    }))
+  }
 }
 
 const circuloDe = (crianca: string) =>
@@ -125,7 +147,7 @@ export class CirculosHttp implements RepositorioDeCirculos {
           id,
           papel: papelDe[papel],
           email: email ?? '',
-          ate: ultimoDia(expiraEm),
+          ate: diaDe(expiraEm),
         })),
       pedidos: pedidos.map(({ id, papel, parentesco, solicitante }) => ({
         id,
@@ -144,7 +166,7 @@ export class CirculosHttp implements RepositorioDeCirculos {
       papel: papelDaApi[papel],
       ...(email && { email }),
     })
-    return { codigo, ate: ultimoDia(expiraEm) }
+    return { codigo, ate: diaDe(expiraEm) }
   }
 
   cancelarConvite(crianca: string, convite: string) {

@@ -34,6 +34,10 @@ export class VinculosDemo implements ServicoDeVinculos {
   async aceitar(): Promise<ResultadoDoVinculo> {
     return 'vinculado'
   }
+
+  async listarPedidosFeitos() {
+    return []
+  }
 }
 
 const semAcoes = { podeRemover: false, podeReceberGestao: false }
