@@ -21,7 +21,7 @@ O app abre em `http://localhost:5173`, em modo de demonstração: qualquer e-mai
 2. Aqui, copie `.env.example` para `.env` e rode `npm run dev` de novo.
 3. Use sempre `http://localhost:5173`, e não `127.0.0.1`: a API só aceita o endereço que estiver em `CORS_ORIGINS`.
 
-Todos os módulos usam a API quando ela está configurada; sem `VITE_API_URL`, o app inteiro roda com dados de demonstração. Ainda avisam que chegam na próxima etapa: as duas etapas, os dispositivos, o plano e a escolha de notificações.
+Todos os módulos usam a API quando ela está configurada; sem `VITE_API_URL`, o app inteiro roda com dados de demonstração. Ainda avisam que chegam na próxima etapa: as duas etapas, os dispositivos e o plano.
 
 A câmera que lê o QR Code do convite só abre em `https` ou em `localhost`, por regra dos navegadores.
 

@@ -1,3 +1,5 @@
+export { portaDaEscolhaDeAvisos } from './application/useAvisosAceitos'
 export { portaDaConta } from './application/useConta'
+export type { EscolhaDeAvisos } from './domain/avisos'
 export type { ServicoDaConta } from './domain/ServicoDaConta'
 export { rotasDeConfiguracoes } from './rotas'

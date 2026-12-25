@@ -135,3 +135,17 @@ describe('Busca do topo', () => {
     expect(screen.getByText('Nada encontrado para “xyzw”.')).toBeInTheDocument()
   })
 })
+
+describe('Escolher notificações', () => {
+  it('a família desliga um assunto e a escolha fica guardada', async () => {
+    await abrir(rotas.resp.configuracoes)
+    const chave = () =>
+      screen.getByRole('switch', { name: 'Metas e progresso' })
+    expect(chave()).toBeChecked()
+    await agir(() => fireEvent.click(chave()))
+    expect(chave()).not.toBeChecked()
+    expect(
+      screen.getByRole('switch', { name: 'Sessões e atendimentos' }),
+    ).toBeChecked()
+  })
+})

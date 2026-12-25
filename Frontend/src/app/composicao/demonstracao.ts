@@ -31,7 +31,8 @@ import { portaDeNotificacoes } from '~/modules/notificacoes'
 import { criarCaixasDemo } from '~/modules/notificacoes/infrastructure/demo/CaixaDemo'
 import { portaDoPainel } from '~/modules/painel'
 import { PainelDemo } from '~/modules/painel/infrastructure/demo/PainelDemo'
-import { portaDaConta } from '~/modules/configuracoes'
+import { portaDaConta, portaDaEscolhaDeAvisos } from '~/modules/configuracoes'
+import { AvisosDemo } from '~/modules/configuracoes/infrastructure/demo/AvisosDemo'
 import { ContaDemo } from '~/modules/configuracoes/infrastructure/demo/ContaDemo'
 import {
   portaDeLinks,
@@ -113,6 +114,7 @@ export function dependenciasDeDemonstracao(): Ligacao[] {
     ligar(portaDaBusca, new BuscaDemo(fontes)),
     ligar(portaDoDiretorio, fontes.profissionais),
     ligar(portaDasConexoes, new ConexoesDemo()),
+    ligar(portaDaEscolhaDeAvisos, new AvisosDemo()),
     ligar(portaDaConta, new ContaDemo()),
     ligar(portaDoPainel, new PainelDemo()),
   ]

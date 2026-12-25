@@ -8,7 +8,8 @@ import {
 } from '~/modules/anotacoes/infrastructure/http/AnotacoesHttp'
 import { portaDeNotificacoes } from '~/modules/notificacoes'
 import { criarCaixasHttp } from '~/modules/notificacoes/infrastructure/http/CaixasHttp'
-import { portaDaConta } from '~/modules/configuracoes'
+import { portaDaConta, portaDaEscolhaDeAvisos } from '~/modules/configuracoes'
+import { AvisosHttp } from '~/modules/configuracoes/infrastructure/http/AvisosHttp'
 import { ContaHttp } from '~/modules/configuracoes/infrastructure/http/ContaHttp'
 import { portaDoPainel } from '~/modules/painel'
 import { PainelHttp } from '~/modules/painel/infrastructure/http/PainelHttp'
@@ -101,6 +102,7 @@ function dependenciasDaApi(endereco: string): Ligacao[] {
     ligar(portaDaBusca, new BuscaHttp(api, relogio)),
     ligar(portaDoDiretorio, new DiretorioHttp(api)),
     ligar(portaDasConexoes, new ConexoesHttp(api)),
+    ligar(portaDaEscolhaDeAvisos, new AvisosHttp(api)),
     ligar(portaDaConta, new ContaHttp(api)),
     ligar(portaDoPainel, new PainelHttp(api, relogio)),
     ligar(portaDoArquivo, new ArquivoHttp(api, relogio)),

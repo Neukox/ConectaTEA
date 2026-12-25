@@ -7,6 +7,7 @@ import { CabecalhoPagina, TituloCartao } from '~/shared/layout/Pagina'
 import { useTitulo } from '~/shared/lib/useTitulo'
 import { Botao, Cartao, Selo } from '~/shared/ui'
 import { ConfortoDeUso } from '~/shared/ui/ConfortoDeUso'
+import { EscolherAvisos } from '../componentes/EscolherAvisos'
 
 export function ConfiguracoesResponsavel() {
   useTitulo('Configurações')
@@ -16,16 +17,22 @@ export function ConfiguracoesResponsavel() {
       perfil='responsavel'
       capi={
         <CapiResponsavel
-          linhas={['Aqui você escolhe', 'como quer usar', 'o ConectaTEA.']}
+          linhas={[
+            'Aqui você escolhe',
+            'o que quer receber',
+            'e deixa o ConectaTEA',
+            'do seu jeito.',
+          ]}
         />
       }
     >
       <div className='grid gap-14 lg:pr-20 lg:pl-18'>
         <CabecalhoPagina
           titulo='Configurações'
-          subtitulo='Cuide da sua senha e deixe o ConectaTEA do seu jeito.'
+          subtitulo='Escolha seus avisos, cuide da senha e ajuste a leitura.'
           className='lg:h-105 lg:pl-18'
         />
+        <EscolherAvisos />
         <Cartao className='animate-surgir px-18 py-12'>
           <TituloCartao
             className='gap-17'
