@@ -18,6 +18,8 @@ import { AbasMoveis } from '~/shared/ui/AbasMoveis'
 import { ConfortoDeUso } from '~/shared/ui/ConfortoDeUso'
 import { TargetIcon } from '~/shared/ui/icones'
 import { useAbas } from '~/shared/ui/useAbas'
+import { useEmBreve } from '~/shared/ui/useEmBreve'
+import { useConta } from '../../application/useConta'
 import { Conta } from '../componentes/Conta'
 import { PerfilProfissional } from '../componentes/PerfilProfissional'
 import { PrecisaDeAjuda } from '../componentes/PrecisaDeAjuda'
@@ -72,6 +74,8 @@ export function ConfiguracoesProfissional() {
   const abas = useAbas<'perfil' | 'seguranca' | 'preferencias' | 'avisos'>(
     'perfil',
   )
+  const { demonstracao } = useConta()
+  const emBreve = useEmBreve()
   const [avisos, setAvisos] = useState<Record<string, boolean>>(
     Object.fromEntries(preferenciasDeAviso.map((p) => [p.id, true])),
   )
@@ -97,7 +101,11 @@ export function ConfiguracoesProfissional() {
       <Interruptor
         rotulo={p.titulo}
         ligado={avisos[p.id] ?? false}
-        aoMudar={(v) => setAvisos((a) => ({ ...a, [p.id]: v }))}
+        aoMudar={(v) =>
+          demonstracao
+            ? setAvisos((a) => ({ ...a, [p.id]: v }))
+            : emBreve('Escolher as notificações')()
+        }
         className='h-24 w-44'
       />
     </li>

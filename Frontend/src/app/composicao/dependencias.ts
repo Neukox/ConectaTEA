@@ -8,6 +8,8 @@ import {
 } from '~/modules/anotacoes/infrastructure/http/AnotacoesHttp'
 import { portaDeNotificacoes } from '~/modules/notificacoes'
 import { criarCaixasHttp } from '~/modules/notificacoes/infrastructure/http/CaixasHttp'
+import { portaDaConta } from '~/modules/configuracoes'
+import { ContaHttp } from '~/modules/configuracoes/infrastructure/http/ContaHttp'
 import { portaDoPainel } from '~/modules/painel'
 import { PainelHttp } from '~/modules/painel/infrastructure/http/PainelHttp'
 import {
@@ -87,6 +89,7 @@ function dependenciasDaApi(endereco: string): Ligacao[] {
     ligar(portaDeVinculos, new VinculosHttp(api)),
     ligar(portaDeSessoes, new SessoesHttp(api, relogio)),
     ligar(portaDoLeitorDePassaporte, new LeitorHttp(api)),
+    ligar(portaDaConta, new ContaHttp(api)),
     ligar(portaDoPainel, new PainelHttp(api, relogio)),
     ligar(portaDoCadastro, new CadastroHttp(api)),
   ]

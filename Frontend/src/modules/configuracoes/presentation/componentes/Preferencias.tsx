@@ -2,6 +2,7 @@ import { CalendarDays, Clock, Globe, Settings, Sun } from 'lucide-react'
 import { TituloCartao } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
 import { Cartao, Seletor, Selo, type Icone } from '~/shared/ui'
+import { useConta } from '../../application/useConta'
 
 const preferencias: Array<{ rotulo: string; icone: Icone; opcoes: string[] }> =
   [
@@ -25,6 +26,8 @@ const preferencias: Array<{ rotulo: string; icone: Icone; opcoes: string[] }> =
 
 /** Idioma, fuso, data e tema. */
 export function Preferencias({ className }: { className?: string }) {
+  // Fora da demonstração, só a opção em uso: as outras ainda não mudam nada.
+  const { demonstracao } = useConta()
   return (
     <Cartao
       className={cx(
@@ -72,7 +75,7 @@ export function Preferencias({ className }: { className?: string }) {
                   i === 2 ? 'fs-13.75 !pr-26 tracking-[-0.03em]' : 'fs-14.25',
                 )}
               >
-                {p.opcoes.map((o) => (
+                {(demonstracao ? p.opcoes : p.opcoes.slice(0, 1)).map((o) => (
                   <option key={o}>{o}</option>
                 ))}
               </Seletor>

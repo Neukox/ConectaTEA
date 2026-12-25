@@ -87,6 +87,10 @@ export class AcessoHttp implements ServicoDeAcesso {
     }
   }
 
+  async trocarSenha(senhaAtual: string, novaSenha: string) {
+    await this.api.alterar('PUT', '/auth/password', { senhaAtual, novaSenha })
+  }
+
   async pedirNovaSenha(email: string) {
     await this.api.alterar('POST', '/auth/password/forgot', { email })
   }

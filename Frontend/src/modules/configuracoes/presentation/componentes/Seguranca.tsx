@@ -1,9 +1,11 @@
 import { Lock, MonitorSmartphone, ShieldCheck } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
+import { AlterarSenha } from '~/modules/autenticacao'
 import { TituloCartao } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
 import { Botao, Cartao, Interruptor, Selo, type Icone } from '~/shared/ui'
 import { useEmBreve } from '~/shared/ui/useEmBreve'
+import { useConta } from '../../application/useConta'
 
 function LinhaSeguranca({
   icone,
@@ -36,7 +38,10 @@ function LinhaSeguranca({
 /** Senha, duas etapas e dispositivos. */
 export function Seguranca({ className }: { className?: string }) {
   const emBreve = useEmBreve()
-  const [duasEtapas, setDuasEtapas] = useState(true)
+  const { demonstracao } = useConta()
+  // Fora da demonstração nada finge estar ligado: as duas etapas ainda não existem.
+  const [duasEtapas, setDuasEtapas] = useState(demonstracao)
+  const [trocandoSenha, setTrocandoSenha] = useState(false)
   return (
     <Cartao
       className={cx(
@@ -66,7 +71,7 @@ export function Seguranca({ className }: { className?: string }) {
           <Botao
             variante='suave'
             className='fs-14.25 rd-9 h-37 w-118 border border-[#cfe1fc] bg-[#f0f6ff]'
-            onClick={emBreve('Alterar senha')}
+            onClick={() => setTrocandoSenha(true)}
           >
             Alterar senha
           </Botao>
@@ -79,7 +84,11 @@ export function Seguranca({ className }: { className?: string }) {
           <Interruptor
             rotulo='Autenticação em duas etapas'
             ligado={duasEtapas}
-            aoMudar={setDuasEtapas}
+            aoMudar={
+              demonstracao
+                ? setDuasEtapas
+                : emBreve('Autenticação em duas etapas')
+            }
             className='h-28 w-51'
           />
         </LinhaSeguranca>
@@ -97,6 +106,9 @@ export function Seguranca({ className }: { className?: string }) {
           </Botao>
         </LinhaSeguranca>
       </ul>
+      {trocandoSenha && (
+        <AlterarSenha aoFechar={() => setTrocandoSenha(false)} />
+      )}
     </Cartao>
   )
 }

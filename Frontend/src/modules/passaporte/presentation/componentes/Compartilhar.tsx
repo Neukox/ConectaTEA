@@ -71,7 +71,7 @@ export function Compartilhar({
           </Botao>
         }
       >
-        <div className='grid justify-items-center gap-14 py-8 text-center'>
+        <div className='grid grid-cols-1 justify-items-center gap-14 py-8 text-center'>
           <span className='animate-confirmar grid size-70 place-items-center rounded-full bg-[#0b8a7f] text-white'>
             <Check
               aria-hidden='true'

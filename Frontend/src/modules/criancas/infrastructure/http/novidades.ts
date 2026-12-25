@@ -97,14 +97,14 @@ export const novidadesDaFamilia = (
   sessoes: sessoes.map((sessao) => {
     const { dia, hora } = diaEHora(sessao.inicio)
     const { semana, numero, mes } = folhinha(dia)
-    const { nome, area, foto } = autoriaDe(sessao.profissional, api)
+    const { nome, foto } = autoriaDe(sessao.profissional, api)
     const online = sessao.modalidade === 'ONLINE'
     return {
       id: sessao.id,
       dia: [semana, numero],
       mes,
       horario: `${hora} – ${somarMinutos(hora, sessao.duracao)}`,
-      area,
+      area: nomeDoTipo[sessao.tipo],
       nome,
       foto,
       local: sessao.local ?? (online ? 'Online' : 'Presencial'),

@@ -31,6 +31,8 @@ export class AcessoDemo implements ServicoDeAcesso {
     return perfil
   }
 
+  async trocarSenha() {}
+
   async pedirNovaSenha() {}
 
   async definirNovaSenha() {}

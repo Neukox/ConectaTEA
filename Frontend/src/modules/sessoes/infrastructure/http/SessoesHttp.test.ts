@@ -52,8 +52,8 @@ describe('SessoesHttp', () => {
   it('diz a situação pelo relógio e deixa as encerradas por último', async () => {
     const { sessoes } = montar({
       '/metas': [
-        { criancaId: '7', titulo: 'Pedir ajuda' },
-        { criancaId: '8', titulo: 'De outra criança' },
+        { crianca: { id: '7' }, titulo: 'Pedir ajuda' },
+        { crianca: { id: '8' }, titulo: 'De outra criança' },
       ],
       '/sessoes': [
         sessao('1', '08:00', { status: 'REALIZADA', objetivos: ['Rotina'] }),

@@ -54,6 +54,13 @@ export function useAcesso() {
   }
 }
 
+export function useTrocarSenha() {
+  const servico = usePorta(portaDeAcesso)
+  return useComando(CHAVE, ({ atual, nova }: { atual: string; nova: string }) =>
+    servico.trocarSenha(atual, nova),
+  )
+}
+
 /** O que depende de um link enviado por e-mail. */
 export function useLinksPorEmail() {
   const servico = usePorta(portaDeAcesso)

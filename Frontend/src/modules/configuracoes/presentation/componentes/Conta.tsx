@@ -4,16 +4,17 @@ import { cx } from '~/shared/lib/cx'
 import { Botao, Cartao, Selo, type Icone } from '~/shared/ui'
 import { BarsIcon } from '~/shared/ui/icones'
 import { useEmBreve } from '~/shared/ui/useEmBreve'
-
-const dadosDaConta: Array<[Icone, string, string]> = [
-  [CalendarDays, 'Membro desde', '20 de fevereiro de 2024'],
-  [UsersRound, 'Crianças acompanhadas', '8'],
-  [BarsIcon, 'Sessões realizadas', '124'],
-]
+import { useConta } from '../../application/useConta'
 
 /** Dados de acesso da conta. */
 export function Conta({ className }: { className?: string }) {
   const emBreve = useEmBreve()
+  const { conta } = useConta()
+  const dadosDaConta: Array<[Icone, string, string | undefined]> = [
+    [CalendarDays, 'Membro desde', conta.desde],
+    [UsersRound, 'Crianças acompanhadas', String(conta.criancas)],
+    [BarsIcon, 'Sessões realizadas', String(conta.sessoesRealizadas)],
+  ]
   return (
     <Cartao
       className={cx(
@@ -59,20 +60,22 @@ export function Conta({ className }: { className?: string }) {
         </Botao>
       </div>
       <dl className='mt-12 lg:pr-13 lg:pl-9'>
-        {dadosDaConta.map(([Icon, rotulo, valor]) => (
-          <div
-            key={rotulo}
-            className='fs-14.75 border-line flex h-47 items-center border-b last:border-0'
-          >
-            <Icon
-              aria-hidden='true'
-              className='size-23 text-[#454f9a]'
-              strokeWidth={2}
-            />
-            <dt className='ml-21'>{rotulo}</dt>
-            <dd className='ml-auto text-[#37418f]'>{valor}</dd>
-          </div>
-        ))}
+        {dadosDaConta
+          .filter(([, , valor]) => valor)
+          .map(([Icon, rotulo, valor]) => (
+            <div
+              key={rotulo}
+              className='fs-14.75 border-line flex h-47 items-center border-b last:border-0'
+            >
+              <Icon
+                aria-hidden='true'
+                className='size-23 text-[#454f9a]'
+                strokeWidth={2}
+              />
+              <dt className='ml-21'>{rotulo}</dt>
+              <dd className='ml-auto text-[#37418f]'>{valor}</dd>
+            </div>
+          ))}
       </dl>
     </Cartao>
   )

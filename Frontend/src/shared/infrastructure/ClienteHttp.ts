@@ -67,11 +67,13 @@ export class ClienteHttp {
     const headers: Record<string, string> = {
       'X-XSRF-TOKEN': await this.obterCsrf(),
     }
-    if (corpo !== undefined) headers['Content-Type'] = 'application/json'
+    const arquivo = corpo instanceof Blob
+    if (corpo !== undefined)
+      headers['Content-Type'] = arquivo ? corpo.type : 'application/json'
     return this.pedir<T>(caminho, {
       method: metodo,
       headers,
-      body: JSON.stringify(corpo),
+      body: arquivo ? corpo : JSON.stringify(corpo),
     })
   }
 

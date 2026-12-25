@@ -28,7 +28,7 @@ import {
 
 interface MetaDaApi {
   titulo: string
-  criancaId: string
+  crianca: { id: string }
 }
 
 const tipoDe: Record<SessaoDaApi['tipo'], TipoSessao> = {
@@ -174,7 +174,7 @@ export class SessoesHttp implements RepositorioDeSessoes {
         sessao.status === 'REALIZADA'
           ? sessao.objetivos
           : metas
-              .filter(({ criancaId }) => criancaId === crianca.id)
+              .filter((meta) => meta.crianca.id === crianca.id)
               .slice(0, OBJETIVOS_SUGERIDOS)
               .map(({ titulo }) => titulo),
       podeEditar: sessao.podeEditar,
