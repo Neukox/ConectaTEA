@@ -1,0 +1,146 @@
+import { BookOpen, Cake, House, IdCard, Mars, Pencil } from 'lucide-react'
+import { cx } from '~/shared/lib/cx'
+import {
+  Avatar,
+  Botao,
+  Cartao,
+  Etiqueta,
+  Selo,
+  type Icone,
+  type Tom,
+} from '~/shared/ui'
+import { useEmBreve } from '~/shared/ui/useEmBreve'
+import { anosPorExtenso } from '../../domain/crianca'
+import type { FichaDaEquipe } from '../../domain/ficha'
+
+const resumoDe = (
+  f: FichaDaEquipe,
+): Array<{
+  valor: string
+  rotulo: string
+  icone: Icone
+  tom: Tom
+  largura: string
+}> => [
+  {
+    valor: anosPorExtenso(f.anos),
+    rotulo: 'Idade',
+    icone: Cake,
+    tom: 'azul',
+    largura: 'lg:w-135',
+  },
+  {
+    valor: f.genero,
+    rotulo: 'Gênero',
+    icone: Mars,
+    tom: 'azul',
+    largura: 'lg:w-155',
+  },
+  {
+    valor: f.serie,
+    rotulo: 'Escolaridade',
+    icone: BookOpen,
+    tom: 'ambar',
+    largura: 'lg:w-169',
+  },
+  {
+    valor: f.cidade,
+    rotulo: 'Localização',
+    icone: House,
+    tom: 'roxo',
+    largura: '',
+  },
+]
+
+export function ResumoDaCrianca({
+  ficha,
+  aoAbrirPassaporte,
+}: {
+  ficha: FichaDaEquipe
+  aoAbrirPassaporte: () => void
+}) {
+  const emBreve = useEmBreve()
+  return (
+    <Cartao
+      aria-label='Resumo da criança'
+      className='animate-surgir relative flex items-center gap-x-14 gap-y-10 p-14 lg:h-154 lg:gap-0 lg:pt-0 lg:pb-3 lg:pl-17'
+    >
+      <Avatar
+        src={ficha.foto}
+        className='size-72 lg:size-124'
+      />
+      <div className='lg:ml-26'>
+        <h1 className='fs-22 lg:fs-30.5 leading-27 lg:leading-37'>
+          {ficha.nome}
+        </h1>
+        <p className='fs-15.5 lg:fs-17.75 leading-22 lg:leading-27'>
+          {anosPorExtenso(ficha.anos)}&nbsp; • &nbsp;{ficha.nascimento}
+        </p>
+        <div className='fs-14 lg:fs-15.25 mt-5 flex flex-wrap gap-6 lg:mt-13 lg:gap-12'>
+          <Etiqueta
+            tom='azul'
+            className='h-28 px-11 lg:h-34 lg:px-16'
+          >
+            {ficha.diagnostico}
+          </Etiqueta>
+          <Etiqueta
+            tom='teal'
+            className='h-28 px-11 lg:h-34 lg:px-15'
+          >
+            {ficha.status}
+          </Etiqueta>
+          <Etiqueta
+            tom='roxo'
+            className='h-34 px-16 max-lg:hidden'
+          >
+            {ficha.escola}
+          </Etiqueta>
+        </div>
+      </div>
+      <ul className='lg:border-line hidden lg:absolute lg:top-29 lg:left-611 lg:flex lg:h-101 lg:flex-nowrap lg:items-end lg:border-l lg:pb-11 lg:pl-20'>
+        {resumoDe(ficha).map((r) => (
+          <li
+            key={r.rotulo}
+            className={cx('flex min-w-150 lg:min-w-0', r.largura)}
+          >
+            <Selo
+              tom={r.tom}
+              icone={r.icone}
+              className='mt-1 size-43'
+              strokeWidth={2}
+            />
+            <div className='ml-12 flex flex-col'>
+              <span className='fs-14.5 order-2 leading-21'>{r.rotulo}</span>
+              <span className='fs-15.75 text-navy leading-23 font-semibold whitespace-nowrap'>
+                {r.valor}
+              </span>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <Botao
+        variante='suave'
+        className='fs-15.5 rd-12 h-39 w-150 gap-13 max-lg:hidden lg:absolute lg:top-18 lg:right-18'
+        onClick={emBreve('Editar perfil')}
+      >
+        <Pencil
+          aria-hidden='true'
+          className='size-18'
+        />
+        Editar perfil
+      </Botao>
+      <Botao
+        variante='suave'
+        aria-label='Ler o passaporte do Lucas'
+        className='fs-15.5 rd-12 ml-auto h-44 shrink-0 gap-10 px-14 max-sm:w-44 max-sm:px-0 lg:absolute lg:top-18 lg:right-178 lg:h-39 lg:w-140'
+        onClick={aoAbrirPassaporte}
+      >
+        <IdCard
+          aria-hidden='true'
+          className='size-20'
+        />
+        <span className='max-sm:hidden'>Passaporte</span>
+      </Botao>
+    </Cartao>
+  )
+}

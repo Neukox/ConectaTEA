@@ -1,0 +1,1 @@
+export { rotasDeSite } from './rotas'

@@ -1,0 +1,45 @@
+import { useComando, useConsulta } from '~/shared/application/consultas'
+import { criarPorta, usePorta } from '~/shared/application/portas'
+import type { NovaCrianca } from '../domain/crianca'
+import type {
+  RepositorioDeCriancas,
+  RepositorioDeCriancasDaFamilia,
+} from '../domain/RepositorioDeCriancas'
+
+export const portaDeCriancas = criarPorta<RepositorioDeCriancas>(
+  'RepositorioDeCriancas',
+)
+export const portaDeCriancasDaFamilia =
+  criarPorta<RepositorioDeCriancasDaFamilia>('RepositorioDeCriancasDaFamilia')
+
+const EQUIPE = ['criancas', 'equipe']
+const FAMILIA = ['criancas', 'familia']
+
+export function useCriancas() {
+  const repositorio = usePorta(portaDeCriancas)
+  return useConsulta([...EQUIPE, 'lista'], () => repositorio.listar())
+}
+
+export function useCadastrarCrianca() {
+  const repositorio = usePorta(portaDeCriancas)
+  return useComando(EQUIPE, (crianca: NovaCrianca) =>
+    repositorio.cadastrar(crianca),
+  )
+}
+
+export function useFichaDaEquipe(id: string) {
+  const repositorio = usePorta(portaDeCriancas)
+  return useConsulta([...EQUIPE, 'ficha', id], () => repositorio.obterFicha(id))
+}
+
+export function useMinhasCriancas() {
+  const repositorio = usePorta(portaDeCriancasDaFamilia)
+  return useConsulta([...FAMILIA, 'lista'], () => repositorio.listar())
+}
+
+export function useFichaDaFamilia(id: string) {
+  const repositorio = usePorta(portaDeCriancasDaFamilia)
+  return useConsulta([...FAMILIA, 'ficha', id], () =>
+    repositorio.obterFicha(id),
+  )
+}

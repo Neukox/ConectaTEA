@@ -1,0 +1,220 @@
+import { HousePlus, MessageCircleHeart, Plus } from 'lucide-react'
+import { useState } from 'react'
+import lucas from '~/assets/avatar/lucas-progresso.webp'
+import { AppShell } from '~/shared/layout/AppShell'
+import { CapiProfissional } from '~/shared/layout/CapiMenu'
+import { CabecalhoPagina, TituloCartao } from '~/shared/layout/Pagina'
+import { cx } from '~/shared/lib/cx'
+import { useDestaque } from '~/shared/lib/destaque'
+import { Avatar, Barra, Botao, Cartao, Etiqueta, Selo } from '~/shared/ui'
+import { Numero } from '~/shared/ui/Numero'
+import {
+  useMissaoAtual,
+  useMissoesAnteriores,
+} from '../../application/useMissoes'
+import { lerMissao } from '../../domain/leituras'
+import { contarRespostas, respostas } from '../../domain/missao'
+import { estiloDaResposta, ordem } from '../componentes/estilos'
+import { NovaMissao } from '../componentes/NovaMissao'
+import { Trilha } from '../componentes/Trilha'
+
+export function MissoesProfissional() {
+  const missao = useMissaoAtual()
+  const anteriores = useMissoesAnteriores()
+  const destaque = useDestaque()
+  const [criando, setCriando] = useState(false)
+  const contagem = contarRespostas(missao)
+
+  return (
+    <AppShell
+      perfil='profissional'
+      capi={
+        <CapiProfissional
+          icone='lampada'
+          linhas={[
+            'Prefira uma atividade',
+            'curta, que caiba na',
+            'rotina da família.',
+          ]}
+        />
+      }
+    >
+      <div className='lg:pr-32 lg:pl-23'>
+        <CabecalhoPagina
+          titulo='Missões em casa'
+          subtitulo='Leve o que foi treinado na sessão para a rotina da família.'
+          tituloClassName='fs-40'
+          subtituloClassName='fs-20.5'
+          className='lg:h-116 lg:pt-18 lg:pl-5'
+        />
+        <Botao
+          data-treino='nova-missao'
+          onClick={() => setCriando(true)}
+          className='fs-17 rd-15 shadow-lift h-52 gap-12 px-22 max-lg:fixed max-lg:right-16 max-lg:bottom-78 max-lg:z-10 lg:absolute lg:top-32 lg:right-116 lg:h-56'
+        >
+          <Plus
+            aria-hidden='true'
+            className='size-22'
+          />
+          Nova missão
+        </Botao>
+
+        <div className='grid grid-cols-1 gap-12 lg:grid-cols-[840fr_510fr] lg:gap-14'>
+          <Cartao
+            key={missao.id}
+            aria-labelledby='missao-ativa'
+            data-treino='missao-ativa'
+            className={cx(
+              'animate-surgir px-16 pt-16 pb-18 lg:px-26 lg:pt-22 lg:pb-26',
+              destaque === `missao-${missao.id}` && 'animate-novo',
+            )}
+          >
+            <div className='flex items-center gap-14'>
+              <Avatar
+                src={lucas}
+                className='size-58 lg:size-70'
+              />
+              <div className='min-w-0 flex-1'>
+                <p className='fs-14.5 text-teal-strong leading-20 font-semibold'>
+                  Lucas Silva, nesta semana
+                </p>
+                <h2
+                  id='missao-ativa'
+                  className='fs-21 lg:fs-25 leading-26 lg:leading-31'
+                >
+                  {missao.titulo}
+                </h2>
+              </div>
+            </div>
+            <p className='mt-12 flex flex-wrap items-center gap-x-12 gap-y-6'>
+              <Etiqueta
+                tom='azul'
+                className='fs-14.5 h-30 px-13'
+              >
+                {missao.meta}
+              </Etiqueta>
+              <span className='fs-15.5 leading-21'>{missao.quando}</span>
+            </p>
+            <Trilha
+              missao={missao}
+              className='mt-18 lg:mt-24'
+            />
+            <dl className='mt-18 grid grid-cols-3 gap-8 lg:mt-24 lg:gap-12'>
+              {ordem.map((r) => {
+                const { icone: Icon, suave } = estiloDaResposta[r]
+                return (
+                  <div
+                    key={r}
+                    className='rd-15 flex flex-col-reverse items-center bg-[#f4f8ff] px-6 py-10 text-center'
+                  >
+                    <dt className='fs-14.5 text-ink leading-19'>
+                      {respostas[r]}
+                    </dt>
+                    <dd
+                      className={cx(
+                        'fs-23 flex items-center gap-8 leading-30 font-bold',
+                        suave,
+                      )}
+                    >
+                      <Icon
+                        className='size-21'
+                        strokeWidth={2.6}
+                      />
+                      <Numero valor={contagem[r]} />
+                    </dd>
+                  </div>
+                )
+              })}
+            </dl>
+            <p className='fs-15.5 text-ink mt-14 leading-21 lg:mt-18'>
+              {lerMissao(missao, 'profissional')
+                .map((f) => f.texto)
+                .join(' ')}
+            </p>
+            <div className='rd-15 mt-14 flex items-start gap-12 bg-[#f6f1ff] px-15 py-12'>
+              <MessageCircleHeart
+                aria-hidden='true'
+                className='text-purple-strong mt-1 size-22 shrink-0'
+              />
+              <p className='fs-15.5 text-ink min-w-0 leading-21 break-words'>
+                {missao.recado ? (
+                  <>
+                    <strong className='text-navy font-semibold'>
+                      Mariana, mãe:
+                    </strong>{' '}
+                    {missao.recado}
+                  </>
+                ) : (
+                  'Se a família deixar um recado, ele aparece aqui.'
+                )}
+              </p>
+            </div>
+          </Cartao>
+
+          <div className='grid grid-cols-1 content-start gap-12 lg:gap-14'>
+            <Cartao className='atraso-1 animate-surgir px-16 pt-14 pb-16 lg:px-20'>
+              <TituloCartao
+                className='gap-12'
+                tituloClassName='fs-18.25'
+                selo={
+                  <Selo
+                    icone={HousePlus}
+                    tom='teal'
+                    className='size-42'
+                  />
+                }
+                titulo='O que a família vê'
+              />
+              <ol className='mt-12 grid gap-7'>
+                {missao.passos.map((p, i) => (
+                  <li
+                    key={p}
+                    className='rd-13 fs-15.5 text-ink flex items-center gap-11 bg-[#f2f7ff] px-12 py-9 leading-20'
+                  >
+                    <span
+                      aria-hidden='true'
+                      className='fs-14.5 text-primary-strong grid size-27 shrink-0 place-items-center rounded-full bg-[#dcebff] font-bold'
+                    >
+                      {i + 1}
+                    </span>
+                    {p}
+                  </li>
+                ))}
+              </ol>
+              <p className='fs-15 mt-12 leading-21'>{missao.porque}</p>
+            </Cartao>
+            <Cartao className='atraso-2 animate-surgir px-16 pt-14 pb-8 lg:px-20'>
+              <h2 className='fs-18.25 leading-24'>Semanas anteriores</h2>
+              <ul className='mt-6'>
+                {anteriores.map((a) => (
+                  <li
+                    key={`${a.titulo}-${a.semana}`}
+                    className='border-b border-[#eef3fc] py-11 last:border-0'
+                  >
+                    <p className='fs-15.75 text-navy leading-21 font-semibold'>
+                      {a.titulo}
+                    </p>
+                    <p className='fs-14.5 leading-20'>
+                      {a.semana} · conseguiu em {a.conseguiu} de {a.respondidos}{' '}
+                      registros
+                    </p>
+                    <Barra
+                      valor={
+                        a.respondidos
+                          ? Math.round((a.conseguiu / a.respondidos) * 100)
+                          : 0
+                      }
+                      rotulo={`${a.titulo}: registros em que conseguiu`}
+                      className='mt-7 h-8'
+                    />
+                  </li>
+                ))}
+              </ul>
+            </Cartao>
+          </div>
+        </div>
+      </div>
+      {criando && <NovaMissao aoFechar={() => setCriando(false)} />}
+    </AppShell>
+  )
+}

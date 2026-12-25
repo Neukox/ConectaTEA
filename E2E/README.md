@@ -6,6 +6,13 @@ Arquitetura exercitada:
 
 `Chromium/Playwright → React/Vite → Spring Boot/Spring Security → JPA → PostgreSQL`.
 
+## O que cada arquivo confere
+
+- `tests/conectatea.e2e.spec.js`: o fluxo principal da API Java, com permissões, vínculos e notificações. O navegador faz as chamadas com cookies, CORS e CSRF reais.
+- `tests/telas.e2e.spec.js`: as telas novas, que por enquanto usam dados de demonstração.
+
+Quando uma tela for ligada a uma API, o teste dela deve passar a conferir os dados reais.
+
 ## Execução local
 
 Com PostgreSQL, backend e frontend em execução:

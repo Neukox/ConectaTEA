@@ -1,0 +1,443 @@
+@import '@fontsource-variable/reddit-sans';
+@import 'tailwindcss';
+
+/*
+ * Escala do design
+ * ----------------
+ * As telas de referência foram desenhadas em 1672 px (1448 px nas de acesso).
+ * Aqui 1 unidade de espaçamento = 1 px do design (`p-20` = 20 px) e tudo é rem,
+ * então a proporção é preservada em qualquer largura de desktop.
+ */
+@theme {
+  --spacing: 0.0625rem;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 82rem;
+
+  --font-sans:
+    'Reddit Sans Variable', 'Reddit Sans', 'Nunito Sans', system-ui, sans-serif;
+
+  --color-navy: #060563;
+  --color-ink: #232a86;
+  --color-body: #5d66a6;
+  --color-muted: #6a73ae;
+  --color-primary: #0064ff;
+  --color-primary-strong: #0055e6;
+  --color-teal: #00b9ae;
+  --color-teal-strong: #007771;
+  --color-purple: #9a3df5;
+  --color-purple-strong: #7a25dd;
+  --color-amber: #ffa51f;
+  --color-amber-strong: #a85800;
+  --color-rose: #d9173f;
+  --color-line: #e3ecfb;
+  --color-line-strong: #cbdaf7;
+  --color-canvas: #f6fbff;
+
+  --shadow-card: 0 0.125rem 1rem rgb(92 148 226 / 0.07);
+  --shadow-lift: 0 0.625rem 1.75rem rgb(62 118 214 / 0.16);
+  --shadow-header: 0 0.25rem 1.25rem rgb(92 148 226 / 0.1);
+
+  --animate-surgir: surgir 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-crescer: crescer 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-subir: subir 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-tracar: tracar 1.1s ease-out both;
+  --animate-anel: anel 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fatia: fatia 0.8s ease-out both;
+  --animate-onda: onda 0.9s ease-in-out infinite;
+  --animate-da-esquerda: da-esquerda 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-da-direita: da-direita 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-aparecer: aparecer 0.25s ease-out both;
+  --animate-gaveta: gaveta 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-coracao: coracao 1.2s ease-out both;
+  --animate-novo: novo 2.4s ease-out both;
+  --animate-confirmar: confirmar 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  --animate-negar: negar 0.4s ease-in-out;
+  --animate-sino: sino 1.1s ease-in-out 0.8s 2;
+  --animate-flutuar: flutuar 7s ease-in-out infinite;
+  --animate-aro: aro 1.8s ease-out infinite;
+  --animate-papel: papel 2.6s cubic-bezier(0.2, 0.6, 0.4, 1) both;
+
+  @keyframes anel {
+    from {
+      stroke-dasharray: 0 2;
+    }
+  }
+  @keyframes fatia {
+    from {
+      stroke-dasharray: 0 99;
+    }
+  }
+  @keyframes onda {
+    50% {
+      transform: scaleY(0.35);
+    }
+  }
+  @keyframes da-esquerda {
+    from {
+      opacity: 0;
+      transform: translateX(-3rem);
+    }
+  }
+  @keyframes da-direita {
+    from {
+      opacity: 0;
+      transform: translateX(3rem);
+    }
+  }
+  @keyframes aparecer {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes gaveta {
+    from {
+      opacity: 0;
+      transform: translateY(3rem);
+    }
+  }
+  @keyframes coracao {
+    0% {
+      opacity: 0;
+      transform: translateY(0.5rem) scale(0.4);
+    }
+    25% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-3.25rem) scale(1.1);
+    }
+  }
+  /* Item recém-criado: um brilho que se apaga devagar, para a pessoa encontrá-lo. */
+  @keyframes novo {
+    0%,
+    45% {
+      box-shadow: 0 0 0 0.1875rem rgb(0 185 174 / 0.75);
+    }
+    100% {
+      box-shadow: 0 0 0 0.1875rem rgb(0 185 174 / 0);
+    }
+  }
+  @keyframes confirmar {
+    from {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+  }
+  @keyframes negar {
+    25% {
+      transform: translateX(-0.375rem);
+    }
+    50% {
+      transform: translateX(0.3125rem);
+    }
+    75% {
+      transform: translateX(-0.1875rem);
+    }
+  }
+  @keyframes sino {
+    0%,
+    60%,
+    100% {
+      transform: rotate(0);
+    }
+    15% {
+      transform: rotate(13deg);
+    }
+    30% {
+      transform: rotate(-10deg);
+    }
+    45% {
+      transform: rotate(5deg);
+    }
+  }
+  @keyframes flutuar {
+    50% {
+      transform: translateY(-0.5rem);
+    }
+  }
+  @keyframes aro {
+    from {
+      opacity: 0.7;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.06, 1.14);
+    }
+  }
+  @keyframes papel {
+    0% {
+      opacity: 0;
+      transform: translateY(-1rem) rotate(0);
+    }
+    12% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(62vh) rotate(300deg);
+    }
+  }
+
+  @keyframes surgir {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+  }
+  @keyframes crescer {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes subir {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  @keyframes tracar {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+
+/* Celular baixo ou janela estreita na altura. */
+@custom-variant baixa (@media (height < 45rem) and (width < 40rem));
+
+/* Tamanho de fonte e raio em px do design: `fs-17`, `rd-20`. */
+@utility fs-* {
+  font-size: calc(--value(number) * 0.0625rem);
+}
+@utility rd-* {
+  border-radius: calc(--value(number) * 0.0625rem);
+}
+/* Entrada escalonada: `atraso-2` = 2 passos de 60 ms. */
+@utility atraso-* {
+  animation-delay: calc(--value(number) * 60ms);
+}
+
+@layer base {
+  html {
+    --canvas: 1672;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  html[data-canvas='1448'] {
+    --canvas: 1448;
+  }
+  @media (width < 82rem) {
+    html[data-letra-grande] {
+      font-size: 112.5%;
+    }
+  }
+  @media (width >= 82rem) {
+    html {
+      font-size: clamp(12.5px, calc(100vw / var(--canvas) * 16), 20px);
+    }
+    /* Telas de acesso também respeitam a altura, para o formulário caber sem rolagem. */
+    html[data-canvas='acesso'] {
+      font-size: clamp(
+        12.5px,
+        min(calc(100vw / 1448 * 16), calc(100vh / 1086 * 16)),
+        20px
+      );
+    }
+  }
+
+  body {
+    background: var(--color-canvas);
+    color: var(--color-body);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.35;
+    letter-spacing: -0.012em;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    color: var(--color-navy);
+    font-weight: 700;
+    letter-spacing: -0.018em;
+  }
+
+  a,
+  button,
+  select,
+  input,
+  textarea,
+  summary {
+    outline-offset: 0.1875rem;
+  }
+  button:not(:disabled),
+  select,
+  summary,
+  label:has(input) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 0.1875rem solid var(--color-primary);
+    outline-offset: 0.1875rem;
+  }
+
+  ::placeholder {
+    color: #7f88bd;
+    opacity: 1;
+  }
+}
+
+@layer components {
+  .cartao {
+    border: 0.0625rem solid rgb(255 255 255 / 0.9);
+    border-radius: 1.25rem;
+    background: rgb(255 255 255 / 0.9);
+    box-shadow: var(--shadow-card);
+  }
+  .linha-interativa {
+    transition:
+      background-color 0.18s,
+      border-color 0.18s,
+      box-shadow 0.18s,
+      transform 0.18s;
+  }
+  .linha-interativa:hover {
+    border-color: var(--color-line-strong);
+    background-color: #f7fbff;
+    box-shadow: var(--shadow-card);
+  }
+  .eleva {
+    transition:
+      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.22s;
+  }
+  .eleva:hover {
+    transform: translateY(-0.1875rem);
+    box-shadow: var(--shadow-lift);
+  }
+}
+
+/* Animações aguardam o cartão aparecer na tela, para o gráfico se desenhar diante da pessoa. */
+.espera,
+.espera * {
+  animation-play-state: paused !important;
+}
+
+/* Lista que se reorganiza ao filtrar: só os itens se movem, a página fica parada. */
+::view-transition-old(root) {
+  display: none;
+}
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-group(*) {
+  animation-duration: 0.28s;
+}
+
+/* Quem pede menos movimento, no sistema ou no ConectaTEA, vê a tela já no estado final. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+html[data-menos-movimento] {
+  scroll-behavior: auto;
+  & *,
+  & *::before,
+  & *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Papéis e corações só existem em movimento. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-coracao,
+  .animate-papel {
+    display: none;
+  }
+}
+html[data-menos-movimento] :is(.animate-coracao, .animate-papel) {
+  display: none;
+}
+
+/* Faixa que rola para o lado, com encaixe, no lugar de uma pilha comprida no celular. */
+@media (width < 82rem) {
+  .faixa-movel {
+    display: flex;
+    flex-wrap: nowrap;
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+    overflow-x: auto;
+    scroll-padding-inline: 1rem;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .faixa-movel > * {
+    flex-shrink: 0;
+    scroll-snap-align: start;
+  }
+  .titulo-pagina {
+    font-size: 1.625rem !important;
+  }
+  .subtitulo-pagina {
+    font-size: 1rem !important;
+    line-height: 1.4 !important;
+  }
+}
+
+/* Texto com degradê, como nos títulos das telas públicas. */
+@utility texto-degrade {
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* Em janelas mais largas que o quadro original, a ilustração termina suave em vez de cortada. */
+/* Funde o recorte da ilustração com o fundo do cartão. */
+.esmaecer-bordas {
+  mask-image:
+    linear-gradient(90deg, transparent, #000 9%, #000 88%, transparent),
+    linear-gradient(transparent, #000 7%, #000 92%, transparent);
+  mask-composite: intersect;
+}
+/* Borda esquerda da ilustração do hero, por cima do texto do fundo. */
+.esmaecer-inicio {
+  mask-image: linear-gradient(90deg, transparent, #000 2.5%);
+}
+@media (min-aspect-ratio: 137/100) {
+  .esmaecer-direita {
+    mask-image: linear-gradient(90deg, #000 94%, transparent);
+  }
+  .esmaecer-direita.esmaecer-inicio {
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 2.5%,
+      #000 94%,
+      transparent
+    );
+  }
+}
+
+/* A barra da prévia sai de cena durante o treinamento e com janelas abertas. */
+body:has([data-treino-ativo], [role='dialog'][aria-modal='true'])
+  [data-barra-revisao] {
+  display: none;
+}
+
+/* Durante o treinamento o balão do Capi já conta o resultado: o aviso não pode cobri-lo. */
+body:has([data-treino-ativo]) [data-avisos] {
+  visibility: hidden;
+}

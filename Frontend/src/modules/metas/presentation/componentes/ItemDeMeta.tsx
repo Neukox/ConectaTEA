@@ -1,0 +1,162 @@
+import { CalendarDays, Cog, Pause, Play, Plus } from 'lucide-react'
+import { cx } from '~/shared/lib/cx'
+import { useTelaPequena } from '~/shared/lib/useTelaPequena'
+import { Barra, Etiqueta, Linhas, Selo, type Icone } from '~/shared/ui'
+import { GroupIcon, HeartIcon, HomeSolidIcon } from '~/shared/ui/icones'
+import { Numero } from '~/shared/ui/Numero'
+import type { Meta, TemaMeta } from '../../domain/meta'
+import { temasDeMeta } from './temasDeMeta'
+
+const estiloStatus = {
+  'Em andamento': { tom: 'teal', barra: 'bg-[#17aa9c]' },
+  Pausada: { tom: 'roxo', barra: 'bg-[#a673f2]' },
+  Concluída: { tom: 'azul', barra: 'bg-[#1767f5]' },
+} as const
+
+const iconeDaArea: Record<TemaMeta, Icone> = {
+  comunicacao: Cog,
+  rotina: HomeSolidIcon,
+  social: GroupIcon,
+  atencao: Cog,
+}
+
+/** Corações curtos quando uma meta chega a 100%. */
+function Festa() {
+  return (
+    <span
+      aria-hidden='true'
+      className='relative ml-auto h-24 w-80'
+    >
+      {[0, 28, 56].map((x, i) => (
+        <HeartIcon
+          key={x}
+          className='animate-coracao absolute top-0 size-24 text-[#ff9d16]'
+          style={{ left: `${x}%`, animationDelay: `${i * 140}ms` }}
+        />
+      ))}
+    </span>
+  )
+}
+
+/** Uma meta com progresso, prazo e ações. */
+export function ItemDeMeta({
+  meta,
+  posicao,
+  nova,
+  emFesta,
+  aoAvancar,
+  aoPausar,
+}: {
+  meta: Meta
+  posicao: number
+  /** Acabou de ser criada: chega com um brilho. */
+  nova: boolean
+  /** Acabou de chegar a 100%. */
+  emFesta: boolean
+  aoAvancar: () => void
+  aoPausar: () => void
+}) {
+  const pequena = useTelaPequena()
+  const { tom, barra } = estiloStatus[meta.status]
+  const IconeArea = iconeDaArea[meta.tema]
+  return (
+    <li
+      data-treino={posicao === 0 ? 'meta' : undefined}
+      className={cx(
+        'linha-interativa rd-18 animate-surgir border-line relative flex flex-wrap gap-x-14 gap-y-8 border p-14 lg:flex-nowrap lg:gap-0 lg:p-0 lg:pb-15',
+        nova && 'animate-novo',
+      )}
+      style={{
+        animationDelay: `${posicao * 60}ms`,
+        viewTransitionName: `meta-${meta.id}`,
+      }}
+    >
+      <Selo
+        {...temasDeMeta[meta.tema]}
+        className='size-48 lg:mt-12 lg:ml-19 lg:size-82'
+        iconeClassName='size-27 lg:size-44'
+      />
+      <div className='min-w-0 flex-1 lg:mt-11 lg:ml-37 lg:w-412 lg:flex-none'>
+        <h2 className='fs-18 lg:fs-21.25 pr-44 leading-24 lg:pr-0 lg:leading-29'>
+          {meta.titulo}
+        </h2>
+        <p className='fs-15 lg:fs-16.25 mt-2 pr-44 leading-20 max-lg:line-clamp-2 lg:mt-3 lg:pr-0 lg:leading-21'>
+          <Linhas>{meta.texto}</Linhas>
+        </p>
+        <p className='fs-15.25 rd-10 mt-7 hidden h-32 items-center gap-13 bg-[#eaf2fe] px-13 text-[#4b589f] lg:inline-flex'>
+          <IconeArea className='size-19 text-[#3a489c]' />
+          {meta.area}
+        </p>
+      </div>
+      <div className='w-full lg:mt-12 lg:w-295'>
+        <Etiqueta
+          key={meta.status}
+          tom={tom}
+          ponto
+          className='fs-14.5 lg:fs-16 animate-surgir h-30 pr-13 pl-11 max-lg:float-right lg:-ml-1 lg:h-38'
+        >
+          {meta.status}
+        </Etiqueta>
+        <p className='fs-15 lg:fs-16.5 flex items-center gap-8 leading-30 lg:mt-11 lg:gap-14 lg:leading-24'>
+          <CalendarDays
+            aria-hidden='true'
+            className='size-18 text-[#39439c] lg:size-23'
+          />
+          Prazo: {pequena ? meta.prazo.replace(/ de 20\d\d$/, '') : meta.prazo}
+        </p>
+        <p className='fs-15.75 text-ink mt-4 mb-3 flex items-center leading-24 lg:mt-8'>
+          <strong className='text-navy font-bold'>
+            <Numero
+              valor={meta.valor}
+              sufixo='%'
+            />
+          </strong>
+          &nbsp;concluído
+          {meta.valor < 100 && (
+            <button
+              type='button'
+              data-treino={posicao === 0 ? 'avancar-meta' : undefined}
+              aria-label={`Somar 10% em ${meta.titulo}`}
+              onClick={aoAvancar}
+              className='fs-15 text-teal-strong ml-auto inline-flex h-34 items-center gap-4 rounded-full bg-[#e0f7f3] px-13 font-bold transition hover:bg-[#c8f0e9] active:scale-94'
+            >
+              <Plus
+                aria-hidden='true'
+                className='size-15'
+                strokeWidth={3.2}
+              />
+              10%
+            </button>
+          )}
+          {emFesta && <Festa />}
+        </p>
+        <Barra
+          valor={meta.valor}
+          rotulo={`Progresso de ${meta.titulo}`}
+          cor={barra}
+          className='h-13 lg:ml-4 lg:w-291'
+        />
+      </div>
+      <button
+        type='button'
+        aria-label={`${meta.status === 'Pausada' ? 'Retomar' : 'Pausar'} ${meta.titulo}`}
+        title={meta.status === 'Pausada' ? 'Retomar meta' : 'Pausar meta'}
+        hidden={meta.status === 'Concluída'}
+        onClick={aoPausar}
+        className='rd-12 border-line text-primary hover:border-primary absolute top-10 right-10 grid size-43 place-items-center border bg-white transition-colors lg:top-12 lg:right-14'
+      >
+        {meta.status === 'Pausada' ? (
+          <Play
+            aria-hidden='true'
+            className='size-20 fill-current'
+          />
+        ) : (
+          <Pause
+            aria-hidden='true'
+            className='size-20 fill-current stroke-none'
+          />
+        )}
+      </button>
+    </li>
+  )
+}

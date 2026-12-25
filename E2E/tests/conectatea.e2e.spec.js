@@ -45,22 +45,24 @@ function id() {
 }
 
 async function register(page, name, email, role) {
-  await page.goto('/register')
-  await page.locator('input[name="nome"]').fill(name)
-  await page.locator('input[name="email"]').fill(email)
-  await page.locator('input[name="senha"]').fill(PASSWORD)
-  await page.locator('input[name="confirmarSenha"]').fill(PASSWORD)
-  await page.locator('select[name="tipoUsuario"]').selectOption(role.toLowerCase())
-  await page.getByRole('button', { name: 'Criar Conta' }).click()
-  await expect(page).toHaveURL(/\/login$/, { timeout: 15000 })
+  await page.goto('/')
+  await api(page, '/auth/csrf')
+  const created = await api(page, '/users/register', 'POST', {
+    name,
+    email,
+    password: PASSWORD,
+    tipo: role,
+  })
+  expect(created.status).toBe(201)
 }
 
 async function login(page, email, role) {
-  await page.goto('/login')
-  await page.getByPlaceholder('seu@email.com').fill(email)
-  await page.getByPlaceholder('••••••••').fill(PASSWORD)
-  await page.getByRole('button', { name: 'Entrar', exact: true }).click()
-  await expect(page).toHaveURL(role === 'PROFISSIONAL' ? /\/profissional\/dashboard$/ : /\/responsavel\/dashboard$/, { timeout: 15000 })
+  await page.goto('/')
+  await api(page, '/auth/csrf')
+  const session = await api(page, '/auth/login', 'POST', { email, password: PASSWORD })
+  expect(session.status).toBe(200)
+  expect(session.json.user.tipo).toBe(role)
+  await api(page, '/auth/csrf')
 }
 
 async function api(page, path, method = 'GET', body) {
@@ -95,7 +97,9 @@ function ymd(date) {
   return `${y}-${m}-${d}`
 }
 
-test('fluxo principal React + Java + PostgreSQL', async ({ browser }) => {
+// As telas novas ainda não chamam esta API: por isso o fluxo usa o navegador só como cliente HTTP,
+// com cookies, CORS e CSRF reais. As telas são conferidas em telas.e2e.spec.js.
+test('fluxo principal da API Java + PostgreSQL no navegador', async ({ browser }) => {
   test.setTimeout(180_000)
   const run = id()
   const profissional = {
@@ -128,52 +132,40 @@ test('fluxo principal React + Java + PostgreSQL', async ({ browser }) => {
 
   await register(profPage, profissional.nome, profissional.email, 'PROFISSIONAL')
   await login(profPage, profissional.email, 'PROFISSIONAL')
-  await expect(profPage.getByText('Crianças Recentes')).toBeVisible()
-  await expect(profPage.getByText('Metas em Andamento')).toBeVisible()
 
   const me = await api(profPage, '/auth/me')
   expect(me.status).toBe(200)
   expect(me.json.user.tipo).toBe('PROFISSIONAL')
 
-  await profPage.goto('/profissional/perfil/editar')
-  await profPage.getByRole('button', { name: 'Adicionar local' }).click()
-  await profPage.getByPlaceholder('Nome do local').fill(`Clinica E2E ${run}`)
-  await profPage.getByPlaceholder('Cidade').fill('Salvador')
-  const localCreated = profPage.waitForResponse((r) => r.url().endsWith('/api/profissionais/me/locais-atendimento') && r.request().method() === 'POST')
-  await profPage.getByRole('button', { name: 'Salvar local' }).click()
-  expect((await localCreated).status()).toBe(201)
+  const local = await api(profPage, '/profissionais/me/locais-atendimento', 'POST', {
+    nome: `Clinica E2E ${run}`,
+    cidade: 'Salvador',
+  })
+  expect(local.status).toBe(201)
+  const network = await api(profPage, '/profissionais/me/redes-sociais', 'POST', {
+    tipo: 'LinkedIn',
+    url: `https://example.test/${run}`,
+  })
+  expect(network.status).toBe(201)
+  const locals = await api(profPage, '/profissionais/me/locais-atendimento')
+  expect(locals.json.map((item) => item.nome)).toContain(`Clinica E2E ${run}`)
+  const networks = await api(profPage, '/profissionais/me/redes-sociais')
+  expect(networks.json.map((item) => item.tipo)).toContain('LinkedIn')
 
-  await profPage.getByRole('button', { name: 'Adicionar rede' }).click()
-  await profPage.getByPlaceholder('Plataforma').fill('LinkedIn')
-  await profPage.getByPlaceholder('https://...').fill(`https://example.test/${run}`)
-  const networkCreated = profPage.waitForResponse((r) => r.url().endsWith('/api/profissionais/me/redes-sociais') && r.request().method() === 'POST')
-  await profPage.getByRole('button', { name: 'Salvar rede' }).click()
-  expect((await networkCreated).status()).toBe(201)
-
-  await profPage.goto('/profissional/perfil')
-  await expect(profPage.getByText(`Clinica E2E ${run}`)).toBeVisible()
-  await expect(profPage.getByRole('link', { name: 'LinkedIn' })).toBeVisible()
-
-  await profPage.goto('/profissional/criancas')
-  await profPage.getByRole('button', { name: 'Nova Criança' }).click()
-  const childDialog = profPage.getByRole('dialog')
-  await childDialog.getByPlaceholder('Digite o nome completo da criança').fill(nomeCrianca)
-  await childDialog.getByPlaceholder('Idade em anos').fill('8')
-  await childDialog.locator('input[type="date"]').fill('2018-01-15')
-  await childDialog.locator('select').nth(0).selectOption('Masculino')
-  await childDialog.locator('select').nth(1).selectOption('TEA - Transtorno do Espectro Autista')
-  await childDialog.getByPlaceholder('Nome completo do responsável').fill(responsavel.nome)
-  await childDialog.getByPlaceholder('(11) 99999-9999').fill('71999999999')
-  await childDialog.locator('select').nth(2).selectOption('PAI')
-  await childDialog.getByPlaceholder('email@exemplo.com').fill(responsavel.email)
-
-  const childCreated = profPage.waitForResponse((r) => r.url().endsWith('/api/criancas') && r.request().method() === 'POST')
-  await childDialog.getByRole('button', { name: 'Cadastrar Criança' }).click()
-  const childResponse = await childCreated
-  expect(childResponse.status()).toBe(201)
-  const childBody = await childResponse.json()
-  const childId = childBody.crianca.id
-  await expect(profPage.getByText(nomeCrianca, { exact: true })).toBeVisible()
+  const childCreated = await api(profPage, '/criancas', 'POST', {
+    nome: nomeCrianca,
+    dataNascimento: '2018-01-15',
+    genero: 'Masculino',
+    diagnostico: 'TEA - Transtorno do Espectro Autista',
+    responsavelPendente: {
+      nome: responsavel.nome,
+      telefone: '71999999999',
+      email: responsavel.email,
+      parentesco: 'PAI',
+    },
+  })
+  expect(childCreated.status).toBe(201)
+  const childId = childCreated.json.crianca.id
 
   const gestorContext = await browser.newContext()
   const gestorPage = await gestorContext.newPage()
@@ -183,42 +175,30 @@ test('fluxo principal React + Java + PostgreSQL', async ({ browser }) => {
   expect(gestorMe.status).toBe(200)
   await seedAuthorizedManager(gestorMe.json.user.id, childId)
 
-  await profPage.goto('/profissional/metas')
-  await profPage.getByRole('button', { name: 'Nova Meta' }).click()
-  const metaDialog = profPage.getByRole('dialog')
-  await metaDialog.getByPlaceholder('Ex: Melhorar comunicação verbal').fill(tituloMeta)
-  await metaDialog.locator('select').nth(2).selectOption({ label: nomeCrianca })
-
   const inicio = new Date()
   const fim = new Date()
   fim.setDate(fim.getDate() + 30)
-  await metaDialog.locator('input[type="date"]').nth(0).fill(ymd(inicio))
-  await metaDialog.locator('input[type="date"]').nth(1).fill(ymd(fim))
-  await metaDialog.getByPlaceholder('Descreva os objetivos específicos e estratégias...').fill('Meta criada pelo E2E.')
-
-  const metaCreated = profPage.waitForResponse((r) => r.url().endsWith('/api/metas') && r.request().method() === 'POST')
-  await metaDialog.getByRole('button', { name: 'Salvar Meta' }).click()
-  const metaResponse = await metaCreated
-  expect(metaResponse.status()).toBe(201)
-  const metaBody = await metaResponse.json()
+  const metaCreated = await api(profPage, '/metas', 'POST', {
+    titulo: tituloMeta,
+    descricao: 'Meta criada pelo E2E.',
+    categoria: 'COMUNICACAO',
+    prioridade: 'MEDIA',
+    dataInicio: ymd(inicio),
+    dataFim: ymd(fim),
+    criancaId: childId,
+  })
+  expect(metaCreated.status).toBe(201)
+  const metaBody = metaCreated.json
   expect(metaBody.criancaId).toBe(childId)
 
   const sharedAnnotationText = `Anotacao compartilhada E2E ${run}`
   const privateAnnotationText = `Anotacao privada E2E ${run}`
-  await profPage.goto('/profissional/anotacoes')
-  await expect(profPage.locator('#filtro-crianca').getByRole('option', { name: nomeCrianca })).toBeAttached()
-  await profPage.getByRole('button', { name: 'Nova anotação' }).click()
-  const annotationDialog = profPage.getByRole('dialog')
-  await expect(annotationDialog.getByLabel('Criança', { exact: true })).toHaveValue(String(childId))
-  await annotationDialog.getByLabel('Título').fill(`Registro compartilhado ${run}`)
-  await annotationDialog.getByLabel('Conteúdo').fill(sharedAnnotationText)
-  await annotationDialog.getByLabel('Compartilhada', { exact: false }).check()
-  const sharedAnnotationCreated = profPage.waitForResponse(
-    (r) => r.url().endsWith(`/api/criancas/${childId}/anotacoes`) && r.request().method() === 'POST',
-  )
-  await annotationDialog.getByRole('button', { name: 'Criar anotação' }).click()
-  expect((await sharedAnnotationCreated).status()).toBe(201)
-  await expect(profPage.getByText(sharedAnnotationText, { exact: true })).toBeVisible()
+  const sharedAnnotation = await api(profPage, `/criancas/${childId}/anotacoes`, 'POST', {
+    titulo: `Registro compartilhado ${run}`,
+    conteudo: sharedAnnotationText,
+    visibilidade: 'COMPARTILHADA',
+  })
+  expect(sharedAnnotation.status).toBe(201)
 
   const privateAnnotation = await api(profPage, `/criancas/${childId}/anotacoes`, 'POST', {
     conteudo: privateAnnotationText,
@@ -275,25 +255,14 @@ test('fluxo principal React + Java + PostgreSQL', async ({ browser }) => {
   })
   expect(session.status).toBe(201)
 
-  await profPage.goto('/profissional/sessoes')
-  await expect(profPage.getByText(descricaoSessao, { exact: true })).toBeVisible()
+  const sessions = await api(profPage, '/sessoes')
+  expect(sessions.status).toBe(200)
+  expect(JSON.stringify(sessions.json)).toContain(descricaoSessao)
 
-  await profPage.goto('/profissional/criancas')
-  const card = profPage
-    .locator('div')
-    .filter({ hasText: nomeCrianca })
-    .filter({
-      has: profPage.getByRole('button', { name: 'Gerar código' }),
-    })
-    .first()
-
-  const tokenCreated = profPage.waitForResponse((r) => r.url().includes(`/api/criancas/${childId}/tokens-vinculo`) && r.request().method() === 'POST')
-  await card.getByRole('button', { name: 'Gerar código' }).click()
-  const tokenResponse = await tokenCreated
-  expect(tokenResponse.status()).toBe(200)
-  const token = await tokenResponse.json()
+  const tokenCreated = await api(profPage, `/criancas/${childId}/tokens-vinculo`, 'POST')
+  expect(tokenCreated.status).toBe(200)
+  const token = tokenCreated.json
   expect(token.codigo).toBeTruthy()
-  await expect(profPage.getByAltText('QR Code de vínculo')).toBeVisible()
 
   const logout = await api(profPage, '/auth/logout', 'POST')
   expect(logout.status).toBe(200)
@@ -302,25 +271,22 @@ test('fluxo principal React + Java + PostgreSQL', async ({ browser }) => {
   const respPage = await respContext.newPage()
   await register(respPage, responsavel.nome, responsavel.email, 'RESPONSAVEL')
   await login(respPage, responsavel.email, 'RESPONSAVEL')
-  await expect(respPage.getByText('Próximas sessões')).toBeVisible()
 
-  await respPage.goto('/responsavel/vincular-crianca')
-  await respPage.getByRole('button', { name: 'Inserir Código' }).click()
-  await respPage.locator('#codigo').fill(token.codigo)
-  await respPage.getByRole('button', { name: 'Continuar' }).click()
-  await expect(respPage.getByText(nomeCrianca, { exact: true })).toBeVisible()
-  await respPage.getByRole('button', { name: 'Prosseguir com Consentimento' }).click()
-  await respPage.locator('input[type="checkbox"]').check()
-
-  const confirm = respPage.waitForResponse((r) => r.url().endsWith('/api/vinculos/confirmar') && r.request().method() === 'POST')
-  await respPage.getByRole('button', { name: 'Aceitar e Confirmar' }).click()
-  const confirmResponse = await confirm
-  expect(confirmResponse.status()).toBe(200)
-  const linkRequest = await confirmResponse.json()
+  const preview = await api(respPage, `/vinculos/tokens/${encodeURIComponent(token.codigo)}/preview`)
+  expect(preview.status).toBe(200)
+  const withoutConsent = await api(respPage, '/vinculos/confirmar', 'POST', {
+    codigo: token.codigo,
+    consentimentoAceito: false,
+  })
+  expect(withoutConsent.status).toBe(400)
+  const confirmed = await api(respPage, '/vinculos/confirmar', 'POST', {
+    codigo: token.codigo,
+    consentimentoAceito: true,
+  })
+  expect(confirmed.status).toBe(200)
+  const linkRequest = confirmed.json
   expect(linkRequest).toMatchObject({ criancaId: childId, status: 'PENDENTE' })
   expect(linkRequest.solicitacaoId).toBeTruthy()
-  await expect(respPage.getByRole('heading', { name: 'Solicitação enviada' })).toBeVisible()
-  await expect(respPage.getByText(/^Sua solicitação aguarda aprovação do responsável gestor/)).toBeVisible()
   expect((await api(respPage, `/criancas/${childId}`)).status).toBe(403)
 
   const selfApproval = await api(
@@ -420,11 +386,10 @@ test('fluxo principal React + Java + PostgreSQL', async ({ browser }) => {
   const guardianNotificationCount = await api(respPage, '/notificacoes/nao-lidas/count')
   expect(guardianNotificationCount.status).toBe(200)
   expect(guardianNotificationCount.json.count).toBe(1)
-  await respPage.goto('/responsavel/dashboard')
-  await respPage.getByRole('button', { name: /Notificações, 1 não lidas/ }).click()
-  await expect(respPage.getByText(/adicionou uma nova anotação compartilhada/)).toBeVisible()
-  await respPage.getByText(/adicionou uma nova anotação compartilhada/).click()
-  await expect(respPage).toHaveURL(/\/responsavel\/anotacoes$/)
+  const notifications = await api(respPage, '/notificacoes')
+  expect(notifications.status).toBe(200)
+  expect(JSON.stringify(notifications.json)).toMatch(/adicionou uma nova anotação compartilhada/)
+  expect((await api(respPage, '/notificacoes/lidas', 'PATCH')).status).toBe(200)
   expect((await api(respPage, '/notificacoes/nao-lidas/count')).json.count).toBe(0)
 
   const editedShared = await api(profPage,
@@ -474,11 +439,6 @@ test('fluxo principal React + Java + PostgreSQL', async ({ browser }) => {
   expect(guardianAnnotations.json.map((item) => item.conteudo)).not.toContain(privateAnnotationText)
   expect(guardianAnnotations.json.every((item) => item.isAutor === false)).toBe(true)
 
-  await respPage.goto('/responsavel/anotacoes')
-  await expect(respPage.locator('#filtro-crianca').getByRole('option', { name: nomeCrianca })).toBeAttached()
-  await expect(respPage.getByText(sharedAnnotationText, { exact: true })).toBeVisible()
-  await expect(respPage.getByText(privateAnnotationText, { exact: true })).not.toBeVisible()
-
   const dashboardResp = await api(respPage, '/dashboard/responsavel')
   expect(dashboardResp.status).toBe(200)
   expect(dashboardResp.json.totalCriancas).toBe(1)
@@ -503,16 +463,12 @@ test('fluxo principal React + Java + PostgreSQL', async ({ browser }) => {
   expect(prof2.status).toBe(200)
 
   await login(profPage, profissional.email, 'PROFISSIONAL')
-  await profPage.goto('/profissional/profissionais')
-  await profPage.getByPlaceholder('Buscar por nome, especialidade ou título').fill(outroProfissional.nome)
-  const prof2Card = profPage.locator('article').filter({ hasText: outroProfissional.nome }).first()
-  await expect(prof2Card).toBeVisible()
-
-  const connectionCreated = profPage.waitForResponse((r) => r.url().endsWith('/api/conexoes') && r.request().method() === 'POST')
-  await prof2Card.getByRole('button', { name: 'Conectar' }).click()
-  const connectionResponse = await connectionCreated
-  expect(connectionResponse.status()).toBe(201)
-  const connection = await connectionResponse.json()
+  const found = await api(profPage, `/profissionais?search=${encodeURIComponent(outroProfissional.nome)}`)
+  expect(found.status).toBe(200)
+  expect(found.json.map((item) => item.name)).toContain(outroProfissional.nome)
+  const connectionCreated = await api(profPage, '/conexoes', 'POST', { destinatarioId: prof2.json.id })
+  expect(connectionCreated.status).toBe(201)
+  const connection = connectionCreated.json
   expect(connection.destinatarioId).toBe(prof2.json.id)
 
   const accepted = await api(prof2Page, `/conexoes/${connection.id}/responder`, 'PUT', { status: 'ACEITO' })
@@ -524,12 +480,11 @@ test('fluxo principal React + Java + PostgreSQL', async ({ browser }) => {
   expect(dashboardProf.json.totalCriancas).toBeGreaterThanOrEqual(1)
   expect(dashboardProf.json.profissionaisAtivos).toBeGreaterThanOrEqual(1)
 
-  await respPage.goto('/responsavel/criancas')
-  await expect(respPage.getByText(nomeCrianca, { exact: true })).toBeVisible()
-  const unlink = respPage.waitForResponse((r) => r.url().endsWith(`/api/vinculos/criancas/${childId}`) && r.request().method() === 'DELETE')
-  await respPage.getByRole('button', { name: 'Desvincular' }).click()
-  expect((await unlink).status()).toBe(204)
-  await expect(respPage.getByText('Nenhuma criança vinculada ainda.')).toBeVisible()
+  const linkedChildren = await api(respPage, '/vinculos/me')
+  expect(linkedChildren.json.map((item) => item.nome)).toContain(nomeCrianca)
+  const unlink = await api(respPage, `/vinculos/criancas/${childId}`, 'DELETE')
+  expect(unlink.status).toBe(204)
+  expect((await api(respPage, '/vinculos/me')).json).toHaveLength(0)
 
   const afterUnlink = await api(respPage, `/criancas/${childId}`)
   expect(afterUnlink.status).toBe(403)

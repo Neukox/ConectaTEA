@@ -1,0 +1,61 @@
+import { CalendarDays } from 'lucide-react'
+import { rotas } from '~/shared/config/rotas'
+import { TituloCartao } from '~/shared/layout/Pagina'
+import { cx } from '~/shared/lib/cx'
+import { Cartao, LinkSeta, Selo } from '~/shared/ui'
+import { usePrazos } from '../../application/useMetas'
+import { temasDeMeta } from './temasDeMeta'
+
+export function ProximosPrazos({ className }: { className?: string }) {
+  const prazos = usePrazos()
+  return (
+    <Cartao
+      className={cx(
+        'atraso-2 animate-surgir px-13 pt-5 pb-9 lg:h-257',
+        className,
+      )}
+    >
+      <TituloCartao
+        className='mb-3 h-46 gap-13 pr-7'
+        tituloClassName='fs-19'
+        selo={
+          <Selo
+            tom='gelo'
+            icone={CalendarDays}
+            className='size-44'
+          />
+        }
+        titulo='Próximos prazos'
+        acao={
+          <LinkSeta
+            to={rotas.prof.metas}
+            contexto='os prazos'
+            className='fs-15.25'
+          >
+            Ver todos
+          </LinkSeta>
+        }
+      />
+      <ul className='grid gap-4'>
+        {prazos.map((p) => (
+          <li
+            key={p.titulo}
+            className='rd-14 border-line flex h-62 items-center border pr-15 pl-9'
+          >
+            <Selo
+              {...temasDeMeta[p.tema]}
+              className='size-53'
+            />
+            <p className='ml-18'>
+              <span className='fs-15.75 text-navy block leading-22 font-semibold'>
+                {p.titulo}
+              </span>
+              <span className='fs-14.75 block leading-21'>{p.falta}</span>
+            </p>
+            <span className='fs-15 ml-auto'>{p.data}</span>
+          </li>
+        ))}
+      </ul>
+    </Cartao>
+  )
+}

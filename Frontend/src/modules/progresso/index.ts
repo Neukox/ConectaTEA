@@ -1,0 +1,5 @@
+export { portaDeProgresso } from './application/useProgresso'
+export type { RepositorioDeProgresso } from './domain/RepositorioDeProgresso'
+export { Avancos } from './presentation/componentes/Avancos'
+export { ExplicarProgresso } from './presentation/componentes/ExplicarProgresso'
+export { rotasDeProgresso } from './rotas'
