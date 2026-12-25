@@ -5,7 +5,13 @@ import { Provedores } from './composicao/Provedores'
 import { Fronteira } from './Fronteira'
 import { rotasDoApp } from './rotas'
 
-const telasDeAcesso: string[] = [rotas.login, rotas.registro, rotas.recuperar]
+const telasDeAcesso: string[] = [
+  rotas.login,
+  rotas.registro,
+  rotas.recuperar,
+  rotas.novaSenha,
+  rotas.confirmarEmail,
+]
 
 /** Largura de referência da tela atual (ver `estilos.css`). */
 function useCanvas(pathname: string) {

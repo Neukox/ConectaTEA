@@ -14,6 +14,11 @@ export function erroDeSenhaNova(valor: string) {
   return undefined
 }
 
+export const erroDeConfirmacao = (senha: string, confirmacao: string) =>
+  confirmacao && confirmacao === senha
+    ? undefined
+    : 'As senhas precisam ser iguais.'
+
 /** Regras da senha com a situação de cada uma, para mostrar enquanto a pessoa digita. */
 export function regrasDeSenha(
   senha: string,

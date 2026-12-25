@@ -37,6 +37,12 @@ const lista: Array<{ grupo: string; itens: Array<[string, string, string]> }> =
         ['tela-login', 'Login', rotas.login],
         ['tela-cadastro', 'Cadastro', rotas.registro],
         ['tela-recuperar', 'Recuperar senha', rotas.recuperar],
+        ['tela-nova-senha', 'Nova senha', `${rotas.novaSenha}?token=previa`],
+        [
+          'tela-confirmar-email',
+          'Confirmar e-mail',
+          `${rotas.confirmarEmail}?token=previa`,
+        ],
       ],
     },
     {

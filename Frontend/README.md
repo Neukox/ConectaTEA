@@ -2,7 +2,7 @@
 
 Aplicação web que aproxima famílias e profissionais no acompanhamento de crianças com TEA. React 19, TypeScript, Vite, Tailwind CSS 4, React Router e TanStack Query.
 
-> **Situação atual:** as telas funcionam com dados de demonstração, guardados só enquanto a página está aberta. A API entra trocando os adaptadores em `src/app/composicao`, sem mexer nas telas.
+> **Situação atual:** o acesso (entrar, criar conta, sair, recuperar senha e confirmar e-mail) já usa a API. Os outros módulos ainda mostram dados de demonstração, guardados só enquanto a página está aberta.
 
 ## Como rodar
 
@@ -13,7 +13,17 @@ npm ci
 npm run dev
 ```
 
-O app abre em `http://localhost:5173`. Na demonstração, qualquer e-mail e senha válidos entram.
+O app abre em `http://localhost:5173`, em modo de demonstração: qualquer e-mail e senha válidos entram.
+
+### Com a API
+
+1. No repositório `ConectaTEA-BackendNestJS`, rode `docker compose up --build`. A API abre em `http://localhost:3001/api`.
+2. Aqui, copie `.env.example` para `.env` e rode `npm run dev` de novo.
+3. Use sempre `http://localhost:5173`, e não `127.0.0.1`: a API só aceita o endereço que estiver em `CORS_ORIGINS`.
+
+Sem uma chave de e-mail na API, os links de confirmação e de nova senha aparecem no log dela.
+
+`VITE_API_URL` é lida no momento do build. Em produção, prefira site e API no mesmo domínio principal, como `app.` e `api.`, para o cookie da sessão funcionar.
 
 | Comando                | O que faz                                                                      |
 | ---------------------- | ------------------------------------------------------------------------------ |
@@ -36,7 +46,7 @@ src/
 │   └── sessoes/
 │       ├── domain/          Tipos, regras puras e o contrato do repositório
 │       ├── application/     Casos de uso: hooks que as telas chamam
-│       ├── infrastructure/  Adaptadores que cumprem o contrato (hoje, `demo/`)
+│       ├── infrastructure/  Adaptadores que cumprem o contrato: `demo/` e `http/`
 │       ├── presentation/    `paginas/` e `componentes/`
 │       ├── index.ts         Porta de entrada para os outros módulos
 │       └── rotas.ts         Rotas do módulo, com carregamento sob demanda
@@ -72,11 +82,11 @@ presentation ──► application ──► domain ◄── infrastructure
 
 ### Como ligar um módulo à API
 
-1. Crie `modules/<nome>/infrastructure/http/`, com uma classe que cumpra o contrato de `domain/Repositorio…`.
+1. Crie `modules/<nome>/infrastructure/http/`, com uma classe que cumpra o contrato de `domain/Repositorio…` e receba o `ClienteHttp`. O módulo `autenticacao` serve de exemplo.
 2. Traduza ali os dados da API para os tipos do domínio.
-3. Em `app/composicao`, troque o adaptador ligado à porta do módulo.
+3. Acrescente a ligação em `app/composicao/dependencias.ts`. Ela vale no lugar da demonstração quando `VITE_API_URL` existe.
 
-Carregamento e erro já são tratados em um lugar só (`app/Fronteira.tsx`).
+Carregamento e erro já são tratados em um lugar só (`app/Fronteira.tsx`). O `ClienteHttp` cuida do cookie da sessão, da proteção CSRF e das mensagens de erro da API.
 
 ### Como criar um módulo
 

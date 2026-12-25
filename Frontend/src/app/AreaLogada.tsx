@@ -1,15 +1,36 @@
-import { Outlet, useNavigate } from 'react-router'
-import { useAcesso, useUsuario } from '~/modules/autenticacao'
+import { Navigate, Outlet, useLocation, useNavigate } from 'react-router'
+import { useAcesso, useSessao, type Usuario } from '~/modules/autenticacao'
 import { useNaoLidas } from '~/modules/notificacoes'
 import { useTreino } from '~/modules/treinamento'
-import { rotas } from '~/shared/config/rotas'
+import { painelDe, rotas } from '~/shared/config/rotas'
 import type { Perfil } from '~/shared/domain/perfil'
 import { ProvedorDeConta } from '~/shared/layout/conta'
 
-/** Liga a estrutura das telas logadas à conta, às notificações e ao treinamento. */
+/** Só abre para quem entrou com uma conta do perfil da área. */
 export function AreaLogada({ perfil }: { perfil: Perfil }) {
-  const usuario = useUsuario(perfil)
-  const novas = useNaoLidas(perfil)
+  const usuario = useSessao(perfil)
+  const { pathname } = useLocation()
+  if (!usuario)
+    return (
+      <Navigate
+        replace
+        to={rotas.login}
+        state={{ voltarPara: pathname }}
+      />
+    )
+  if (usuario.perfil !== perfil)
+    return (
+      <Navigate
+        replace
+        to={painelDe[usuario.perfil]}
+      />
+    )
+  return <AreaDe usuario={usuario} />
+}
+
+/** Liga a estrutura das telas logadas à conta, às notificações e ao treinamento. */
+function AreaDe({ usuario }: { usuario: Usuario }) {
+  const novas = useNaoLidas(usuario.perfil)
   const { abrirAjuda } = useTreino()
   const { sair } = useAcesso()
   const navegar = useNavigate()

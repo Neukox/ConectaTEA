@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, Lock, Mail, UserRoundPlus } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import frase from '~/assets/art/login-frase.webp'
 import arte from '~/assets/art/login.webp'
 import fundo from '~/assets/bg/login.webp'
@@ -57,7 +57,8 @@ const beneficios: Array<{
 export function Login() {
   useTitulo('Entrar')
   const navegar = useNavigate()
-  const { entrar: acessar } = useAcesso()
+  const { state } = useLocation() as { state: { voltarPara?: string } | null }
+  const { entrar: acessar, ocupado } = useAcesso()
   const [erros, setErros] = useState<Erros>({})
   const [email, setEmail] = useState('')
 
@@ -70,8 +71,13 @@ export function Login() {
     }
     setErros(novos)
     if (!semErros(novos)) return
-    acessar({ email, senha: String(dados.get('senha')) }, (perfil) =>
-      navegar(painelDe[perfil]),
+    acessar(
+      { email: email.trim(), senha: String(dados.get('senha')) },
+      (perfil) => {
+        const painel = painelDe[perfil]
+        const destino = state?.voltarPara
+        navegar(destino?.startsWith(painel) ? destino : painel)
+      },
     )
   }
 
@@ -197,6 +203,7 @@ export function Login() {
             </div>
             <Botao
               type='submit'
+              disabled={ocupado}
               className='group fs-21.5 rd-17 mt-26 h-64 w-full gap-15'
             >
               Entrar

@@ -9,6 +9,8 @@ const enderecos = [
   rotas.login,
   rotas.registro,
   rotas.recuperar,
+  rotas.novaSenha,
+  rotas.confirmarEmail,
   ...Object.values(rotas.prof),
   ...Object.values(rotas.resp),
 ]

@@ -21,5 +21,19 @@ export const rotasDeAutenticacao: RotasDoModulo = {
         () => import('./presentation/paginas/Recuperar'),
       ),
     },
+    {
+      path: rotas.novaSenha,
+      Component: tela(
+        'NovaSenha',
+        () => import('./presentation/paginas/NovaSenha'),
+      ),
+    },
+    {
+      path: rotas.confirmarEmail,
+      Component: tela(
+        'ConfirmarEmail',
+        () => import('./presentation/paginas/ConfirmarEmail'),
+      ),
+    },
   ],
 }

@@ -1,8 +1,11 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterEach, beforeEach } from 'vitest'
 
 afterEach(cleanup)
+
+// As telas são baixadas ao entrar nelas, o que passa de 1 s em uma máquina ocupada.
+configure({ asyncUtilTimeout: 5000 })
 
 // O jsdom não implementa rolagem.
 window.scrollTo = () => {}
