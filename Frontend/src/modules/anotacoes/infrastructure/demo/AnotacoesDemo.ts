@@ -3,7 +3,7 @@ import type {
   RepositorioDeAnotacoes,
   RepositorioDeAnotacoesCompartilhadas,
 } from '../../domain/RepositorioDeAnotacoes'
-import { anotacoesIniciais, ultimasDaEquipe } from './daEquipe'
+import { anotacoesIniciais, leitores, ultimasDaEquipe } from './daEquipe'
 import { anotacoesCompartilhadas, ultimasDaFamilia } from './daFamilia'
 
 export class AnotacoesDemo implements RepositorioDeAnotacoes {
@@ -24,9 +24,13 @@ export class AnotacoesDemo implements RepositorioDeAnotacoes {
     return ultimasDaEquipe
   }
 
+  async listarLeitores() {
+    return leitores
+  }
+
   async criar({ titulo, conteudo, visibilidade }: NovaAnotacao) {
     const anotacao: Anotacao = {
-      id: Date.now(),
+      id: String(Date.now()),
       ...this.autoria,
       quando: 'Agora',
       visibilidade,

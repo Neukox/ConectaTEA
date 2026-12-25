@@ -1,19 +1,19 @@
+import type { Tema } from '~/shared/domain/tema'
 import { passosDe, type Historico } from './historico'
 
-export type AreaDeProgresso =
-  'comunicacao' | 'interacao' | 'autonomia' | 'regulacao'
-
 export interface ProgressoDaMeta {
+  id: string
   nome: string
-  area: AreaDeProgresso
+  tema: Tema
   /** Percentual concluído, de 0 a 100. */
   valor: number
 }
 
 export interface Marco {
+  id: string
   data: string
   texto: string[]
-  tipo: 'comunicacao' | 'interacao' | 'rotina' | 'regulacao'
+  tema: Tema
 }
 
 /** Números do topo da tela de progresso. */
@@ -28,6 +28,8 @@ export interface ResumoDoProgresso {
   indicadores: IndicadoresDeProgresso
   metas: ProgressoDaMeta[]
   marcos: Marco[]
+  /** Comentário escrito para esta criança; sem ele, o Capi lê o gráfico. */
+  insight?: string[]
 }
 
 export type AreaDaFamilia = 'comunicacao' | 'interacao' | 'rotina'

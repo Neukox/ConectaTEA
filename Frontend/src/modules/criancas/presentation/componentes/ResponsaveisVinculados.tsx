@@ -1,32 +1,54 @@
 import { Plus } from 'lucide-react'
-import { rotas } from '~/shared/config/rotas'
+import type { ReactNode } from 'react'
 import { TituloCartao } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
 import {
   Avatar,
   Botao,
   Cartao,
-  LinkSeta,
+  EstadoVazio,
+  BotaoSeta,
   Selo,
   SetaCircular,
 } from '~/shared/ui'
 import { GroupIcon } from '~/shared/ui/icones'
-import { useEmBreve } from '~/shared/ui/useEmBreve'
 import type { FichaDaEquipe } from '../../domain/ficha'
+
+/** Toca para ligar quando a pessoa informou o telefone. */
+function Contato({
+  contato: { nome, telefone },
+  ...props
+}: {
+  contato: FichaDaEquipe['responsaveis'][number]
+  className: string
+  children: ReactNode
+}) {
+  if (!telefone) return <div {...props} />
+  return (
+    <a
+      href={`tel:${telefone.replace(/\D/g, '')}`}
+      aria-label={`Ligar para ${nome}, ${telefone}`}
+      {...props}
+    />
+  )
+}
 
 export function ResponsaveisVinculados({
   className,
   ficha,
+  aoAbrirCirculo,
+  aoConvidar,
 }: {
   className?: string
   ficha: FichaDaEquipe
+  aoAbrirCirculo: () => void
+  aoConvidar: () => void
 }) {
-  const emBreve = useEmBreve()
   return (
     <Cartao
       id='responsaveis'
       className={cx(
-        'atraso-2 animate-surgir px-14 pt-7 pb-9 lg:h-243',
+        'atraso-2 animate-surgir px-14 pt-7 pb-9 lg:min-h-243 lg:pb-6',
         className,
       )}
     >
@@ -42,20 +64,22 @@ export function ResponsaveisVinculados({
         }
         titulo='Responsáveis vinculados'
         acao={
-          <LinkSeta
-            to={`${rotas.prof.crianca}#responsaveis`}
-            contexto='os responsáveis'
+          <BotaoSeta
+            contexto='as pessoas do círculo'
+            onClick={aoAbrirCirculo}
           >
             Ver todos
-          </LinkSeta>
+          </BotaoSeta>
         }
       />
+      {!ficha.responsaveis.length && (
+        <EstadoVazio>Convide a família para o círculo de cuidado.</EstadoVazio>
+      )}
       <ul className='mt-5 grid gap-5'>
         {ficha.responsaveis.map((r) => (
           <li key={r.nome}>
-            <a
-              href={`tel:${r.telefone.replace(/\D/g, '')}`}
-              aria-label={`Ligar para ${r.nome}, ${r.telefone}`}
+            <Contato
+              contato={r}
               className='group linha-interativa rd-14 border-line flex h-68 items-center border pr-11 pl-12'
             >
               <Avatar
@@ -71,15 +95,15 @@ export function ResponsaveisVinculados({
                 </span>
                 <span className='fs-13.75 block leading-18'>{r.telefone}</span>
               </span>
-              <SetaCircular className='ml-auto size-32' />
-            </a>
+              {r.telefone && <SetaCircular className='ml-auto size-32' />}
+            </Contato>
           </li>
         ))}
       </ul>
       <Botao
         variante='suave'
         className='fs-14 rd-10 mt-10 h-34 w-full gap-14'
-        onClick={emBreve('Adicionar responsável')}
+        onClick={aoConvidar}
       >
         <Plus
           aria-hidden='true'

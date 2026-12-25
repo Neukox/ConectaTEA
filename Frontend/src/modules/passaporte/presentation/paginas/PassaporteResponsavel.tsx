@@ -1,7 +1,12 @@
 import { IdCard, Send } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import lucas from '~/assets/avatar/lucas.webp'
+import {
+  ComCriancaEmFoco,
+  retratoNa,
+  TrocarCrianca,
+  type CriancaEmFoco,
+} from '~/modules/foco'
 import { rotas } from '~/shared/config/rotas'
 import { AppShell } from '~/shared/layout/AppShell'
 import { CapiResponsavel } from '~/shared/layout/CapiMenu'
@@ -16,7 +21,18 @@ import { Secao } from '../componentes/EditarSecao'
 import { QuemTemAcesso } from '../componentes/QuemTemAcesso'
 
 export function PassaporteResponsavel() {
-  const passaporte = usePassaporte()
+  return (
+    <ComCriancaEmFoco
+      perfil='responsavel'
+      titulo='Passaporte'
+    >
+      {(crianca) => <PassaporteDaCrianca crianca={crianca} />}
+    </ComCriancaEmFoco>
+  )
+}
+
+function PassaporteDaCrianca({ crianca }: { crianca: CriancaEmFoco }) {
+  const passaporte = usePassaporte(crianca.id)
   const navegar = useNavigate()
   const abas = useAbas<'montar' | 'enviar'>('montar')
   const [enviando, setEnviando] = useState(false)
@@ -39,12 +55,13 @@ export function PassaporteResponsavel() {
     >
       <div className='lg:pr-26 lg:pl-22'>
         <CabecalhoPagina
-          titulo='Passaporte do Lucas'
+          titulo={`Passaporte ${crianca.do}`}
           subtitulo='O que a escola ou um novo profissional precisa saber para cuidar bem.'
           tituloClassName='fs-37.75'
           subtituloClassName='fs-18.75'
           className='lg:h-116 lg:pt-18 lg:pl-14'
         />
+        <TrocarCrianca />
         <AbasMoveis
           rotulo='Partes do passaporte'
           className='mb-10'
@@ -65,6 +82,7 @@ export function PassaporteResponsavel() {
             {passaporte.map((s) => (
               <Secao
                 key={s.id}
+                crianca={crianca.id}
                 secao={s}
               />
             ))}
@@ -91,11 +109,11 @@ export function PassaporteResponsavel() {
           >
             <Cartao className='atraso-1 animate-surgir bg-[linear-gradient(125deg,#e6f2ff,#e5f8f4)] px-18 py-18 text-center'>
               <Avatar
-                src={lucas}
+                src={retratoNa(crianca, 'passaporte')}
                 className='mx-auto size-96'
               />
               <h2 className='fs-20 mt-10 leading-26'>
-                Pronto para apresentar o Lucas
+                Pronto para apresentar {crianca.o}
               </h2>
               <p className='fs-15.5 text-ink mt-4 leading-21'>
                 Quem recebe vê o primeiro nome, a idade e as partes que você
@@ -113,12 +131,16 @@ export function PassaporteResponsavel() {
                 Criar link para enviar
               </Botao>
             </Cartao>
-            <QuemTemAcesso abrir={abrir} />
+            <QuemTemAcesso
+              crianca={crianca.id}
+              abrir={abrir}
+            />
           </div>
         </div>
       </div>
       {enviando && (
         <Compartilhar
+          crianca={crianca.id}
           aoFechar={() => setEnviando(false)}
           aoAbrir={abrir}
         />

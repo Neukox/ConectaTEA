@@ -12,10 +12,13 @@ export const rotas = {
   confirmarEmail: '/verificar-email',
   /** Página que a escola ou outro profissional abre pelo link, sem conta. */
   passaporte: '/passaporte',
+  /** Aberto pelo e-mail do convite, com `?codigo=`. */
+  convite: '/convite',
   prof: {
     dashboard: '/profissional',
     criancas: '/profissional/criancas',
     crianca: '/profissional/criancas/lucas-silva',
+    vincular: '/profissional/vincular',
     metas: '/profissional/metas',
     missoes: '/profissional/missoes',
     progresso: '/profissional/progresso',
@@ -35,6 +38,16 @@ export const rotas = {
     notificacoes: '/responsavel/notificacoes',
   },
 } as const
+
+/** Ficha de uma criança, na área de quem está vendo. */
+export const fichaDe = (perfil: Perfil, crianca: string) =>
+  `${perfil === 'profissional' ? rotas.prof.criancas : rotas.resp.criancas}/${crianca}`
+
+/** Tela que confere um convite, em cada perfil. */
+export const vinculoDe: Record<Perfil, string> = {
+  profissional: rotas.prof.vincular,
+  responsavel: rotas.resp.vincular,
+}
 
 /** Primeira tela de cada perfil depois do acesso. */
 export const painelDe: Record<Perfil, string> = {

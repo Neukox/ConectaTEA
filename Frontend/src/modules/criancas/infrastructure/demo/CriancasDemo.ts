@@ -1,8 +1,17 @@
+import type { Relogio } from '~/shared/domain/relogio'
+import { idadeEm } from '~/shared/lib/datas'
 import { retrato } from '~/shared/lib/retrato'
 import {
-  anosPorExtenso,
+  descrever,
+  type Cadastro,
+  type EditorDeCadastro,
+  type MudancaNoCadastro,
+} from '../../domain/cadastro'
+import {
+  idadePorExtenso,
   type Crianca,
   type NovaCrianca,
+  type StatusCrianca,
 } from '../../domain/crianca'
 import type {
   RepositorioDeCriancas,
@@ -10,46 +19,89 @@ import type {
 } from '../../domain/RepositorioDeCriancas'
 import { criancasIniciais } from './criancas'
 import { criancasDaFamilia } from './daFamilia'
-import { fichaDaEquipe, fichaDaFamilia } from './fichas'
+import { cadastroDoLucas, fichaDaEquipe, fichaDaFamilia } from './fichas'
+
+/** O cadastro do Lucas. A equipe e a família veem as mesmas mudanças. */
+export class CadastroDemo implements EditorDeCadastro {
+  private cadastro: Cadastro = cadastroDoLucas
+  private status: StatusCrianca = 'Em acompanhamento'
+  private readonly relogio: Relogio
+
+  constructor(relogio: Relogio) {
+    this.relogio = relogio
+  }
+
+  async abrir() {
+    return { cadastro: this.cadastro, status: this.status }
+  }
+
+  async salvar(_id: string, { campos, situacao }: MudancaNoCadastro) {
+    this.cadastro = { ...this.cadastro, ...campos }
+    this.status = situacao?.status ?? this.status
+  }
+
+  /** Sem mudanças, a ficha fica com os textos do design. */
+  aplicarEm<F extends object>(ficha: F): F {
+    if (this.cadastro === cadastroDoLucas) return ficha
+    return {
+      ...ficha,
+      ...descrever(this.cadastro, this.relogio.hoje()),
+      status: this.status,
+    }
+  }
+}
 
 export class CriancasDemo implements RepositorioDeCriancas {
   private criancas = criancasIniciais
+  private readonly relogio: Relogio
+  private readonly cadastro: CadastroDemo
+
+  constructor(relogio: Relogio, cadastro: CadastroDemo) {
+    this.relogio = relogio
+    this.cadastro = cadastro
+  }
 
   async listar() {
     return this.criancas
   }
 
-  async cadastrar({ nome, anos, area }: NovaCrianca) {
+  async cadastrar({ nome, nascimento, area }: NovaCrianca) {
+    const idade = idadeEm(nascimento, this.relogio.hoje())
     const crianca: Crianca = {
+      id: `nova-${this.criancas.length}`,
       nome,
-      anos,
-      idade: anosPorExtenso(anos),
+      anos: idade.anos,
+      idade: idadePorExtenso(idade),
       status: 'Em avaliação',
       tom: 'ambar',
       areas: [area],
       ativas: 0,
       total: 0,
-      data: 'Sem data marcada',
-      hora: '',
-      sessao: 'Nenhuma sessão agendada',
+      proxima: null,
       foto: retrato(nome),
     }
     this.criancas = [crianca, ...this.criancas]
-    return crianca
+    return { id: crianca.id }
   }
 
   /** A demonstração tem uma ficha completa, a do Lucas. */
   async obterFicha() {
-    return fichaDaEquipe
+    return this.cadastro.aplicarEm(fichaDaEquipe)
   }
 }
 
 export class CriancasDaFamiliaDemo implements RepositorioDeCriancasDaFamilia {
+  private readonly cadastro: CadastroDemo
+
+  constructor(cadastro: CadastroDemo) {
+    this.cadastro = cadastro
+  }
+
   async listar() {
     return criancasDaFamilia
   }
 
   async obterFicha() {
-    return fichaDaFamilia
+    return this.cadastro.aplicarEm(fichaDaFamilia)
   }
 }

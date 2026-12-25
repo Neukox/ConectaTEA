@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
+import { rotas } from '~/shared/config/rotas'
 import { AppShell } from '~/shared/layout/AppShell'
 import { CapiResponsavel } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina } from '~/shared/layout/Pagina'
@@ -8,7 +10,7 @@ import { useMinhasCriancas } from '../../application/useCriancas'
 import { CartaoDaFamilia } from '../componentes/CartaoDaFamilia'
 import { FiltrosDaFamilia } from '../componentes/FiltrosDaFamilia'
 
-/** Altura de cada cartão no design, na ordem da lista completa. */
+/** Altura de cada cartão no design, na ordem da lista completa; depois, repete. */
 const alturas = ['lg:h-183', 'lg:h-188', 'lg:h-193']
 
 export function MinhasCriancas() {
@@ -16,10 +18,12 @@ export function MinhasCriancas() {
   const [busca, setBusca] = useState('')
   const [idade, setIdade] = useState('')
   const [profissional, setProfissional] = useState('')
+  const [soAcompanhamento, setSoAcompanhamento] = useState(false)
 
   const visiveis = minhasCriancas.filter(
     (c) =>
       contem(c.nome, busca) &&
+      (!soAcompanhamento || c.status === 'Em acompanhamento') &&
       (!idade || (idade === 'ate5' ? c.anos <= 5 : c.anos > 5)) &&
       (!profissional ||
         c.profissionais.some(([nome]) => nome === profissional)),
@@ -54,9 +58,11 @@ export function MinhasCriancas() {
           aoBuscar={setBusca}
           idade={idade}
           profissional={profissional}
+          soAcompanhamento={soAcompanhamento}
           criancas={minhasCriancas}
           aoMudarIdade={setIdade}
           aoMudarProfissional={setProfissional}
+          aoMudarAcompanhamento={setSoAcompanhamento}
         />
 
         <p
@@ -68,13 +74,13 @@ export function MinhasCriancas() {
         <ul className='mt-12 grid grid-cols-1 gap-12 lg:mt-18 lg:gap-19'>
           {visiveis.map((c, i) => (
             <li
-              key={c.nome}
+              key={c.id}
               className='animate-surgir'
               style={{ animationDelay: `${i * 70}ms` }}
             >
               <CartaoDaFamilia
                 crianca={c}
-                className={alturas[minhasCriancas.indexOf(c)]}
+                className={alturas[minhasCriancas.indexOf(c) % alturas.length]}
               />
             </li>
           ))}
@@ -82,7 +88,19 @@ export function MinhasCriancas() {
         {visiveis.length === 0 && (
           <Cartao className='mt-18'>
             <EstadoVazio>
-              Nenhuma criança encontrada com esses filtros.
+              {minhasCriancas.length ? (
+                'Nenhuma criança encontrada com esses filtros.'
+              ) : (
+                <>
+                  Nenhuma criança na sua conta ainda.{' '}
+                  <Link
+                    to={rotas.resp.vincular}
+                    className='text-primary font-semibold underline underline-offset-3'
+                  >
+                    Vincular com o código do convite
+                  </Link>
+                </>
+              )}
             </EstadoVazio>
           </Cartao>
         )}

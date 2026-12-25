@@ -21,6 +21,8 @@ O app abre em `http://localhost:5173`, em modo de demonstração: qualquer e-mai
 2. Aqui, copie `.env.example` para `.env` e rode `npm run dev` de novo.
 3. Use sempre `http://localhost:5173`, e não `127.0.0.1`: a API só aceita o endereço que estiver em `CORS_ORIGINS`.
 
+Todos os módulos usam a API quando ela está configurada; sem `VITE_API_URL`, o app inteiro roda com dados de demonstração. Ainda avisam que chegam na próxima etapa: a busca do topo, a leitura do QR Code, as duas etapas, os dispositivos, o plano e a escolha de notificações.
+
 Sem uma chave de e-mail na API, os links de confirmação e de nova senha aparecem no log dela.
 
 `VITE_API_URL` é lida no momento do build. Em produção, prefira site e API no mesmo domínio principal, como `app.` e `api.`, para o cookie da sessão funcionar.
@@ -54,7 +56,7 @@ src/
 └── previa/              Barra de revisão da prévia. Não entra no build de produção
 ```
 
-**Módulos:** `anotacoes`, `autenticacao`, `configuracoes`, `criancas`, `interpretador`, `metas`, `missoes`, `notificacoes`, `painel`, `passaporte`, `progresso`, `sessoes`, `site`, `treinamento` e `vinculos`. Um módulo só tem as camadas de que precisa: `site` e `treinamento`, por exemplo, são só apresentação.
+**Módulos:** `anotacoes`, `autenticacao`, `configuracoes`, `criancas`, `foco`, `interpretador`, `metas`, `missoes`, `notificacoes`, `painel`, `passaporte`, `progresso`, `sessoes`, `site`, `treinamento` e `vinculos`. Um módulo só tem as camadas de que precisa: `site` e `treinamento`, por exemplo, são só apresentação.
 
 ### Para onde as dependências apontam
 

@@ -8,12 +8,13 @@ import type { AnotacaoCompartilhada } from '../../domain/anotacao'
 
 export const anotacoesCompartilhadas: AnotacaoCompartilhada[] = [
   {
-    id: 1,
+    id: '1',
     autor: 'Dra. Camila Rocha',
     area: 'Psicologia',
     foto: camilaAnot,
     dia: 'Hoje',
     hora: '10:23',
+    mes: '2025-05',
     titulo: 'Evolução na comunicação',
     texto: [
       'Lucas apresentou mais interesse em iniciar interações com apoio visual.',
@@ -26,12 +27,13 @@ export const anotacoesCompartilhadas: AnotacaoCompartilhada[] = [
     ],
   },
   {
-    id: 2,
+    id: '2',
     autor: 'Dra. Juliana Mendes',
     area: 'Fonoaudiologia',
     foto: julianaAnot,
     dia: '12/05',
     hora: '16:40',
+    mes: '2025-05',
     titulo: 'Estratégias que estão funcionando',
     texto: [
       'O uso da rotina visual tem contribuído para maior organização',
@@ -44,12 +46,13 @@ export const anotacoesCompartilhadas: AnotacaoCompartilhada[] = [
     ],
   },
   {
-    id: 3,
+    id: '3',
     autor: 'Rafael Costa',
     area: 'Terapia Ocupacional',
     foto: rafaelAnot,
     dia: '08/05',
     hora: '11:15',
+    mes: '2025-05',
     titulo: 'Participação nas atividades propostas',
     texto: [
       'Lucas se mostrou mais participativo nas atividades de coordenação motora fina.',
@@ -62,12 +65,13 @@ export const anotacoesCompartilhadas: AnotacaoCompartilhada[] = [
     ],
   },
   {
-    id: 4,
+    id: '4',
     autor: 'Dra. Camila Rocha',
     area: 'Psicologia',
     foto: camilaAnot,
     dia: '05/05',
     hora: '09:20',
+    mes: '2025-05',
     titulo: 'Mais segurança em novos ambientes',
     texto: [
       'Lucas demonstrou maior segurança durante a atividade em grupo, explorando o espaço',
@@ -80,12 +84,13 @@ export const anotacoesCompartilhadas: AnotacaoCompartilhada[] = [
     ],
   },
   {
-    id: 5,
+    id: '5',
     autor: 'Dra. Juliana Mendes',
     area: 'Fonoaudiologia',
     foto: julianaAnot,
     dia: '28/04',
     hora: '14:10',
+    mes: '2025-04',
     titulo: 'Ampliação do repertório de comunicação',
     texto: [
       'Observamos o uso de novos gestos e palavras durante as atividades lúdicas.',

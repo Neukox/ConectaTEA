@@ -5,34 +5,36 @@ import type { NotificacaoDaEquipe } from '../../domain/notificacao'
 import { estiloDaNotificacao } from './estilos'
 
 const alturas = [
-  'lg:h-120',
-  'lg:h-108',
-  'lg:h-123',
-  'lg:h-106',
-  'lg:h-96',
-  'lg:h-97',
+  'lg:min-h-120',
+  'lg:min-h-108',
+  'lg:min-h-123',
+  'lg:min-h-106',
+  'lg:min-h-96',
+  'lg:min-h-97',
 ]
 
 export function ItemDeNotificacao({
   notificacao,
-  primeira,
+  posicao,
   ultima,
   aoAbrir,
 }: {
   notificacao: NotificacaoDaEquipe
-  primeira: boolean
+  /** Lugar na lista. */
+  posicao: number
   ultima: boolean
   aoAbrir: () => void
 }) {
+  const primeira = posicao === 0
   return (
     <li
       style={{ viewTransitionName: `aviso-${notificacao.id}` }}
       className={cx(
-        'group linha-interativa border-line relative flex items-start gap-10 border px-10 py-12 lg:min-h-96 lg:gap-0 lg:py-0 lg:pl-0',
+        'group linha-interativa border-line relative flex items-start gap-10 border px-10 py-12 lg:gap-0 lg:py-0 lg:pl-0',
         primeira && 'rounded-t-2xl',
         ultima && 'rounded-b-2xl',
         !primeira && 'border-t-0',
-        alturas[notificacao.id - 1],
+        alturas[posicao % alturas.length],
       )}
     >
       <span

@@ -29,7 +29,6 @@ const indicadores = [
   {
     de: 'sessoes',
     linhas: ['Sessões agendadas'],
-    nota: 'para esta semana',
     icone: CalendarSolidIcon,
     tom: 'roxo',
     fundo: 'from-[#f1eefe] to-[#f5f3ff]',
@@ -38,7 +37,6 @@ const indicadores = [
   {
     de: 'notificacoes',
     linhas: ['Novas notificações'],
-    nota: 'nas últimas 24 horas',
     icone: Bell,
     tom: 'ambar',
     fundo: 'from-[#fff6e3] to-[#fffaf0]',
@@ -51,9 +49,14 @@ export function Indicadores({ contagem }: { contagem: ContagemDeMetas }) {
   const numeros = {
     criancas: resumo.criancas,
     metas:
+      resumo.metasAtivas ??
       contagem['Em andamento'] + contagem['Concluída'] + contagem['Pausada'],
     sessoes: resumo.sessoesDaSemana,
     notificacoes: useNaoLidas('profissional'),
+  }
+  const notas: Partial<Record<keyof typeof numeros, string>> = {
+    sessoes: 'para esta semana',
+    notificacoes: resumo.notaDasNotificacoes,
   }
   return (
     <Cartao
@@ -81,9 +84,9 @@ export function Indicadores({ contagem }: { contagem: ContagemDeMetas }) {
           <span className='fs-15 lg:fs-17 text-ink mt-4 block leading-19 lg:mt-0 lg:leading-23'>
             <Linhas>{[...item.linhas]}</Linhas>
           </span>
-          {'nota' in item && (
+          {notas[item.de] && (
             <span className='fs-15.25 hidden leading-24 lg:block'>
-              {item.nota}
+              {notas[item.de]}
             </span>
           )}
           <SetaCircular className='absolute top-68 right-22 size-39 max-lg:hidden' />

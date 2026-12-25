@@ -1,13 +1,17 @@
+import { Link } from 'react-router'
+import { portaDoRelogio, usePorta } from '~/shared/application/portas'
+import { rotas } from '~/shared/config/rotas'
 import { destacar } from '~/shared/lib/destaque'
 import { Entrada, Escolha, Formulario, Salvar } from '~/shared/ui/formulario'
 import { Painel } from '~/shared/ui/Painel'
 import { useAviso } from '~/shared/ui/useAviso'
 import { useCadastrarCrianca } from '../../application/useCriancas'
-import { AREAS_DE_APOIO } from '../../domain/crianca'
+import { AREAS_DE_APOIO, nascimentoMaisAntigo } from '../../domain/crianca'
 
 export function NovaCrianca({ aoFechar }: { aoFechar: () => void }) {
   const cadastrar = useCadastrarCrianca()
   const avisar = useAviso()
+  const hoje = usePorta(portaDoRelogio).hoje()
   return (
     <Painel
       titulo='Nova criança'
@@ -18,10 +22,11 @@ export function NovaCrianca({ aoFechar }: { aoFechar: () => void }) {
       <Formulario
         id='nova-crianca'
         aoEnviar={(d) => {
+          const nome = d.nome!.trim()
           cadastrar(
-            { nome: d.nome!.trim(), anos: Number(d.anos), area: d.area! },
-            ({ nome }) => {
-              destacar(`crianca-${nome}`)
+            { nome, nascimento: d.nascimento!, area: d.area! },
+            ({ id }) => {
+              destacar(`crianca-${id}`)
               avisar(`${nome} entrou na sua lista.`)
               aoFechar()
             },
@@ -36,12 +41,11 @@ export function NovaCrianca({ aoFechar }: { aoFechar: () => void }) {
           autoComplete='off'
         />
         <Entrada
-          rotulo='Idade, em anos'
-          name='anos'
-          type='number'
-          inputMode='numeric'
-          min={0}
-          max={17}
+          rotulo='Data de nascimento'
+          name='nascimento'
+          type='date'
+          min={nascimentoMaisAntigo(hoje)}
+          max={hoje}
           required
         />
         <Escolha
@@ -52,6 +56,15 @@ export function NovaCrianca({ aoFechar }: { aoFechar: () => void }) {
             <option key={area}>{area}</option>
           ))}
         </Escolha>
+        <p className='fs-15.5 leading-22'>
+          A criança já está no ConectaTEA?{' '}
+          <Link
+            to={rotas.prof.vincular}
+            className='text-primary font-semibold underline underline-offset-3'
+          >
+            Entrar com o código do convite
+          </Link>
+        </p>
       </Formulario>
     </Painel>
   )

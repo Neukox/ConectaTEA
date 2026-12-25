@@ -1,27 +1,21 @@
 import { Check, Lock, UsersRound } from 'lucide-react'
-import camila from '~/assets/avatar/camila-topo.webp'
-import juliana from '~/assets/avatar/juliana.webp'
-import mariana from '~/assets/avatar/mariana.webp'
-import rafael from '~/assets/avatar/rafael.webp'
 import { cx } from '~/shared/lib/cx'
 import { Avatar } from '~/shared/ui'
+import { useLeitores } from '../../application/useAnotacoes'
 import type { Visibilidade } from '../../domain/anotacao'
-
-const leitores = [
-  { nome: 'Você', foto: camila },
-  { nome: 'Mariana, mãe', foto: mariana },
-  { nome: 'Rafael, T.O.', foto: rafael },
-  { nome: 'Juliana, fono', foto: juliana },
-]
 
 /** Escolha de visibilidade que mostra, com fotos, quem vai conseguir ler. */
 export function QuemVe({
+  crianca,
   valor,
   aoMudar,
 }: {
+  /** Id da criança. */
+  crianca: string
   valor: Visibilidade
   aoMudar: (v: Visibilidade) => void
 }) {
+  const leitores = useLeitores(crianca)
   const aberta = valor === 'Compartilhada'
   return (
     <fieldset data-treino='quem-ve'>
@@ -73,7 +67,7 @@ export function QuemVe({
           const le = aberta || i === 0
           return (
             <li
-              key={l.nome}
+              key={i}
               className='grid justify-items-center gap-5 text-center'
             >
               <span className='relative'>

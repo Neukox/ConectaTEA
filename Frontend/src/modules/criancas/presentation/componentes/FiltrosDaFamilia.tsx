@@ -1,5 +1,4 @@
 import { Search } from 'lucide-react'
-import { useState } from 'react'
 import { cx } from '~/shared/lib/cx'
 import { CampoBusca, Cartao, Seletor } from '~/shared/ui'
 import { FiltrosExtras } from '~/shared/ui/Filtros'
@@ -11,19 +10,28 @@ export function FiltrosDaFamilia({
   aoBuscar,
   idade,
   profissional,
+  soAcompanhamento,
   criancas,
   aoMudarIdade,
   aoMudarProfissional,
+  aoMudarAcompanhamento,
 }: {
   busca: string
   aoBuscar: (valor: string) => void
   idade: string
   profissional: string
+  soAcompanhamento: boolean
   criancas: CriancaDaFamilia[]
   aoMudarIdade: (valor: string) => void
   aoMudarProfissional: (valor: string) => void
+  aoMudarAcompanhamento: (valor: boolean) => void
 }) {
-  const [soAcompanhamento, setSoAcompanhamento] = useState(false)
+  const emAcompanhamento = criancas.filter(
+    (c) => c.status === 'Em acompanhamento',
+  )
+  const profissionais = [
+    ...new Set(criancas.flatMap((c) => c.profissionais.map(([nome]) => nome))),
+  ].sort((a, b) => a.localeCompare(b, 'pt-BR'))
   const seletor = 'fs-15.75 rd-18 pl-21'
   const filtro = (ativo: boolean) =>
     cx(
@@ -51,7 +59,7 @@ export function FiltrosDaFamilia({
         <button
           type='button'
           aria-pressed={!soAcompanhamento}
-          onClick={() => setSoAcompanhamento(false)}
+          onClick={() => aoMudarAcompanhamento(false)}
           className={cx(
             filtro(!soAcompanhamento),
             'gap-9 max-lg:hidden lg:w-136',
@@ -63,14 +71,14 @@ export function FiltrosDaFamilia({
         <button
           type='button'
           aria-pressed={soAcompanhamento}
-          onClick={() => setSoAcompanhamento(true)}
+          onClick={() => aoMudarAcompanhamento(true)}
           className={cx(
             filtro(soAcompanhamento),
             'gap-16 max-lg:hidden lg:w-253',
           )}
         >
           <BarsSolidIcon className='size-21 text-[#5a5fb0]' />
-          Em acompanhamento&nbsp; ({criancas.length})
+          Em acompanhamento&nbsp; ({emAcompanhamento.length})
         </button>
         <Seletor
           rotulo='Idade'
@@ -91,9 +99,9 @@ export function FiltrosDaFamilia({
           onChange={(e) => aoMudarProfissional(e.target.value)}
         >
           <option value=''>Profissionais</option>
-          <option>Dra. Camila Rocha</option>
-          <option>Dra. Juliana Mendes</option>
-          <option>Rafael Costa</option>
+          {profissionais.map((nome) => (
+            <option key={nome}>{nome}</option>
+          ))}
         </Seletor>
       </FiltrosExtras>
     </Cartao>

@@ -1,5 +1,10 @@
 import { Clock } from 'lucide-react'
 import { useUsuario } from '~/modules/autenticacao'
+import {
+  ComCriancaEmFoco,
+  TrocarCrianca,
+  type CriancaEmFoco,
+} from '~/modules/foco'
 import { MissaoHoje } from '~/modules/missoes'
 import { AppShell } from '~/shared/layout/AppShell'
 import { CapiResponsavel } from '~/shared/layout/CapiMenu'
@@ -19,7 +24,19 @@ import { VincularOutra } from '../componentes/VincularOutra'
 
 export function DashboardResponsavel() {
   const { nome } = useUsuario('responsavel')
-  const { crianca, proximaSessao, atividades } = useResumoDaFamilia()
+  return (
+    <ComCriancaEmFoco
+      perfil='responsavel'
+      titulo={`Olá, ${nome}!`}
+    >
+      {(crianca) => <PainelDaCrianca crianca={crianca} />}
+    </ComCriancaEmFoco>
+  )
+}
+
+function PainelDaCrianca({ crianca }: { crianca: CriancaEmFoco }) {
+  const { nome } = useUsuario('responsavel')
+  const { proximaSessao, atividades } = useResumoDaFamilia(crianca.id)
   const abas = useAbas<'progresso' | 'anotacoes' | 'atividade'>('progresso')
   return (
     <AppShell
@@ -43,7 +60,7 @@ export function DashboardResponsavel() {
             <Linhas>
               {[
                 'Aqui você acompanha as informações que os profissionais',
-                'compartilham sobre o Lucas no ConectaTEA.',
+                `compartilham sobre ${crianca.o} no ConectaTEA.`,
               ]}
             </Linhas>
           }
@@ -53,12 +70,19 @@ export function DashboardResponsavel() {
         />
         <DataDeHoje className='mb-10 w-fit lg:absolute lg:top-42 lg:right-107 lg:mb-0 lg:w-308' />
 
-        <MissaoHoje className='mb-12 lg:mb-13' />
+        <TrocarCrianca />
+        <MissaoHoje
+          crianca={crianca.id}
+          className='mb-12 lg:mb-13'
+        />
         <div className='flex flex-col gap-12 lg:grid lg:grid-cols-[575fr_752fr] lg:gap-13'>
           <div className='contents content-start gap-12 lg:grid'>
             <MinhaCrianca crianca={crianca} />
 
-            <SessaoSeguinte sessao={proximaSessao} />
+            <SessaoSeguinte
+              crianca={crianca.id}
+              sessao={proximaSessao}
+            />
 
             <AbasMoveis
               rotulo='Novidades'
@@ -77,9 +101,15 @@ export function DashboardResponsavel() {
           </div>
 
           <div className='grid content-start gap-12'>
-            <ProgressoCompartilhado className={abas.em('progresso')} />
+            <ProgressoCompartilhado
+              crianca={crianca}
+              className={abas.em('progresso')}
+            />
 
-            <UltimasAnotacoes className={abas.em('anotacoes')} />
+            <UltimasAnotacoes
+              crianca={crianca}
+              className={abas.em('anotacoes')}
+            />
 
             <VincularOutra />
           </div>

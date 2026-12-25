@@ -9,11 +9,18 @@ import {
 } from '~/modules/anotacoes/infrastructure/demo/AnotacoesDemo'
 import { portaDeAcesso } from '~/modules/autenticacao'
 import { AcessoDemo } from '~/modules/autenticacao/infrastructure/demo/AcessoDemo'
-import { portaDeCriancas, portaDeCriancasDaFamilia } from '~/modules/criancas'
 import {
+  portaDeCriancas,
+  portaDeCriancasDaFamilia,
+  portaDoCadastro,
+} from '~/modules/criancas'
+import {
+  CadastroDemo,
   CriancasDaFamiliaDemo,
   CriancasDemo,
 } from '~/modules/criancas/infrastructure/demo/CriancasDemo'
+import { portaDaListaDeCriancas } from '~/modules/foco'
+import { ListaDemo } from '~/modules/foco/infrastructure/demo/ListaDemo'
 import { portaDeMetas } from '~/modules/metas'
 import { MetasDemo } from '~/modules/metas/infrastructure/demo/MetasDemo'
 import { portaDeMissoes } from '~/modules/missoes'
@@ -22,15 +29,25 @@ import { portaDeNotificacoes } from '~/modules/notificacoes'
 import { criarCaixasDemo } from '~/modules/notificacoes/infrastructure/demo/CaixaDemo'
 import { portaDoPainel } from '~/modules/painel'
 import { PainelDemo } from '~/modules/painel/infrastructure/demo/PainelDemo'
-import { portaDeLinks, portaDePassaporte } from '~/modules/passaporte'
+import { portaDaConta } from '~/modules/configuracoes'
+import { ContaDemo } from '~/modules/configuracoes/infrastructure/demo/ContaDemo'
+import {
+  portaDeLinks,
+  portaDePassaporte,
+  portaDoLeitorDePassaporte,
+} from '~/modules/passaporte'
+import { LeitorDemo } from '~/modules/passaporte/infrastructure/demo/LeitorDemo'
 import { LinksDemo } from '~/modules/passaporte/infrastructure/demo/LinksDemo'
 import { PassaporteDemo } from '~/modules/passaporte/infrastructure/demo/PassaporteDemo'
 import { portaDeProgresso } from '~/modules/progresso'
 import { ProgressoDemo } from '~/modules/progresso/infrastructure/demo/ProgressoDemo'
 import { portaDeSessoes } from '~/modules/sessoes'
 import { SessoesDemo } from '~/modules/sessoes/infrastructure/demo/SessoesDemo'
-import { portaDeVinculos } from '~/modules/vinculos'
-import { VinculosDemo } from '~/modules/vinculos/infrastructure/demo/VinculosDemo'
+import { portaDeCirculos, portaDeVinculos } from '~/modules/vinculos'
+import {
+  CirculosDemo,
+  VinculosDemo,
+} from '~/modules/vinculos/infrastructure/demo/VinculosDemo'
 import {
   ligar,
   portaDoRelogio,
@@ -51,21 +68,29 @@ const profissional = {
  * basta trocar aqui o adaptador de um módulo: nenhuma tela muda.
  */
 export function dependenciasDeDemonstracao(): Ligacao[] {
+  const cadastro = new CadastroDemo(relogio)
+  const links = new LinksDemo(relogio)
+  const passaporte = new PassaporteDemo()
   return [
     ligar(portaDoRelogio, relogio),
     ligar(portaDeAcesso, new AcessoDemo()),
     ligar(portaDeAnotacoes, new AnotacoesDemo(profissional)),
     ligar(portaDeAnotacoesCompartilhadas, new AnotacoesCompartilhadasDemo()),
-    ligar(portaDeCriancas, new CriancasDemo()),
-    ligar(portaDeCriancasDaFamilia, new CriancasDaFamiliaDemo()),
-    ligar(portaDeLinks, new LinksDemo(relogio)),
+    ligar(portaDeCirculos, new CirculosDemo()),
+    ligar(portaDeCriancas, new CriancasDemo(relogio, cadastro)),
+    ligar(portaDeCriancasDaFamilia, new CriancasDaFamiliaDemo(cadastro)),
+    ligar(portaDeLinks, links),
     ligar(portaDeMetas, new MetasDemo()),
     ligar(portaDeMissoes, new MissoesDemo(profissional.nome)),
     ligar(portaDeNotificacoes, criarCaixasDemo()),
-    ligar(portaDePassaporte, new PassaporteDemo()),
+    ligar(portaDePassaporte, passaporte),
     ligar(portaDeProgresso, new ProgressoDemo()),
     ligar(portaDeSessoes, new SessoesDemo(relogio, profissional)),
     ligar(portaDeVinculos, new VinculosDemo()),
+    ligar(portaDaListaDeCriancas, new ListaDemo()),
+    ligar(portaDoCadastro, cadastro),
+    ligar(portaDoLeitorDePassaporte, new LeitorDemo(links, passaporte)),
+    ligar(portaDaConta, new ContaDemo()),
     ligar(portaDoPainel, new PainelDemo()),
   ]
 }

@@ -1,6 +1,6 @@
 import {
   contarRespostas,
-  type ModeloDeMissao,
+  type NovaMissao,
   type Resposta,
 } from '../../domain/missao'
 import type { RepositorioDeMissoes } from '../../domain/RepositorioDeMissoes'
@@ -34,7 +34,7 @@ export class MissoesDemo implements RepositorioDeMissoes {
     return modelos
   }
 
-  async responderHoje(resposta?: Resposta) {
+  async responderHoje(_missao: string, resposta?: Resposta) {
     this.atual = {
       ...this.atual,
       dias: this.atual.dias.map((d, i) =>
@@ -43,17 +43,18 @@ export class MissoesDemo implements RepositorioDeMissoes {
     }
   }
 
-  async deixarRecado(recado: string) {
+  async deixarRecado(_missao: string, recado: string) {
     this.atual = { ...this.atual, recado: recado.trim() || undefined }
   }
 
-  async enviar(modelo: ModeloDeMissao) {
-    const { titulo, meta } = this.atual
+  async enviar({ meta, ...atividade }: NovaMissao) {
+    const { id, titulo, meta: metaAnterior } = this.atual
     const { total, conseguiu } = contarRespostas(this.atual)
     this.anteriores = [
       {
+        id,
         titulo,
-        meta,
+        meta: metaAnterior,
         semana: '12 a 15 de maio',
         respondidos: total,
         conseguiu,
@@ -61,9 +62,13 @@ export class MissoesDemo implements RepositorioDeMissoes {
       ...this.anteriores,
     ]
     this.atual = {
-      id: Date.now(),
-      ...modelo,
+      ...atividade,
+      id: String(Date.now()),
+      meta: meta.titulo,
+      tema: meta.tema,
       autor: this.autor,
+      autorFoto: this.atual.autorFoto,
+      quemEscreveu: this.atual.quemEscreveu,
       dias: semana(),
       hoje: QUINTA,
     }

@@ -1,20 +1,14 @@
 import { listar, type Foco, type Frase } from '~/modules/interpretador/domain'
 import type { Perfil } from '~/shared/domain/perfil'
+import { habilidadeDoTema } from '~/shared/domain/tema'
 import { contarRespostas, type Missao } from './missao'
-
-/** Habilidade do gráfico de progresso que cada meta treina. */
-const HABILIDADE_DA_META: Record<string, string> = {
-  'Comunicação funcional': 'Comunicação',
-  'Rotina e autonomia': 'Autonomia',
-  'Habilidades sociais': 'Habilidades sociais',
-}
 
 const emDias = (n: number) => `${n} ${n === 1 ? 'dia' : 'dias'}`
 
 /** Resumo dos registros da família na missão da semana. */
 export function lerMissao(missao: Missao, perfil: Perfil): Frase[] {
   const c = contarRespostas(missao)
-  const foco: Foco = { serie: HABILIDADE_DA_META[missao.meta] }
+  const foco: Foco = { serie: habilidadeDoTema[missao.tema] }
   const familia = perfil === 'responsavel'
   if (!c.total)
     return [

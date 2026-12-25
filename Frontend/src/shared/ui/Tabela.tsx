@@ -6,7 +6,11 @@ export function Tabela({
 }: {
   titulo: string
   meses: string[]
-  colunas: Array<{ nome: string; valores: number[]; unidade?: string }>
+  colunas: Array<{
+    nome: string
+    valores: Array<number | null>
+    unidade?: string
+  }>
 }) {
   return (
     <div className='sr-only'>
@@ -31,8 +35,9 @@ export function Tabela({
               <th scope='row'>{mes}</th>
               {colunas.map((c) => (
                 <td key={c.nome}>
-                  {c.valores[i]}
-                  {c.unidade}
+                  {c.valores[i] == null
+                    ? 'sem medição'
+                    : `${c.valores[i]}${c.unidade ?? ''}`}
                 </td>
               ))}
             </tr>

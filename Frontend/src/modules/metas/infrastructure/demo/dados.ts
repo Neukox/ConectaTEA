@@ -2,7 +2,7 @@ import type { ContagemDeMetas, Meta, Prazo } from '../../domain/meta'
 
 export const metasIniciais: Meta[] = [
   {
-    id: 1,
+    id: '1',
     titulo: 'Comunicação funcional',
     texto: [
       'Aumentar a capacidade de se comunicar suas',
@@ -12,11 +12,12 @@ export const metasIniciais: Meta[] = [
     area: 'Comunicação e linguagem',
     tema: 'comunicacao',
     status: 'Em andamento',
-    prazo: '30 de jun. de 2025',
+    prazo: '2025-06-30',
     valor: 70,
+    podeEditar: true,
   },
   {
-    id: 2,
+    id: '2',
     titulo: 'Rotina e autonomia',
     texto: [
       'Seguir a rotina diária com menor nível de apoio,',
@@ -26,11 +27,12 @@ export const metasIniciais: Meta[] = [
     area: 'Autonomia e vida diária',
     tema: 'rotina',
     status: 'Em andamento',
-    prazo: '15 de jun. de 2025',
+    prazo: '2025-06-15',
     valor: 50,
+    podeEditar: true,
   },
   {
-    id: 3,
+    id: '3',
     titulo: 'Habilidades sociais',
     texto: [
       'Interagir de forma positiva com colegas durante',
@@ -39,11 +41,12 @@ export const metasIniciais: Meta[] = [
     area: 'Habilidades sociais',
     tema: 'social',
     status: 'Pausada',
-    prazo: '31 de jul. de 2025',
+    prazo: '2025-07-31',
     valor: 30,
+    podeEditar: true,
   },
   {
-    id: 4,
+    id: '4',
     titulo: 'Atenção e foco',
     texto: [
       'Manter a atenção em atividades dirigidas por',
@@ -52,25 +55,29 @@ export const metasIniciais: Meta[] = [
     area: 'Funções executivas',
     tema: 'atencao',
     status: 'Concluída',
-    prazo: '10 de mai. de 2025',
+    prazo: '2025-05-10',
     valor: 100,
+    podeEditar: true,
   },
 ]
 
 export const prazosIniciais: Prazo[] = [
   {
+    id: '2',
     titulo: 'Rotina e autonomia',
     falta: 'Prazo em 18 dias',
     data: '15/06/2025',
     tema: 'rotina',
   },
   {
+    id: '1',
     titulo: 'Comunicação funcional',
     falta: 'Prazo em 33 dias',
     data: '30/06/2025',
     tema: 'comunicacao',
   },
   {
+    id: '3',
     titulo: 'Habilidades sociais',
     falta: 'Prazo em 64 dias',
     data: '31/07/2025',

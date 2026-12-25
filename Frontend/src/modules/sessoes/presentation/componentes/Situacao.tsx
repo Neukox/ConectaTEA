@@ -1,7 +1,15 @@
 import { Check } from 'lucide-react'
 import { cx } from '~/shared/lib/cx'
-import { Etiqueta } from '~/shared/ui'
-import type { Sessao } from '../../domain/sessao'
+import { Etiqueta, type TomEtiqueta } from '~/shared/ui'
+import type { Sessao, StatusSessao } from '../../domain/sessao'
+
+const tomDoStatus: Record<StatusSessao, TomEtiqueta> = {
+  'Em andamento': 'teal',
+  Agendada: 'azul',
+  'A registrar': 'ambar',
+  Concluída: 'roxo',
+  Faltou: 'ambar',
+}
 
 export function Situacao({
   sessao,
@@ -16,13 +24,7 @@ export function Situacao({
   return (
     <Etiqueta
       key={sessao.status}
-      tom={
-        sessao.status === 'Agendada'
-          ? 'azul'
-          : sessao.status === 'Concluída'
-            ? 'roxo'
-            : 'teal'
-      }
+      tom={tomDoStatus[sessao.status]}
       className={cx('animate-surgir gap-8', className)}
     >
       {sessao.status === 'Em andamento' && (

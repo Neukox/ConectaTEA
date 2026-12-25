@@ -9,13 +9,13 @@ import { ProvedorDeConta } from '~/shared/layout/conta'
 /** Só abre para quem entrou com uma conta do perfil da área. */
 export function AreaLogada({ perfil }: { perfil: Perfil }) {
   const usuario = useSessao(perfil)
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   if (!usuario)
     return (
       <Navigate
         replace
         to={rotas.login}
-        state={{ voltarPara: pathname }}
+        state={{ voltarPara: pathname + search }}
       />
     )
   if (usuario.perfil !== perfil)

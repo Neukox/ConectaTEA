@@ -46,5 +46,11 @@ export const secoesIniciais: SecaoDoPassaporte[] = [
 
 /** Acesso já criado, para a tela mostrar como se acompanha e se encerra um link. */
 export const linksIniciais: LinkDoPassaporte[] = [
-  { codigo: 'K7F2-9QDM', destino: 'Escola', ate: '14 de junho de 2025' },
+  {
+    id: 'K7F2-9QDM',
+    codigo: 'K7F2-9QDM',
+    final: '9QDM',
+    destino: 'Escola',
+    ate: '14 de junho de 2025',
+  },
 ]

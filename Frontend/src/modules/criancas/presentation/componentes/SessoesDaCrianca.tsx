@@ -3,13 +3,20 @@ import { Link } from 'react-router'
 import { rotas } from '~/shared/config/rotas'
 import { TituloCartao } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
-import { Avatar, Cartao, LinkSeta, Selo, SetaCircular } from '~/shared/ui'
+import {
+  Avatar,
+  Cartao,
+  EstadoVazio,
+  LinkSeta,
+  Selo,
+  SetaCircular,
+} from '~/shared/ui'
 import type { FichaDaFamilia } from '../../domain/ficha'
 
-const estilosDasSessoes = [
-  { cor: 'bg-[#e4f0ff] text-primary-strong', icone: UserRound },
-  { cor: 'bg-[#efe6ff] text-purple-strong', icone: MapPin },
-  { cor: 'bg-[#dcf8f2] text-teal-strong', icone: MapPin },
+const cores = [
+  'bg-[#e4f0ff] text-primary-strong',
+  'bg-[#efe6ff] text-purple-strong',
+  'bg-[#dcf8f2] text-teal-strong',
 ]
 
 export function SessoesDaCrianca({
@@ -22,7 +29,7 @@ export function SessoesDaCrianca({
   return (
     <Cartao
       className={cx(
-        'atraso-3 animate-surgir px-11 pt-7 pb-8 lg:h-304',
+        'atraso-3 animate-surgir px-11 pt-7 pb-8 lg:min-h-304 lg:pb-4',
         className,
       )}
     >
@@ -47,12 +54,15 @@ export function SessoesDaCrianca({
           </LinkSeta>
         }
       />
+      {!ficha.sessoes.length && (
+        <EstadoVazio>Nenhuma sessão marcada.</EstadoVazio>
+      )}
       <ul className='mt-3 grid gap-5'>
         {ficha.sessoes.map((s, i) => {
-          const { cor, icone: Lugar } =
-            estilosDasSessoes[i % estilosDasSessoes.length]!
+          const cor = cores[i % cores.length]
+          const Lugar = s.online ? UserRound : MapPin
           return (
-            <li key={s.area}>
+            <li key={s.id}>
               <Link
                 to={rotas.resp.anotacoes}
                 className='group linha-interativa rd-14 border-line relative flex h-79 items-center border pr-5 pl-2'

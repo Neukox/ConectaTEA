@@ -2,6 +2,8 @@ import { FalhaDoServidor } from '../application/FalhaDoServidor'
 
 type Alteracao = 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
+type Filtros = Record<string, string | number | boolean | undefined>
+
 interface CorpoDoErro {
   code?: string
   message?: string
@@ -32,8 +34,18 @@ export class ClienteHttp {
     this.base = base.replace(/\/+$/, '')
   }
 
-  ler<T>(caminho: string): Promise<T> {
-    return this.pedir<T>(caminho, {})
+  /** Endereço completo de um arquivo que a API informa pelo caminho, como uma foto. */
+  enderecoDe(caminho: string) {
+    return new URL(caminho, new URL(this.base, window.location.href)).href
+  }
+
+  /** Filtros sem valor ficam de fora do endereço. */
+  ler<T>(caminho: string, filtros: Filtros = {}): Promise<T> {
+    const usados = Object.entries(filtros).flatMap(([nome, valor]) =>
+      valor === undefined ? [] : [[nome, String(valor)]],
+    )
+    const busca = new URLSearchParams(usados).toString()
+    return this.pedir<T>(busca ? `${caminho}?${busca}` : caminho, {})
   }
 
   async alterar<T = void>(
@@ -55,11 +67,13 @@ export class ClienteHttp {
     const headers: Record<string, string> = {
       'X-XSRF-TOKEN': await this.obterCsrf(),
     }
-    if (corpo !== undefined) headers['Content-Type'] = 'application/json'
+    const arquivo = corpo instanceof Blob
+    if (corpo !== undefined)
+      headers['Content-Type'] = arquivo ? corpo.type : 'application/json'
     return this.pedir<T>(caminho, {
       method: metodo,
       headers,
-      body: JSON.stringify(corpo),
+      body: arquivo ? corpo : JSON.stringify(corpo),
     })
   }
 

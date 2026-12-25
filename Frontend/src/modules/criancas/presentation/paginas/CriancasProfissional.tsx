@@ -50,7 +50,11 @@ export function CriancasProfissional() {
         <div className='flex flex-wrap items-start justify-between lg:h-117'>
           <CabecalhoPagina
             titulo='Crianças'
-            subtitulo='Você acompanha 8 crianças no ConectaTEA.'
+            subtitulo={
+              criancas.length
+                ? `Você acompanha ${criancas.length} ${criancas.length === 1 ? 'criança' : 'crianças'} no ConectaTEA.`
+                : 'As crianças que você acompanha aparecem aqui.'
+            }
             className='lg:pl-5'
           />
           <Botao
@@ -79,16 +83,16 @@ export function CriancasProfissional() {
         <ul className='mt-13 grid gap-14'>
           {visiveis.map((c, i) => (
             <li
-              key={c.nome}
+              key={c.id}
               className='animate-surgir'
               style={{
                 animationDelay: `${i * 60}ms`,
-                viewTransitionName: `crianca-${c.nome.replace(/\W/g, '-')}`,
+                viewTransitionName: `crianca-${c.id}`,
               }}
             >
               <CartaoDaCrianca
                 crianca={c}
-                nova={destaque === `crianca-${c.nome}`}
+                nova={destaque === `crianca-${c.id}`}
               />
             </li>
           ))}
@@ -96,7 +100,9 @@ export function CriancasProfissional() {
         {visiveis.length === 0 && (
           <Cartao className='mt-14'>
             <EstadoVazio>
-              Nenhuma criança encontrada com esses filtros.
+              {criancas.length
+                ? 'Nenhuma criança encontrada com esses filtros.'
+                : 'Toque em “Nova criança” para fazer o primeiro cadastro.'}
             </EstadoVazio>
           </Cartao>
         )}

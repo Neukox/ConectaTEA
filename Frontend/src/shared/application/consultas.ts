@@ -1,6 +1,7 @@
 import {
   useIsMutating,
   useMutation,
+  useQuery,
   useQueryClient,
   useSuspenseQuery,
   type QueryKey,
@@ -12,6 +13,21 @@ import {
  */
 export function useConsulta<T>(chave: QueryKey, buscar: () => Promise<T>): T {
   return useSuspenseQuery({ queryKey: chave, queryFn: buscar }).data
+}
+
+/** Leitura que não segura a tela: a pessoa continua digitando enquanto a resposta não chega. */
+export function useConsultaSolta<T>(
+  chave: QueryKey,
+  buscar: () => Promise<T>,
+  pronta: boolean,
+) {
+  const { data, error, isFetching } = useQuery({
+    queryKey: chave,
+    queryFn: buscar,
+    enabled: pronta,
+    retry: false,
+  })
+  return { dado: data, falha: error, buscando: isFetching }
 }
 
 interface Pedido<Entrada, Saida> {
@@ -32,9 +48,13 @@ export function useComando<Entrada, Saida>(
     mutationKey: chave,
     mutationFn: ({ entrada }: Pedido<Entrada, Saida>) => executar(entrada),
     onSuccess: async (saida, { aoConcluir }) => {
+      // A mudança pode aparecer em outros módulos, como um número do painel: eles releem ao abrir.
+      await cliente.invalidateQueries({ refetchType: 'none' })
       await cliente.invalidateQueries({ queryKey: chave })
       aoConcluir?.(saida)
     },
+    // Uma parte da mudança pode ter dado certo antes da falha.
+    onError: () => cliente.invalidateQueries({ queryKey: chave }),
   })
   return (entrada: Entrada, aoConcluir?: (saida: Saida) => void) =>
     mutate({ entrada, aoConcluir })

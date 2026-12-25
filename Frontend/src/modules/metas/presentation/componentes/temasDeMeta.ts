@@ -1,11 +1,18 @@
-import { BookOpen } from 'lucide-react'
+import { Activity, BookOpen } from 'lucide-react'
+import type { Tema } from '~/shared/domain/tema'
 import type { Icone, Tom } from '~/shared/ui'
-import { ChatSolidIcon, GroupIcon, HomeSolidIcon } from '~/shared/ui/icones'
-import type { TemaMeta } from '../../domain/meta'
+import {
+  ChatSolidIcon,
+  GroupIcon,
+  HeartIcon,
+  HomeSolidIcon,
+} from '~/shared/ui/icones'
 
-export const temasDeMeta: Record<TemaMeta, { icone: Icone; tom: Tom }> = {
+export const temasDeMeta: Record<Tema, { icone: Icone; tom: Tom }> = {
   comunicacao: { icone: ChatSolidIcon, tom: 'azul' },
   rotina: { icone: HomeSolidIcon, tom: 'teal' },
   social: { icone: GroupIcon, tom: 'roxo' },
   atencao: { icone: BookOpen, tom: 'ambar' },
+  regulacao: { icone: HeartIcon, tom: 'ambar' },
+  motora: { icone: Activity, tom: 'teal' },
 }

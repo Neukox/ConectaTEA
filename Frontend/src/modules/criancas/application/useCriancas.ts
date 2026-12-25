@@ -1,5 +1,6 @@
 import { useComando, useConsulta } from '~/shared/application/consultas'
 import { criarPorta, usePorta } from '~/shared/application/portas'
+import type { EditorDeCadastro, MudancaNoCadastro } from '../domain/cadastro'
 import type { NovaCrianca } from '../domain/crianca'
 import type {
   RepositorioDeCriancas,
@@ -12,8 +13,11 @@ export const portaDeCriancas = criarPorta<RepositorioDeCriancas>(
 export const portaDeCriancasDaFamilia =
   criarPorta<RepositorioDeCriancasDaFamilia>('RepositorioDeCriancasDaFamilia')
 
-const EQUIPE = ['criancas', 'equipe']
-const FAMILIA = ['criancas', 'familia']
+export const portaDoCadastro = criarPorta<EditorDeCadastro>('EditorDeCadastro')
+
+const CRIANCAS = ['criancas']
+const EQUIPE = [...CRIANCAS, 'equipe']
+const FAMILIA = [...CRIANCAS, 'familia']
 
 export function useCriancas() {
   const repositorio = usePorta(portaDeCriancas)
@@ -22,7 +26,7 @@ export function useCriancas() {
 
 export function useCadastrarCrianca() {
   const repositorio = usePorta(portaDeCriancas)
-  return useComando(EQUIPE, (crianca: NovaCrianca) =>
+  return useComando(CRIANCAS, (crianca: NovaCrianca) =>
     repositorio.cadastrar(crianca),
   )
 }
@@ -42,4 +46,15 @@ export function useFichaDaFamilia(id: string) {
   return useConsulta([...FAMILIA, 'ficha', id], () =>
     repositorio.obterFicha(id),
   )
+}
+
+/** O cadastro aberto para edição. */
+export function useCadastro(id: string) {
+  const editor = usePorta(portaDoCadastro)
+  return {
+    aberto: useConsulta([...CRIANCAS, 'cadastro', id], () => editor.abrir(id)),
+    salvar: useComando(CRIANCAS, (mudanca: MudancaNoCadastro) =>
+      editor.salvar(id, mudanca),
+    ),
+  }
 }

@@ -5,7 +5,7 @@ import capi from '~/assets/art/registro-capi.webp'
 import arte from '~/assets/art/registro.webp'
 import fundo from '~/assets/bg/registro.webp'
 import { useTreino } from '~/modules/treinamento'
-import { painelDe, rotas } from '~/shared/config/rotas'
+import { rotas } from '~/shared/config/rotas'
 import type { Perfil } from '~/shared/domain/perfil'
 import { LinkPular } from '~/shared/layout/LinkPular'
 import { SiteHeader } from '~/shared/layout/SiteHeader'
@@ -25,6 +25,7 @@ import { AceiteDosTermos } from '../componentes/AceiteDosTermos'
 import { Campo } from '../componentes/Campo'
 import { RegrasDaSenha } from '../componentes/RegrasDaSenha'
 import { EscolhaDePerfil } from '../componentes/EscolhaDePerfil'
+import { useDestino } from '../useDestino'
 
 const beneficios: Array<{
   icone: Icone
@@ -61,6 +62,7 @@ const beneficios: Array<{
 export function Registro() {
   useTitulo('Criar conta')
   const navegar = useNavigate()
+  const { chegada, destinoDe } = useDestino()
   const avisar = useAviso()
   const { receberContaNova } = useTreino()
   const { criarConta, ocupado } = useAcesso()
@@ -107,7 +109,7 @@ export function Registro() {
       (perfil) => {
         receberContaNova(perfil)
         avisar('Conta criada. Boas-vindas ao ConectaTEA!')
-        navegar(painelDe[perfil])
+        navegar(destinoDe(perfil))
       },
     )
   }
@@ -253,6 +255,7 @@ export function Registro() {
             Já tem uma conta?{' '}
             <Link
               to={rotas.login}
+              state={chegada}
               className='text-primary rounded-md font-bold hover:underline'
             >
               Entrar agora

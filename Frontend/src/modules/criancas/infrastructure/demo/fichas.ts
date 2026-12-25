@@ -8,18 +8,22 @@ import marianaLista from '~/assets/avatar/mariana-lista.webp'
 import mariana from '~/assets/avatar/mariana.webp'
 import rafaelResp from '~/assets/avatar/rafael-resp.webp'
 import rafael from '~/assets/avatar/rafael.webp'
+import type { Cadastro } from '../../domain/cadastro'
 import type { FichaDaEquipe, FichaDaFamilia } from '../../domain/ficha'
 
 const comum = {
+  id: 'lucas-silva',
   nome: 'Lucas Silva',
   anos: 8,
   nascimento: '14/03/2017',
+  genero: 'Masculino',
   diagnostico: 'TEA - Nível 1',
   status: 'Em acompanhamento',
   serie: '2º ano',
   escola: 'Escola regular',
   cidade: 'São Paulo - SP',
   foto: lucas,
+  podeEditar: true,
   cuidado: [
     {
       nome: 'Mariana Silva',
@@ -50,7 +54,6 @@ const comum = {
 
 export const fichaDaEquipe: FichaDaEquipe = {
   ...comum,
-  genero: 'Masculino',
   observacoes: [
     'Interessa-se por dinossauros,',
     'responde bem a rotinas visuais',
@@ -72,24 +75,28 @@ export const fichaDaEquipe: FichaDaEquipe = {
   ],
   atividades: [
     {
+      id: '1',
       tipo: 'sessao',
       titulo: ['Sessão realizada'],
       nota: 'Com Dra. Camila Rocha',
       quando: 'Hoje  •  10:24',
     },
     {
+      id: '2',
       tipo: 'anotacao',
       titulo: ['Nova anotação'],
       nota: 'Dra. Camila Rocha',
       quando: 'Ontem  •  16:32',
     },
     {
+      id: '3',
       tipo: 'meta',
       titulo: ['Meta atualizada'],
       nota: 'Comunicação e linguagem',
       quando: '13/05  •  14:18',
     },
     {
+      id: '4',
       tipo: 'familia',
       titulo: ['Responsável enviou uma', 'observação'],
       nota: 'Mariana Silva',
@@ -98,6 +105,7 @@ export const fichaDaEquipe: FichaDaEquipe = {
   ],
   sessoes: [
     {
+      id: '1',
       hora: '10:00',
       nome: 'Dra. Camila Rocha',
       tipo: 'Acompanhamento psicológico',
@@ -105,6 +113,7 @@ export const fichaDaEquipe: FichaDaEquipe = {
       foto: camilaCiclo,
     },
     {
+      id: '2',
       hora: '14:00',
       nome: 'Juliana Mendes',
       tipo: 'Fonoaudiologia',
@@ -112,6 +121,7 @@ export const fichaDaEquipe: FichaDaEquipe = {
       foto: juliana,
     },
     {
+      id: '3',
       hora: '16:00',
       nome: 'Rafael Costa',
       tipo: 'Terapia ocupacional',
@@ -131,51 +141,77 @@ export const fichaDaFamilia: FichaDaFamilia = {
   ],
   sessoes: [
     {
+      id: '1',
       dia: ['QUI', '15'],
       mes: 'MAI',
       area: 'Psicologia',
       nome: 'Dra. Camila Rocha',
       local: 'Clínica Crescer',
+      online: true,
       horario: '10:00 – 11:00',
       foto: camilaResp,
     },
     {
+      id: '2',
       dia: ['SEX', '16'],
       mes: 'MAI',
       area: 'Fonoaudiologia',
       nome: 'Juliana Mendes',
       local: 'Espaço Desenvolver',
+      online: false,
       horario: '14:00 – 15:00',
       foto: julianaResp,
     },
     {
+      id: '3',
       dia: ['SEG', '19'],
       mes: 'MAI',
       area: 'Terapia Ocupacional',
       nome: 'Rafael Costa',
       local: 'Instituto Abraçar',
+      online: false,
       horario: '16:00 – 17:00',
       foto: rafaelResp,
     },
   ],
   atividades: [
     {
-      tipo: 'evolucao',
+      id: '1',
+      tipo: 'sessao',
       titulo: 'Evolução na comunicação',
       nota: 'Dra. Camila Rocha  •  Psicologia',
       quando: 'Hoje  •  10:24',
     },
     {
-      tipo: 'sessao',
+      id: '2',
+      tipo: 'anotacao',
       titulo: 'Sessão com foco em rotina',
       nota: 'Rafael Costa  •  Terapia Ocupacional',
       quando: '12/05  •  16:40',
     },
     {
-      tipo: 'grupo',
+      id: '3',
+      tipo: 'familia',
       titulo: 'Participação em atividade em grupo',
       nota: 'Juliana Mendes  •  Fonoaudiologia',
       quando: '08/05  •  11:15',
     },
   ],
+}
+
+/** O cadastro de onde saem os textos da ficha do Lucas. */
+export const cadastroDoLucas: Cadastro = {
+  nome: 'Lucas Silva',
+  nascimento: '2017-03-14',
+  genero: 'Masculino',
+  diagnostico: 'TEA',
+  nivel: '1',
+  serie: '2º ano',
+  escola: 'Escola regular',
+  cidade: 'São Paulo',
+  uf: 'SP',
+  areas: ['Comunicação e linguagem', 'Interação social'],
+  interesses: ['Dinossauros', 'música', 'atividades lúdicas', 'jogos'],
+  observacoes:
+    'Interessa-se por dinossauros, responde bem a rotinas visuais e atividades lúdicas.',
 }

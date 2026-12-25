@@ -19,8 +19,9 @@ function useCaixa<N extends Notificacao>(
 ) {
   const chave = chaveDe(perfil)
   return {
+    antigas: caixa.antigas,
     lista: useConsulta(chave, () => caixa.listar()),
-    marcarComoLida: useComando(chave, (id: number) => caixa.marcarComoLida(id)),
+    marcarComoLida: useComando(chave, (id: string) => caixa.marcarComoLida(id)),
     marcarTodas: useComando<void, void>(chave, () =>
       caixa.marcarTodasComoLidas(),
     ),

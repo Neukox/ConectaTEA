@@ -1,14 +1,16 @@
 import { ChevronRight, Clock } from 'lucide-react'
-import { rotas } from '~/shared/config/rotas'
+import { fichaDe } from '~/shared/config/rotas'
 import { cx } from '~/shared/lib/cx'
+import { diaCurto, diaPorExtenso } from '~/shared/lib/datas'
 import { Avatar, BotaoLink, Cartao, Etiqueta, Selo } from '~/shared/ui'
 import { CalendarSolidIcon, PersonIcon, TargetIcon } from '~/shared/ui/icones'
 import type { Crianca } from '../../domain/crianca'
 
+const SEM_DATA = 'Sem data marcada'
 const divisor = 'lg:border-l lg:border-line'
 
 /** Foto com um anel que mostra quantas metas já foram concluídas. */
-function AneldeMetas({ crianca: crianca }: { crianca: Crianca }) {
+function AneldeMetas({ crianca }: { crianca: Crianca }) {
   const parte = crianca.total
     ? (crianca.total - crianca.ativas) / crianca.total
     : 0
@@ -62,6 +64,7 @@ export function CartaoDaCrianca({
   /** Acabou de entrar na lista: chega com um brilho. */
   nova: boolean
 }) {
+  const { proxima } = crianca
   return (
     <Cartao
       aria-label={crianca.nome}
@@ -86,8 +89,7 @@ export function CartaoDaCrianca({
               className='size-15 shrink-0'
             />
             <span className='truncate'>
-              {crianca.data.replace(' de maio', '/05')}
-              {crianca.hora && `, ${crianca.hora}`}
+              {proxima ? `${diaCurto(proxima.dia)}, ${proxima.hora}` : SEM_DATA}
             </span>
           </p>
           <Etiqueta
@@ -108,7 +110,7 @@ export function CartaoDaCrianca({
             Principais áreas
           </h3>
           <ul className='fs-15.5 mt-8 leading-25.5'>
-            {crianca.areas.map((a) => (
+            {crianca.areas.slice(0, 2).map((a) => (
               <li key={a}>{a}</li>
             ))}
           </ul>
@@ -141,22 +143,24 @@ export function CartaoDaCrianca({
         </h3>
         <p className='fs-16 mt-1 flex gap-7 font-medium tracking-[-0.025em] text-[#0a5cf0]'>
           <span className='flex h-39 items-center rounded-full bg-[#e6f2ff] px-13 whitespace-nowrap'>
-            {crianca.data}
+            {proxima ? diaPorExtenso(proxima.dia) : SEM_DATA}
           </span>
-          {crianca.hora && (
+          {proxima && (
             <span className='flex h-39 items-center gap-10 rounded-full bg-[#e6f2ff] px-13'>
               <Clock
                 aria-hidden='true'
                 className='size-18'
               />
-              {crianca.hora}
+              {proxima.hora}
             </span>
           )}
         </p>
-        <p className='fs-15.75 mt-8 leading-24 lg:pl-5'>{crianca.sessao}</p>
+        <p className='fs-15.75 mt-8 leading-24 lg:pl-5'>
+          {proxima?.titulo ?? 'Nenhuma sessão agendada'}
+        </p>
       </div>
       <BotaoLink
-        to={rotas.prof.crianca}
+        to={fichaDe('profissional', crianca.id)}
         aria-label={`Ver perfil de ${crianca.nome}`}
         variante='neutro'
         className='fs-16.5 rd-16 group text-primary h-44 w-44 shrink-0 gap-18 after:absolute after:inset-0 max-lg:rounded-full lg:ml-auto lg:h-55 lg:w-141'

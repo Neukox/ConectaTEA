@@ -1,9 +1,11 @@
 export {
   portaDeLinks,
   portaDePassaporte,
+  portaDoLeitorDePassaporte,
   usePassaporte,
 } from './application/usePassaporte'
 export type {
+  LeitorDePassaporte,
   RepositorioDeLinks,
   RepositorioDePassaporte,
 } from './domain/RepositorioDePassaporte'

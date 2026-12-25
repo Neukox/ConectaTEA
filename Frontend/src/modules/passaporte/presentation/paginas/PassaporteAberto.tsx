@@ -1,23 +1,22 @@
 import { ArrowLeft, CalendarClock, LinkIcon, ShieldCheck } from 'lucide-react'
 import { Link, useLocation, useParams } from 'react-router'
-import lucas from '~/assets/avatar/lucas.webp'
 import { Capi } from '~/shared/capi/Capi'
 import { rotas } from '~/shared/config/rotas'
 import { LinkPular } from '~/shared/layout/LinkPular'
 import { Marca } from '~/shared/layout/Marca'
 import { useTitulo } from '~/shared/lib/useTitulo'
 import { Avatar, BotaoLink } from '~/shared/ui'
-import { useLinks, usePassaporte } from '../../application/usePassaporte'
+import { usePassaporteAberto } from '../../application/usePassaporte'
 import { Folha } from '../componentes/Folha'
 
 /** O que a escola ou um novo profissional abre pelo link: sem conta e só com o que foi liberado. */
 export function PassaporteAberto() {
-  const { codigo } = useParams()
-  const { links } = useLinks()
-  const passaporte = usePassaporte()
+  const { codigo = '' } = useParams()
+  const passaporte = usePassaporteAberto(codigo)
   const { state } = useLocation() as { state: { previa?: boolean } | null }
-  const link = links.find((l) => l.codigo === codigo)
-  useTitulo(link ? 'Passaporte do Lucas' : 'Passaporte indisponível')
+  useTitulo(
+    passaporte ? `Passaporte ${passaporte.do}` : 'Passaporte indisponível',
+  )
 
   return (
     <div className='min-h-dvh bg-[linear-gradient(180deg,#e4f2ff,#f6fbff_28rem)]'>
@@ -58,24 +57,25 @@ export function PassaporteAberto() {
           tabIndex={-1}
           className='outline-none'
         >
-          {link ? (
+          {passaporte ? (
             <>
               <div className='cartao rd-26 animate-surgir flex items-center gap-16 px-18 py-18 sm:gap-24 sm:px-28 sm:py-24'>
                 <Avatar
-                  src={lucas}
+                  src={passaporte.foto}
                   className='size-92 sm:size-124'
                 />
                 <div className='min-w-0'>
                   <h1 className='fs-27 sm:fs-36 leading-32 sm:leading-42'>
-                    Oi, eu sou o Lucas!
+                    Oi, eu sou {passaporte.o}!
                   </h1>
                   <p className='fs-17 sm:fs-19 mt-4 leading-24'>
-                    Tenho 8 anos. Isto aqui ajuda você a me conhecer melhor.
+                    Tenho {passaporte.anos} anos. Isto aqui ajuda você a me
+                    conhecer melhor.
                   </p>
                 </div>
               </div>
               <Folha
-                passaporte={passaporte}
+                passaporte={passaporte.secoes}
                 className='mt-14'
               />
               <ul className='fs-15 mt-16 grid gap-8 leading-21'>
@@ -84,16 +84,17 @@ export function PassaporteAberto() {
                     aria-hidden='true'
                     className='text-teal-strong size-20 shrink-0'
                   />
-                  Compartilhado por Mariana, mãe do Lucas. Use só para cuidar
-                  dele e não repasse.
+                  {passaporte.aviso}
                 </li>
-                <li className='flex gap-9'>
-                  <CalendarClock
-                    aria-hidden='true'
-                    className='text-primary-strong size-20 shrink-0'
-                  />
-                  Este acesso termina em {link.ate}.
-                </li>
+                {passaporte.ate && (
+                  <li className='flex gap-9'>
+                    <CalendarClock
+                      aria-hidden='true'
+                      className='text-primary-strong size-20 shrink-0'
+                    />
+                    Este acesso termina em {passaporte.ate}.
+                  </li>
+                )}
               </ul>
               <section
                 aria-labelledby='conheca'

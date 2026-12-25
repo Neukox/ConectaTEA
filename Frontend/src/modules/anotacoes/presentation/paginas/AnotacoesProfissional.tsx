@@ -1,8 +1,13 @@
 import { ArrowRight, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import lucas from '~/assets/avatar/lucas-anotacoes.webp'
-import { rotas } from '~/shared/config/rotas'
+import {
+  ComCriancaEmFoco,
+  retratoNa,
+  TrocarCrianca,
+  type CriancaEmFoco,
+} from '~/modules/foco'
+import { fichaDe } from '~/shared/config/rotas'
 import { AppShell } from '~/shared/layout/AppShell'
 import { CapiProfissional } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina } from '~/shared/layout/Pagina'
@@ -18,13 +23,24 @@ import { FiltrosDeAnotacoes } from '../componentes/FiltrosDeAnotacoes'
 import { NovaAnotacao } from '../componentes/NovaAnotacao'
 
 export function AnotacoesProfissional() {
-  const lista = useAnotacoes()
+  return (
+    <ComCriancaEmFoco
+      perfil='profissional'
+      titulo='Anotações'
+    >
+      {(crianca) => <AnotacoesDaCrianca crianca={crianca} />}
+    </ComCriancaEmFoco>
+  )
+}
+
+function AnotacoesDaCrianca({ crianca }: { crianca: CriancaEmFoco }) {
+  const lista = useAnotacoes(crianca.id)
   const destaque = useDestaque()
   const [filtro, setFiltro] = useState<Visibilidade | null>(null)
   const [busca, setBusca] = useState('')
   const [criando, setCriando] = useState(false)
-  const [aberta, setAberta] = useState<number | null>(null)
-  const [fixadas, setFixadas] = useState<number[]>([])
+  const [aberta, setAberta] = useState<string | null>(null)
+  const [fixadas, setFixadas] = useState<string[]>([])
 
   const visiveis = lista
     .filter(
@@ -41,7 +57,7 @@ export function AnotacoesProfissional() {
       (a, b) => Number(fixadas.includes(b.id)) - Number(fixadas.includes(a.id)),
     )
 
-  const alternarFixada = (id: number) =>
+  const alternarFixada = (id: string) =>
     comTransicao(() =>
       setFixadas((f) =>
         f.includes(id) ? f.filter((outra) => outra !== id) : [...f, id],
@@ -61,7 +77,7 @@ export function AnotacoesProfissional() {
       <div className='lg:pr-34 lg:pl-22'>
         <div className='flex items-start gap-12 lg:h-117'>
           <CabecalhoPagina
-            titulo='Anotações do Lucas'
+            titulo={`Anotações ${crianca.do}`}
             subtitulo='Registre observações e escolha quem pode ler cada uma.'
             className='min-w-0 flex-1 lg:pl-5'
           />
@@ -78,6 +94,7 @@ export function AnotacoesProfissional() {
           </Botao>
         </div>
 
+        <TrocarCrianca />
         <div className='grid gap-14 lg:grid-cols-[934fr_402fr]'>
           <div className='min-w-0'>
             <FiltrosDeAnotacoes
@@ -115,7 +132,9 @@ export function AnotacoesProfissional() {
             </ul>
             {visiveis.length === 0 && (
               <EstadoVazio>
-                Nenhuma anotação encontrada com esse filtro.
+                {lista.length
+                  ? 'Nenhuma anotação encontrada com esse filtro.'
+                  : 'A primeira anotação aparece aqui.'}
               </EstadoVazio>
             )}
           </div>
@@ -126,16 +145,20 @@ export function AnotacoesProfissional() {
               className='atraso-1 animate-surgir flex items-center gap-18 p-16 max-lg:hidden'
             >
               <Avatar
-                src={lucas}
+                src={retratoNa(crianca, 'anotacoes')}
                 className='size-92'
               />
               <div>
                 <p className='fs-22 text-navy leading-28 font-bold'>
-                  Lucas Silva
+                  {crianca.nome}
                 </p>
-                <p className='fs-16 leading-24'>8 anos · TEA Nível 1</p>
+                <p className='fs-16 leading-24'>
+                  {[`${crianca.anos} anos`, crianca.nivel]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
                 <Link
-                  to={rotas.prof.crianca}
+                  to={fichaDe('profissional', crianca.id)}
                   className='fs-15 group text-primary mt-3 inline-flex items-center gap-8 rounded-md font-medium hover:underline'
                 >
                   Ver perfil da criança
@@ -150,7 +173,12 @@ export function AnotacoesProfissional() {
           </div>
         </div>
       </div>
-      {criando && <NovaAnotacao aoFechar={() => setCriando(false)} />}
+      {criando && (
+        <NovaAnotacao
+          crianca={crianca}
+          aoFechar={() => setCriando(false)}
+        />
+      )}
     </AppShell>
   )
 }

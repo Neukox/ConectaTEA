@@ -2,12 +2,18 @@ import { CalendarDays } from 'lucide-react'
 import { rotas } from '~/shared/config/rotas'
 import { TituloCartao } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
-import { Cartao, LinkSeta, Selo } from '~/shared/ui'
+import { Cartao, EstadoVazio, LinkSeta, Selo } from '~/shared/ui'
 import { usePrazos } from '../../application/useMetas'
 import { temasDeMeta } from './temasDeMeta'
 
-export function ProximosPrazos({ className }: { className?: string }) {
-  const prazos = usePrazos()
+export function ProximosPrazos({
+  crianca,
+  className,
+}: {
+  crianca: string
+  className?: string
+}) {
+  const prazos = usePrazos(crianca)
   return (
     <Cartao
       className={cx(
@@ -39,23 +45,26 @@ export function ProximosPrazos({ className }: { className?: string }) {
       <ul className='grid gap-4'>
         {prazos.map((p) => (
           <li
-            key={p.titulo}
+            key={p.id}
             className='rd-14 border-line flex h-62 items-center border pr-15 pl-9'
           >
             <Selo
               {...temasDeMeta[p.tema]}
               className='size-53'
             />
-            <p className='ml-18'>
-              <span className='fs-15.75 text-navy block leading-22 font-semibold'>
+            <p className='ml-18 min-w-0'>
+              <span className='fs-15.75 text-navy block truncate leading-22 font-semibold'>
                 {p.titulo}
               </span>
               <span className='fs-14.75 block leading-21'>{p.falta}</span>
             </p>
-            <span className='fs-15 ml-auto'>{p.data}</span>
+            <span className='fs-15 ml-auto pl-8'>{p.data}</span>
           </li>
         ))}
       </ul>
+      {prazos.length === 0 && (
+        <EstadoVazio>Nenhum prazo em aberto.</EstadoVazio>
+      )}
     </Cartao>
   )
 }

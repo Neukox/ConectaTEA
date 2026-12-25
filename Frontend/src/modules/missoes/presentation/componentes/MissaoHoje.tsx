@@ -3,13 +3,38 @@ import { rotas } from '~/shared/config/rotas'
 import { cx } from '~/shared/lib/cx'
 import { Cartao, LinkSeta, Selo } from '~/shared/ui'
 import { useMissaoAtual } from '../../application/useMissoes'
+import type { Missao } from '../../domain/missao'
 import { RespostaDeHoje } from './RespostaDeHoje'
 import { useResponder } from './useResponder'
 
 /** A missão no painel da família: ler e responder sem abrir outra tela. */
-export function MissaoHoje({ className }: { className?: string }) {
-  const missao = useMissaoAtual()
-  const responder = useResponder()
+export function MissaoHoje({
+  crianca,
+  className,
+}: {
+  /** Id da criança. */
+  crianca: string
+  className?: string
+}) {
+  const missao = useMissaoAtual(crianca)
+  return (
+    missao && (
+      <CartaoDaMissao
+        missao={missao}
+        className={className}
+      />
+    )
+  )
+}
+
+function CartaoDaMissao({
+  missao,
+  className,
+}: {
+  missao: Missao
+  className?: string
+}) {
+  const responder = useResponder(missao)
   return (
     <Cartao
       aria-labelledby='missao-hoje'

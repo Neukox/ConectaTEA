@@ -1,5 +1,13 @@
-import { Check, ChevronRight, Star, Utensils } from 'lucide-react'
+import {
+  Activity,
+  BookOpen,
+  Check,
+  ChevronRight,
+  Star,
+  Utensils,
+} from 'lucide-react'
 import { rotas } from '~/shared/config/rotas'
+import type { Tema } from '~/shared/domain/tema'
 import { TituloCartao } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
 import {
@@ -13,14 +21,13 @@ import {
 import { GroupIcon, HeartIcon } from '~/shared/ui/icones'
 import type { Marco } from '../../domain/resumo'
 
-const estiloDoMarco: Record<
-  Marco['tipo'],
-  { icone: Icone; tom: Tom; cor?: string }
-> = {
+const estiloDoMarco: Record<Tema, { icone: Icone; tom: Tom; cor?: string }> = {
   comunicacao: { icone: Check, tom: 'teal' },
-  interacao: { icone: GroupIcon, tom: 'roxo' },
+  social: { icone: GroupIcon, tom: 'roxo' },
   rotina: { icone: Utensils, tom: 'azul', cor: 'text-primary' },
   regulacao: { icone: HeartIcon, tom: 'ambar' },
+  atencao: { icone: BookOpen, tom: 'ambar' },
+  motora: { icone: Activity, tom: 'teal' },
 }
 
 export function MarcosObservados({
@@ -59,10 +66,10 @@ export function MarcosObservados({
       />
       <ul className='mt-1 grid gap-8 sm:grid-cols-2 lg:-mr-2 lg:grid-cols-[repeat(4,minmax(0,1fr))]'>
         {marcos.map((m) => {
-          const { icone, tom, cor } = estiloDoMarco[m.tipo]
+          const { icone, tom, cor } = estiloDoMarco[m.tema]
           return (
             <li
-              key={m.data}
+              key={m.id}
               className='rd-12 border-line relative flex min-h-64 items-center border pr-2 pl-5'
             >
               <Selo
@@ -79,7 +86,9 @@ export function MarcosObservados({
                 >
                   {m.data}
                 </strong>
-                <Linhas>{m.texto}</Linhas>
+                <span className='line-clamp-3'>
+                  <Linhas>{m.texto}</Linhas>
+                </span>
               </p>
               <ChevronRight
                 aria-hidden='true'
@@ -90,6 +99,11 @@ export function MarcosObservados({
           )
         })}
       </ul>
+      {marcos.length === 0 && (
+        <p className='fs-14.5 py-14 text-center'>
+          Os avanços nas metas aparecem aqui.
+        </p>
+      )}
     </Cartao>
   )
 }

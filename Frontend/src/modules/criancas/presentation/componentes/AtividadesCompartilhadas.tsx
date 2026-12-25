@@ -1,24 +1,32 @@
 import { Link } from 'react-router'
 import { rotas } from '~/shared/config/rotas'
+import { chamar } from '~/shared/lib/chamar'
 import { cx } from '~/shared/lib/cx'
 import {
   Cartao,
+  EstadoVazio,
   LinkSeta,
   Selo,
   SetaCircular,
   type Icone,
   type Tom,
 } from '~/shared/ui'
-import { CalendarSolidIcon, DocIcon, GroupIcon } from '~/shared/ui/icones'
+import {
+  CalendarSolidIcon,
+  DocIcon,
+  GroupIcon,
+  TargetIcon,
+} from '~/shared/ui/icones'
 import type { AtividadeDaFamilia, FichaDaFamilia } from '../../domain/ficha'
 
 const estiloDaAtividade: Record<
   AtividadeDaFamilia['tipo'],
   { icone: Icone; tom: Tom }
 > = {
-  evolucao: { icone: CalendarSolidIcon, tom: 'roxo' },
-  sessao: { icone: DocIcon, tom: 'teal' },
-  grupo: { icone: GroupIcon, tom: 'ambar' },
+  sessao: { icone: CalendarSolidIcon, tom: 'roxo' },
+  anotacao: { icone: DocIcon, tom: 'teal' },
+  meta: { icone: TargetIcon, tom: 'teal' },
+  familia: { icone: GroupIcon, tom: 'ambar' },
 }
 
 export function AtividadesCompartilhadas({
@@ -31,7 +39,7 @@ export function AtividadesCompartilhadas({
   return (
     <Cartao
       className={cx(
-        'atraso-4 animate-surgir px-11 pt-7 pb-6 lg:h-222',
+        'atraso-4 animate-surgir px-11 pt-7 pb-6 lg:min-h-222',
         className,
       )}
     >
@@ -46,7 +54,7 @@ export function AtividadesCompartilhadas({
             Atividades recentes compartilhadas
           </h2>
           <p className='fs-13.75 leading-19'>
-            Atualizações dos profissionais sobre o Lucas.
+            Atualizações dos profissionais sobre {chamar(ficha).o}.
           </p>
         </div>
         <LinkSeta
@@ -57,13 +65,16 @@ export function AtividadesCompartilhadas({
           Ver todas
         </LinkSeta>
       </div>
+      {!ficha.atividades.length && (
+        <EstadoVazio>As novidades da equipe aparecem aqui.</EstadoVazio>
+      )}
       <ul className='mt-11'>
         {ficha.atividades.map((a, i) => (
           <li
-            key={a.titulo}
+            key={a.id}
             className='relative pl-5'
           >
-            {i < 2 && (
+            {i < ficha.atividades.length - 1 && (
               <span
                 aria-hidden='true'
                 className='absolute top-25 left-9 h-50 w-2 bg-[#dbe7fc]'
@@ -85,10 +96,12 @@ export function AtividadesCompartilhadas({
                 className='ml-13 size-43'
               />
               <span className='ml-14 min-w-0 flex-1'>
-                <span className='fs-14 text-navy block leading-18 font-semibold'>
+                <span className='fs-14 text-navy line-clamp-1 leading-18 font-semibold'>
                   {a.titulo}
                 </span>
-                <span className='fs-13.5 block leading-19'>{a.nota}</span>
+                <span className='fs-13.5 line-clamp-1 leading-19'>
+                  {a.nota}
+                </span>
               </span>
               <span className='fs-12.75 mr-9 hidden whitespace-nowrap sm:block'>
                 {a.quando}

@@ -18,7 +18,7 @@ const tipos: Array<{
     titulo: ['Nova anotação compartilhada'],
     texto: [
       'Quando um profissional compartilha',
-      'uma nova anotação sobre o Lucas.',
+      'uma nova anotação com você.',
     ],
     altura: 'lg:h-82',
   },

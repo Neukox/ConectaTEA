@@ -1,8 +1,6 @@
 import { Bell, Check, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
 import { Capi } from '~/shared/capi/Capi'
-import { rotas } from '~/shared/config/rotas'
 import { AppShell } from '~/shared/layout/AppShell'
 import { CapiProfissional } from '~/shared/layout/CapiMenu'
 import { DataDeHoje } from '~/shared/layout/DataDeHoje'
@@ -17,17 +15,17 @@ import { useNotificacoesDaEquipe } from '../../application/useNotificacoes'
 import { contarNaoLidas } from '../../domain/notificacao'
 import { ItemDeNotificacao } from '../componentes/ItemDeNotificacao'
 import { TiposDeNotificacao } from '../componentes/TiposDeNotificacao'
+import { useAbrir } from '../componentes/useAbrir'
 
 type Aba = 'todas' | 'naoLidas' | 'lidas'
 
 export function NotificacoesProfissional() {
-  const navegar = useNavigate()
+  const abrir = useAbrir('profissional')
   const avisar = useAviso()
-  const { lista, marcarComoLida, marcarTodas, limparLidas, restaurar } =
-    useNotificacoesDaEquipe()
+  const caixa = useNotificacoesDaEquipe()
+  const { lista, marcarComoLida, marcarTodas, limparLidas, restaurar } = caixa
   const [aba, setAba] = useState<Aba>('todas')
-  // A sétima notificação da contagem fica fora do recorte da tela de referência.
-  const [antigas, setAntigas] = useState(1)
+  const [antigas, setAntigas] = useState(caixa.antigas)
   const naoLidas = contarNaoLidas(lista)
   const lidas = lista.length - naoLidas + antigas
 
@@ -183,11 +181,11 @@ export function NotificacoesProfissional() {
                   <ItemDeNotificacao
                     key={n.id}
                     notificacao={n}
-                    primeira={i === 0}
+                    posicao={i}
                     ultima={i === visiveis.length - 1}
                     aoAbrir={() => {
                       marcarComoLida(n.id)
-                      navegar(rotas.prof.anotacoes)
+                      abrir(n)
                     }}
                   />
                 ))}

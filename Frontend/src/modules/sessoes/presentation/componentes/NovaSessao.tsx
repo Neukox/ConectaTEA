@@ -6,6 +6,7 @@ import { Painel } from '~/shared/ui/Painel'
 import { useAviso } from '~/shared/ui/useAviso'
 import { useAgendarSessao } from '../../application/useSessoes'
 import type { TipoSessao } from '../../domain/sessao'
+import { nomeDoTipo, tipos } from './estilos'
 
 export function NovaSessao({ aoFechar }: { aoFechar: () => void }) {
   const criancas = useCriancas()
@@ -22,7 +23,7 @@ export function NovaSessao({ aoFechar }: { aoFechar: () => void }) {
       <Formulario
         id='nova-sessao'
         aoEnviar={(d) => {
-          const crianca = criancas.find((c) => c.nome === d.crianca)
+          const crianca = criancas.find((c) => c.id === d.crianca)
           if (!crianca) return
           agendar(
             {
@@ -30,6 +31,7 @@ export function NovaSessao({ aoFechar }: { aoFechar: () => void }) {
               data: d.data!,
               hora: d.hora!,
               tipo: d.tipo as TipoSessao,
+              online: d.onde === 'online',
             },
             (sessao) => {
               destacar(`sessao-${sessao.id}`)
@@ -44,7 +46,12 @@ export function NovaSessao({ aoFechar }: { aoFechar: () => void }) {
           name='crianca'
         >
           {criancas.map((c) => (
-            <option key={c.nome}>{c.nome}</option>
+            <option
+              key={c.id}
+              value={c.id}
+            >
+              {c.nome}
+            </option>
           ))}
         </Escolha>
         <div className='grid grid-cols-2 gap-12'>
@@ -68,9 +75,21 @@ export function NovaSessao({ aoFechar }: { aoFechar: () => void }) {
           rotulo='Tipo'
           name='tipo'
         >
-          <option value='individual'>Sessão individual</option>
-          <option value='grupo'>Grupo de habilidades</option>
-          <option value='ocupacional'>Terapia ocupacional</option>
+          {(Object.keys(tipos) as TipoSessao[]).map((tipo) => (
+            <option
+              key={tipo}
+              value={tipo}
+            >
+              {nomeDoTipo(tipo)}
+            </option>
+          ))}
+        </Escolha>
+        <Escolha
+          rotulo='Onde'
+          name='onde'
+        >
+          <option value='presencial'>Presencial</option>
+          <option value='online'>Online</option>
         </Escolha>
       </Formulario>
     </Painel>

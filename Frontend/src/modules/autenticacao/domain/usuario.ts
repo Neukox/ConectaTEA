@@ -11,6 +11,8 @@ export interface Usuario {
 export interface Credenciais {
   email: string
   senha: string
+  /** Mantém a sessão aberta neste aparelho por mais tempo. */
+  lembrar?: boolean
 }
 
 export interface NovaConta extends Credenciais {

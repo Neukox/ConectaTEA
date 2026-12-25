@@ -7,7 +7,7 @@ import { useTelaPequena } from '~/shared/lib/useTelaPequena'
 import { Botao, Cartao } from '~/shared/ui'
 import { Painel } from '~/shared/ui/Painel'
 import { useAviso } from '~/shared/ui/useAviso'
-import { useCancelarSessao, useSessoes } from '../../application/useSessoes'
+import { useDesmarcarSessao, useSessoes } from '../../application/useSessoes'
 import { DetalheSessao } from '../componentes/DetalheSessao'
 import { FiltrosDeSessoes } from '../componentes/FiltrosDeSessoes'
 import { NovaSessao } from '../componentes/NovaSessao'
@@ -15,8 +15,9 @@ import { Reagendar } from '../componentes/Reagendar'
 import { RegistrarSessao } from '../componentes/RegistrarSessao'
 import { Situacao } from '../componentes/Situacao'
 import { TabelaDeSessoes } from '../componentes/TabelaDeSessoes'
+import { encerrada } from '../../domain/sessao'
 import type { Aba } from '../componentes/abas'
-import { tipos } from '../componentes/estilos'
+import { nomeDoTipo } from '../componentes/estilos'
 import { chave, type Ordem } from '../componentes/ordem'
 import type { Pedido } from '../componentes/pedido'
 
@@ -24,12 +25,12 @@ export function SessoesProfissional() {
   const avisar = useAviso()
   const pequena = useTelaPequena()
   const sessoes = useSessoes()
-  const { cancelar, restaurar } = useCancelarSessao()
+  const { cancelar, marcarFalta, restaurar } = useDesmarcarSessao()
   const [aberta, setAberta] = useState(false)
   const [pedido, setPedido] = useState<Pedido | null>(null)
   const [dia, setDia] = useState('')
   const [aba, setAba] = useState<Aba>('proximas')
-  const [selecionada, setSelecionada] = useState(1)
+  const [selecionada, setSelecionada] = useState('')
   const [ordem, setOrdem] = useState<Ordem>({
     coluna: 'data',
     crescente: true,
@@ -38,8 +39,7 @@ export function SessoesProfissional() {
   const visiveis = useMemo(() => {
     const lista = sessoes.filter(
       (s) =>
-        (aba === 'todas' ||
-          (aba === 'concluidas') === (s.status === 'Concluída')) &&
+        (aba === 'todas' || (aba === 'concluidas') === encerrada(s)) &&
         (!dia || s.data === dia),
     )
     const valor = chave[ordem.coluna]
@@ -50,18 +50,35 @@ export function SessoesProfissional() {
 
   const atual = sessoes.find((s) => s.id === selecionada) ?? visiveis[0]
 
-  function abrir(id: number) {
+  /** Das encerradas, a mais recente interessa primeiro. */
+  function mudarAba(nova: Aba) {
+    setAba(nova)
+    setOrdem({ coluna: 'data', crescente: nova !== 'concluidas' })
+  }
+
+  function abrir(id: string) {
     setSelecionada(id)
     setAberta(true)
   }
 
   function pedir(p: Pedido) {
-    if (p !== 'cancelar') return setPedido(p)
     if (!atual) return
+    // Fixa a sessão: depois do registro ela muda de aba, mas continua aberta.
+    setSelecionada(atual.id)
+    if (p !== 'cancelar') return setPedido(p)
     setAberta(false)
     const { id, crianca } = atual
     cancelar(id, () =>
       avisar(`Sessão de ${crianca} cancelada.`, () => restaurar(id)),
+    )
+  }
+
+  function faltou() {
+    if (!atual) return
+    setPedido(null)
+    const { id, crianca } = atual
+    marcarFalta(id, () =>
+      avisar(`Falta de ${crianca} registrada.`, () => restaurar(id)),
     )
   }
 
@@ -101,7 +118,7 @@ export function SessoesProfissional() {
           <div className='grid min-w-0 content-start gap-15'>
             <FiltrosDeSessoes
               aba={aba}
-              aoMudarAba={setAba}
+              aoMudarAba={mudarAba}
               dia={dia}
               aoMudarDia={setDia}
               sessoes={sessoes}
@@ -111,7 +128,7 @@ export function SessoesProfissional() {
               sessoes={visiveis}
               ordem={ordem}
               aoOrdenar={setOrdem}
-              selecionada={selecionada}
+              selecionada={atual?.id}
               aoAbrir={abrir}
             />
           </div>
@@ -142,7 +159,7 @@ export function SessoesProfissional() {
       {aberta && pequena && atual && (
         <Painel
           titulo={`${atual.dia}, ${atual.hora}`}
-          subtitulo={tipos[atual.tipo].linhas.join(' ')}
+          subtitulo={nomeDoTipo(atual.tipo)}
           aoFechar={() => setAberta(false)}
         >
           <Situacao
@@ -159,6 +176,7 @@ export function SessoesProfissional() {
       {pedido === 'registrar' && atual && (
         <RegistrarSessao
           sessao={atual}
+          aoFaltar={faltou}
           aoFechar={() => setPedido(null)}
         />
       )}

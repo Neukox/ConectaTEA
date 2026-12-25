@@ -8,18 +8,13 @@ import {
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import lucas from '~/assets/avatar/lucas-sessao.webp'
-import { rotas } from '~/shared/config/rotas'
+import { fichaDe, rotas } from '~/shared/config/rotas'
 import { cx } from '~/shared/lib/cx'
 import { emData, paraIso } from '~/shared/lib/datas'
 import { Avatar, Botao, BotaoLink, SetaCircular, type Icone } from '~/shared/ui'
 import { DocIcon, TargetIcon } from '~/shared/ui/icones'
-import {
-  DURACAO_EM_MINUTOS,
-  OBJETIVOS_DA_SESSAO,
-  type Sessao,
-} from '../../domain/sessao'
-import { tipos } from './estilos'
+import { encerrada, type Sessao } from '../../domain/sessao'
+import { nomeDoTipo } from './estilos'
 import type { Pedido } from './pedido'
 
 function LinhaDetalhe({
@@ -55,14 +50,15 @@ export function DetalheSessao({
   sessao: Sessao
   aoPedir: (p: Pedido) => void
 }) {
+  const fim = encerrada(atual)
   return (
     <>
       <Link
-        to={rotas.prof.crianca}
+        to={fichaDe('profissional', atual.criancaId)}
         className='group linha-interativa rd-16 border-line mt-4 flex h-80 items-center border pr-7 pl-10 lg:mt-14 lg:h-92'
       >
         <Avatar
-          src={atual.id === 1 ? lucas : atual.foto}
+          src={atual.retrato ?? atual.foto}
           className='size-64'
         />
         <span className='ml-22'>
@@ -70,7 +66,8 @@ export function DetalheSessao({
             {atual.crianca}
           </span>
           <span className='fs-16 mt-2 block leading-24'>
-            {atual.anos} anos&nbsp; •&nbsp; TEA Nível 1
+            {atual.anos} anos
+            {atual.nivel && <>&nbsp; •&nbsp; {atual.nivel}</>}
           </span>
         </span>
         <SetaCircular className='ml-auto size-36' />
@@ -90,7 +87,7 @@ export function DetalheSessao({
           icone={Clock}
           rotulo='Horário'
         >
-          {atual.hora} - {atual.fim} ({DURACAO_EM_MINUTOS} minutos)
+          {atual.hora} - {atual.fim} ({atual.duracao} minutos)
         </LinhaDetalhe>
         <LinhaDetalhe
           icone={UsersRound}
@@ -114,35 +111,42 @@ export function DetalheSessao({
           icone={MessageCircle}
           rotulo='Tipo de sessão'
         >
-          {tipos[atual.tipo].linhas.join(' ')}
+          {nomeDoTipo(atual.tipo)}
+          {atual.online && ', online'}
         </LinhaDetalhe>
       </dl>
-      <h3 className='fs-15.75 mt-16 flex items-center gap-17 font-normal text-[#2c348f]'>
-        <TargetIcon className='size-27 text-[#07a396]' />
-        Objetivos da sessão
-      </h3>
-      <ul className='fs-15.5 mt-3 list-disc pl-66 leading-24 marker:text-[#2c348f]'>
-        {OBJETIVOS_DA_SESSAO.map((objetivo) => (
-          <li
-            key={objetivo}
-            className='lg:whitespace-nowrap'
-          >
-            {objetivo}
-          </li>
-        ))}
-      </ul>
+      {atual.objetivos.length > 0 && (
+        <>
+          <h3 className='fs-15.75 mt-16 flex items-center gap-17 font-normal text-[#2c348f]'>
+            <TargetIcon className='size-27 text-[#07a396]' />
+            Objetivos da sessão
+          </h3>
+          <ul className='fs-15.5 mt-3 list-disc pl-66 leading-24 marker:text-[#2c348f]'>
+            {atual.objetivos.map((objetivo) => (
+              <li
+                key={objetivo}
+                className='lg:whitespace-nowrap'
+              >
+                {objetivo}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
 
       <div className='border-line mt-17 grid gap-9 border-t pt-15'>
         <Botao
           data-treino='registrar-sessao'
-          disabled={atual.status === 'Concluída'}
+          disabled={!atual.podeRegistrar || fim}
           className='fs-17 rd-13 h-54 gap-14'
           onClick={() => aoPedir('registrar')}
         >
           <DocIcon className='size-25' />
           {atual.status === 'Concluída'
             ? 'Sessão registrada'
-            : 'Registrar sessão'}
+            : !atual.podeRegistrar && atual.podeEditar && !fim
+              ? 'Registre depois do início'
+              : 'Registrar sessão'}
         </Botao>
         <BotaoLink
           variante='neutro'
@@ -159,6 +163,7 @@ export function DetalheSessao({
           <Botao
             variante='neutro'
             className='fs-15.75 rd-13 [&_svg]:text-primary h-53 gap-15 font-medium text-[#1f45c9]'
+            disabled={!atual.podeEditar || fim}
             onClick={() => aoPedir('reagendar')}
           >
             <CalendarDays
@@ -170,6 +175,7 @@ export function DetalheSessao({
           <Botao
             variante='perigo'
             className='fs-15.25 rd-13 h-53 gap-13 font-medium'
+            disabled={!atual.podeEditar || fim}
             onClick={() => aoPedir('cancelar')}
           >
             <Trash2

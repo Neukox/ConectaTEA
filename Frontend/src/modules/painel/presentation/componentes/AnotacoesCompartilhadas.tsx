@@ -6,6 +6,7 @@ import { cx } from '~/shared/lib/cx'
 import {
   Avatar,
   Cartao,
+  EstadoVazio,
   Linhas,
   LinkSeta,
   Selo,
@@ -39,9 +40,12 @@ export function AnotacoesCompartilhadas({ className }: { className?: string }) {
           </LinkSeta>
         }
       />
+      {!anotacoes.length && (
+        <EstadoVazio>As anotações da equipe aparecem aqui.</EstadoVazio>
+      )}
       <ul className='grid grid-cols-1 gap-5'>
         {anotacoes.map((a) => (
-          <li key={a.quando}>
+          <li key={a.id}>
             <Link
               to={rotas.prof.anotacoes}
               className='group linha-interativa rd-14 border-line relative flex min-h-94 border px-5 pt-8 pb-5'
@@ -55,7 +59,7 @@ export function AnotacoesCompartilhadas({ className }: { className?: string }) {
                   {a.autor}
                 </span>
                 <span className='fs-13.25 block leading-18'>{a.area}</span>
-                <span className='fs-13.75 block leading-19'>
+                <span className='fs-13.75 line-clamp-2 leading-19'>
                   <Linhas>{a.texto}</Linhas>
                 </span>
               </span>

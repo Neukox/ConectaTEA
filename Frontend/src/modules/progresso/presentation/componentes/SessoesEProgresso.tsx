@@ -21,14 +21,22 @@ export function SessoesEProgresso({
     : [586, 96, 42, 544, 7, 74]
   const vao = (x1 - x0) / rotulos.length
   const X = rotulos.map((_, i) => x0 + vao * (i + 0.5))
-  const Y = (v: number) => base - (v / 20) * (base - topo)
+  /** O eixo cresce de 20 em 20 para caber o mês mais cheio. */
+  const teto = Math.max(
+    20,
+    Math.ceil(Math.max(...sessoes, ...anotacoes) / 20) * 20,
+  )
+  const altura = (parte: number) => base - parte * (base - topo)
+  const Y = (v: number) => altura(v / teto)
   const barra = Math.min(26, vao / 3.4)
   const { mes: tocado, eventos } = useToqueNoMes(X, W)
   const mes = tocado ?? foco?.mes ?? null
   const apagada = (nome: string) =>
     foco?.serie && foco.serie !== nome ? 0.25 : 1
   const lido = mes ?? rotulos.length - 1
-  const linha = progresso.map((v, i) => [X[i]!, Y(v / 5)] as [number, number])
+  const linha = progresso.flatMap((v, i) =>
+    v === null ? [] : [{ mes: i, x: X[i]!, y: altura(v / 100) }],
+  )
 
   return (
     <figure>
@@ -48,25 +56,25 @@ export function SessoesEProgresso({
           fontSize={pequena ? 13 : 12}
           fill='#5d66a6'
         >
-          {(pequena ? [20, 15, 10, 5, 0] : [20, 10, 0]).map((v) => (
+          {(pequena ? [1, 0.75, 0.5, 0.25, 0] : [1, 0.5, 0]).map((v) => (
             <g key={v}>
               <path
-                d={`M${x0} ${Y(v)}H${x1}`}
+                d={`M${x0} ${altura(v)}H${x1}`}
                 stroke={v ? '#edf2fb' : '#d5def1'}
               />
               <text
                 x={x0 - 8}
-                y={Y(v) + 4}
+                y={altura(v) + 4}
                 textAnchor='end'
               >
-                {v}
+                {v * teto}
               </text>
               <text
                 x={x1 + 6}
-                y={Y(v) + 4}
+                y={altura(v) + 4}
                 fill='#007f79'
               >
-                {v * 5}%
+                {v * 100}%
               </text>
             </g>
           ))}
@@ -113,7 +121,7 @@ export function SessoesEProgresso({
           opacity={apagada('Progresso')}
         >
           <path
-            d={`M${linha.map((p) => p.join(' ')).join('L')}`}
+            d={linha.map(({ x, y }, i) => `${i ? 'L' : 'M'}${x} ${y}`).join('')}
             fill='none'
             stroke='#0b8a7f'
             strokeWidth='2.4'
@@ -122,7 +130,7 @@ export function SessoesEProgresso({
             className='animate-tracar'
             style={{ animationDelay: '500ms' }}
           />
-          {linha.map(([x, y], i) => (
+          {linha.map(({ mes: i, x, y }) => (
             <circle
               key={x}
               cx={x}
@@ -160,7 +168,9 @@ export function SessoesEProgresso({
             className='h-3 w-18 rounded-full bg-[#0b8a7f]'
           />
           Progresso
-          <strong className='text-navy tabular-nums'>{progresso[lido]}%</strong>
+          <strong className='text-navy tabular-nums'>
+            {progresso[lido] == null ? '–' : `${progresso[lido]}%`}
+          </strong>
         </span>
       </figcaption>
       <Tabela

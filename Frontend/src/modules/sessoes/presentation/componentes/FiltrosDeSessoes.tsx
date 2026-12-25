@@ -1,8 +1,9 @@
 import { CalendarDays } from 'lucide-react'
 import { cx } from '~/shared/lib/cx'
+import { diaDoMes, paraIso } from '~/shared/lib/datas'
 import { comTransicao } from '~/shared/lib/transicao'
 import { Cartao, Seletor } from '~/shared/ui'
-import type { Sessao } from '../../domain/sessao'
+import { encerrada, type Sessao } from '../../domain/sessao'
 import { abas, type Aba } from './abas'
 
 /** Filtro por situação e por dia. */
@@ -20,10 +21,13 @@ export function FiltrosDeSessoes({
   sessoes: Sessao[]
 }) {
   const totais = {
-    proximas: sessoes.filter((s) => s.status !== 'Concluída').length,
-    concluidas: sessoes.filter((s) => s.status === 'Concluída').length,
+    proximas: sessoes.filter((s) => !encerrada(s)).length,
+    concluidas: sessoes.filter(encerrada).length,
     todas: sessoes.length,
   }
+  const dias = [...new Map(sessoes.map((s) => [s.data, s])).values()].sort(
+    (a, b) => paraIso(a.data).localeCompare(paraIso(b.data)),
+  )
   return (
     <Cartao
       aria-label='Filtros'
@@ -72,9 +76,14 @@ export function FiltrosDeSessoes({
           selectClassName='fs-16.5 rd-15 pl-54'
         >
           <option value=''>Todos os dias</option>
-          <option value='15/05/2025'>Hoje, 15 de maio</option>
-          <option value='16/05/2025'>Amanhã, 16 de maio</option>
-          <option value='17/05/2025'>Sábado, 17 de maio</option>
+          {dias.map((s) => (
+            <option
+              key={s.data}
+              value={s.data}
+            >
+              {`${s.dia}, ${diaDoMes(paraIso(s.data))}`}
+            </option>
+          ))}
         </Seletor>
       </div>
     </Cartao>

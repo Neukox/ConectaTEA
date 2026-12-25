@@ -1,7 +1,7 @@
 import { CalendarDays, Clock } from 'lucide-react'
 import { rotas } from '~/shared/config/rotas'
 import { cx } from '~/shared/lib/cx'
-import { Cartao, Selo, type Icone, type Tom } from '~/shared/ui'
+import { Cartao, EstadoVazio, Selo, type Icone, type Tom } from '~/shared/ui'
 import { DocIcon, GroupIcon, TargetIcon } from '~/shared/ui/icones'
 import type { AtividadeRecente } from '../../domain/painel'
 import { Titulo } from './Titulo'
@@ -45,10 +45,13 @@ export function AtividadesRecentes({
           />
         }
       />
+      {!atividades.length && (
+        <EstadoVazio>As novidades da equipe aparecem aqui.</EstadoVazio>
+      )}
       <ul className='mt-6'>
         {atividades.map((a, i) => (
           <li
-            key={a.titulo}
+            key={a.id}
             className={cx(
               'relative flex items-start gap-13 pb-12 pl-6 lg:pb-0',
               alturas[i],
@@ -61,7 +64,7 @@ export function AtividadesRecentes({
                 i ? 'bg-primary' : 'bg-[#5b4ff0]',
               )}
             />
-            {i < 3 && (
+            {i < atividades.length - 1 && (
               <span
                 aria-hidden='true'
                 className='absolute top-29 -bottom-19 left-10 w-2 bg-[#dbe7fc]'
@@ -72,8 +75,10 @@ export function AtividadesRecentes({
               className='size-45'
             />
             <div className='ml-3 min-w-0 flex-1 pt-8'>
-              <p className='fs-14.5 text-ink leading-19'>{a.titulo}</p>
-              <p className='fs-13.75 leading-19'>{a.nota}</p>
+              <p className='fs-14.5 text-ink line-clamp-1 leading-19'>
+                {a.titulo}
+              </p>
+              <p className='fs-13.75 line-clamp-1 leading-19'>{a.nota}</p>
             </div>
             <p className='fs-14 pt-9 pr-6 whitespace-nowrap'>
               {a.dia}

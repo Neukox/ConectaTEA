@@ -11,9 +11,9 @@ export function useResumoDaEquipe() {
   return useConsulta([...CHAVE, 'equipe'], () => servico.obterResumoDaEquipe())
 }
 
-export function useResumoDaFamilia() {
+export function useResumoDaFamilia(crianca: string) {
   const servico = usePorta(portaDoPainel)
-  return useConsulta([...CHAVE, 'familia'], () =>
-    servico.obterResumoDaFamilia(),
+  return useConsulta([...CHAVE, 'familia', crianca], () =>
+    servico.obterResumoDaFamilia(crianca),
   )
 }

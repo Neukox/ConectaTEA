@@ -2,9 +2,16 @@
 export interface ResumoDaEquipe {
   criancas: number
   sessoesDaSemana: number
+  /** Sem ele, o painel soma as metas de todas as situações. */
+  metasAtivas?: number
+  /** O que o número de notificações está contando. */
+  notaDasNotificacoes: string
+  /** Períodos que o progresso das metas deixa escolher. */
+  periodos: string[]
 }
 
 export interface AtividadeRecente {
+  id: string
   tipo: 'anotacao' | 'sessao' | 'meta' | 'progresso'
   titulo: string
   nota: string
@@ -22,7 +29,7 @@ export interface ProximaSessao {
 }
 
 export interface ResumoDaFamilia {
-  crianca: { nome: string; anos: number; foto: string }
-  proximaSessao: ProximaSessao
+  /** Nulo quando nada está marcado. */
+  proximaSessao: ProximaSessao | null
   atividades: AtividadeRecente[]
 }

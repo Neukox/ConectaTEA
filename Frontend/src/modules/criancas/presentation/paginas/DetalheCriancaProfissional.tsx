@@ -1,10 +1,12 @@
 import { ArrowLeft, Clock, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
+import { useFocar } from '~/modules/foco'
 import { Folha, ResumoDoPassaporte, usePassaporte } from '~/modules/passaporte'
 import { rotas } from '~/shared/config/rotas'
 import { AppShell } from '~/shared/layout/AppShell'
 import { CapiProfissional } from '~/shared/layout/CapiMenu'
+import { chamar } from '~/shared/lib/chamar'
 import { cx } from '~/shared/lib/cx'
 import { useTitulo } from '~/shared/lib/useTitulo'
 import { Cartao, Selo } from '~/shared/ui'
@@ -20,13 +22,20 @@ import { InformacoesDaCrianca } from '../componentes/InformacoesDaCrianca'
 import { ResponsaveisVinculados } from '../componentes/ResponsaveisVinculados'
 import { ResumoDaCrianca } from '../componentes/ResumoDaCrianca'
 import { UltimaAtividade } from '../componentes/UltimaAtividade'
+import { useJanelasDaFicha } from '../componentes/useJanelasDaFicha'
 
 export function DetalheCriancaProfissional() {
   const { crianca = '' } = useParams()
   const ficha = useFichaDaEquipe(crianca)
+  useFocar(ficha.id)
   useTitulo(ficha.nome)
-  const passaporte = usePassaporte()
+  const nome = chamar(ficha)
+  const passaporte = usePassaporte(ficha.id)
   const [passaporteAberto, setPassaporteAberto] = useState(false)
+  const { editar, abrirCirculo, convidar, janelas } = useJanelasDaFicha(
+    ficha,
+    'profissional',
+  )
   const abas = useAbas<'agora' | 'equipe' | 'dados'>('agora')
 
   return (
@@ -56,7 +65,12 @@ export function DetalheCriancaProfissional() {
 
         <ResumoDaCrianca
           ficha={ficha}
-          aoAbrirPassaporte={() => setPassaporteAberto(true)}
+          aoAbrirPassaporte={
+            passaporte.some(({ itens }) => itens.length)
+              ? () => setPassaporteAberto(true)
+              : undefined
+          }
+          aoEditar={editar}
         />
 
         <AtalhosDaCrianca />
@@ -79,10 +93,13 @@ export function DetalheCriancaProfissional() {
         <div className='grid gap-13 lg:mt-13 lg:grid-cols-[385fr_538fr_415fr]'>
           <div className='grid content-start gap-13'>
             <InformacoesDaCrianca
+              aoEditar={editar}
               className={abas.em('dados')}
               ficha={ficha}
             />
             <ResponsaveisVinculados
+              aoAbrirCirculo={abrirCirculo}
+              aoConvidar={convidar}
               className={abas.em('dados')}
               ficha={ficha}
             />
@@ -102,7 +119,7 @@ export function DetalheCriancaProfissional() {
               />
               <div>
                 <h2 className='fs-18.25 leading-24 lg:mt-7'>
-                  Ciclo de cuidado do Lucas
+                  Ciclo de cuidado {nome.do}
                 </h2>
                 <p className='fs-15.75 leading-22'>
                   Trabalho colaborativo para um desenvolvimento integral
@@ -112,16 +129,24 @@ export function DetalheCriancaProfissional() {
             <div className='mt-14 lg:mt-12'>
               <CicloDaCrianca
                 ficha={ficha}
-                relacoes={[
-                  [
+                relacoes={{
+                  familia: [
                     'Participa ativamente',
                     'e traz informações',
                     'do contexto familiar',
                   ],
-                  ['Compartilha', 'observações do dia a dia'],
-                  ['Orienta estratégias', 'e acompanha', 'o desenvolvimento'],
-                  ['Compartilha avanços', 'e desafios da comunicação'],
-                ]}
+                  psicologia: ['Compartilha', 'observações do dia a dia'],
+                  terapia: [
+                    'Orienta estratégias',
+                    'e acompanha',
+                    'o desenvolvimento',
+                  ],
+                  fonoaudiologia: [
+                    'Compartilha avanços',
+                    'e desafios da comunicação',
+                  ],
+                  outra: ['Acompanha', 'o desenvolvimento'],
+                }}
               />
             </div>
           </Cartao>
@@ -138,10 +163,11 @@ export function DetalheCriancaProfissional() {
           </div>
         </div>
       </div>
+      {janelas}
       {passaporteAberto && (
         <Painel
-          titulo='Passaporte do Lucas'
-          subtitulo='Montado pela família para quem cuida dele.'
+          titulo={`Passaporte ${nome.do}`}
+          subtitulo='Montado pela família para quem cuida da criança.'
           aoFechar={() => setPassaporteAberto(false)}
           largura='sm:max-w-860'
         >

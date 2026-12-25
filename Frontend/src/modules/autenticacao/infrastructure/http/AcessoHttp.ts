@@ -26,18 +26,16 @@ const papelSemProfissao: Record<Perfil, string> = {
   responsavel: 'Responsável',
 }
 
-function paraUsuario({
-  nome,
-  perfil,
-  profissao,
-  fotoUrl,
-}: ContaDaApi): Usuario {
+const paraUsuario = (
+  { nome, perfil, profissao, fotoUrl }: ContaDaApi,
+  enderecoDe: (caminho: string) => string,
+): Usuario => {
   const area = perfilDaConta[perfil]
   return {
     nome,
     perfil: area,
     papel: profissao ?? papelSemProfissao[area],
-    foto: fotoUrl ?? undefined,
+    foto: fotoUrl ? enderecoDe(fotoUrl) : undefined,
   }
 }
 
@@ -81,11 +79,16 @@ export class AcessoHttp implements ServicoDeAcesso {
 
   async obterUsuario() {
     try {
-      return paraUsuario(await this.api.ler<ContaDaApi>('/auth/me'))
+      const conta = await this.api.ler<ContaDaApi>('/auth/me')
+      return paraUsuario(conta, (caminho) => this.api.enderecoDe(caminho))
     } catch (erro) {
       if (semSessao(erro)) return null
       throw erro
     }
+  }
+
+  async trocarSenha(senhaAtual: string, novaSenha: string) {
+    await this.api.alterar('PUT', '/auth/password', { senhaAtual, novaSenha })
   }
 
   async pedirNovaSenha(email: string) {

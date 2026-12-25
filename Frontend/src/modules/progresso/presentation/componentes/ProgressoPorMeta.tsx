@@ -1,11 +1,13 @@
-import { Hand } from 'lucide-react'
+import { Activity, BookOpen, Hand } from 'lucide-react'
 import { Link } from 'react-router'
 import { rotas } from '~/shared/config/rotas'
+import type { Tema } from '~/shared/domain/tema'
 import { TituloCartao } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
 import {
   Barra,
   Cartao,
+  EstadoVazio,
   Etiqueta,
   LinkSeta,
   Selo,
@@ -19,16 +21,15 @@ import {
   HeartIcon,
   TargetIcon,
 } from '~/shared/ui/icones'
-import type { AreaDeProgresso, ProgressoDaMeta } from '../../domain/resumo'
+import type { ProgressoDaMeta } from '../../domain/resumo'
 
-const estiloDaArea: Record<
-  AreaDeProgresso,
-  { icone: Icone; tom: Tom; cor: string }
-> = {
+const estiloDaArea: Record<Tema, { icone: Icone; tom: Tom; cor: string }> = {
   comunicacao: { icone: ChatSolidIcon, tom: 'azul', cor: 'bg-[#2489fb]' },
-  interacao: { icone: GroupIcon, tom: 'azul', cor: 'bg-[#a366f5]' },
-  autonomia: { icone: Hand, tom: 'teal', cor: 'bg-[#19ab9d]' },
+  social: { icone: GroupIcon, tom: 'azul', cor: 'bg-[#a366f5]' },
+  rotina: { icone: Hand, tom: 'teal', cor: 'bg-[#19ab9d]' },
   regulacao: { icone: HeartIcon, tom: 'ambar', cor: 'bg-[#ffbb12]' },
+  atencao: { icone: BookOpen, tom: 'ambar', cor: 'bg-[#ffbb12]' },
+  motora: { icone: Activity, tom: 'teal', cor: 'bg-[#19ab9d]' },
 }
 
 export function ProgressoPorMeta({
@@ -69,9 +70,9 @@ export function ProgressoPorMeta({
       />
       <ul>
         {metas.map((m) => {
-          const { icone, tom, cor } = estiloDaArea[m.area]
+          const { icone, tom, cor } = estiloDaArea[m.tema]
           return (
-            <li key={m.nome}>
+            <li key={m.id}>
               <Link
                 to={rotas.prof.metas}
                 className='group rd-12 flex h-57 items-center border-b border-[#eef3fc] pr-5 pl-9 hover:bg-[#f7fbff]'
@@ -107,6 +108,9 @@ export function ProgressoPorMeta({
           )
         })}
       </ul>
+      {metas.length === 0 && (
+        <EstadoVazio>Nenhuma meta em andamento.</EstadoVazio>
+      )}
     </Cartao>
   )
 }

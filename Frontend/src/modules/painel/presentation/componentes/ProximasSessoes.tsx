@@ -1,10 +1,17 @@
 import { CalendarDays } from 'lucide-react'
 import { Link } from 'react-router'
-import { useSessoesDeHoje } from '~/modules/sessoes'
+import { useProximasSessoes } from '~/modules/sessoes'
 import { rotas } from '~/shared/config/rotas'
 import { TituloCartao } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
-import { Avatar, Cartao, LinkSeta, Selo, SetaCircular } from '~/shared/ui'
+import {
+  Avatar,
+  Cartao,
+  EstadoVazio,
+  LinkSeta,
+  Selo,
+  SetaCircular,
+} from '~/shared/ui'
 
 const coresDosHorarios = [
   'bg-[#e0efff] text-primary-strong',
@@ -14,7 +21,7 @@ const coresDosHorarios = [
 ]
 
 export function ProximasSessoes({ className }: { className?: string }) {
-  const sessoesDeHoje = useSessoesDeHoje()
+  const sessoes = useProximasSessoes()
   return (
     <Cartao
       data-treino='proximas-sessoes'
@@ -40,9 +47,10 @@ export function ProximasSessoes({ className }: { className?: string }) {
           </LinkSeta>
         }
       />
+      {!sessoes.length && <EstadoVazio>Nenhuma sessão marcada.</EstadoVazio>}
       <ul className='grid grid-cols-1 gap-6'>
-        {sessoesDeHoje.map((s, i) => (
-          <li key={s.hora}>
+        {sessoes.map((s, i) => (
+          <li key={s.id}>
             <Link
               to={rotas.prof.sessoes}
               className='group linha-interativa rd-14 border-line flex h-66 items-center border pr-5 pl-4'
@@ -64,10 +72,10 @@ export function ProximasSessoes({ className }: { className?: string }) {
                   {s.nome}
                 </span>
                 <span className='fs-13.5 leading-20 max-lg:line-clamp-1 lg:block'>
-                  {s.tipo}
+                  {s.descricao}
                 </span>
               </span>
-              {i === 0 && (
+              {s.agora && (
                 <span className='fs-13.5 text-teal-strong ml-auto flex items-center gap-7 rounded-full bg-[#def8f2] px-8 leading-26 font-semibold lg:px-10'>
                   <span
                     aria-hidden='true'
@@ -79,7 +87,7 @@ export function ProximasSessoes({ className }: { className?: string }) {
                 </span>
               )}
               <SetaCircular
-                className={cx('size-33', i === 0 ? 'ml-8' : 'ml-auto')}
+                className={cx('size-33', s.agora ? 'ml-8' : 'ml-auto')}
               />
             </Link>
           </li>

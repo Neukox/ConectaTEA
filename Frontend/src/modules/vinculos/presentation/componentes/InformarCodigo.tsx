@@ -5,20 +5,25 @@ import { useAviso } from '~/shared/ui/useAviso'
 import { limparCodigo } from '../../domain/convite'
 import { Passo } from './Passo'
 
+/** O que a pessoa lê embaixo do código. */
+export type SituacaoDoCodigo =
+  { tipo: 'encontrado' } | { tipo: 'espera' | 'falha'; texto: string }
+
 export function InformarCodigo({
   aba,
   className,
   codigo,
   aoMudarCodigo,
-  valido,
+  situacao,
 }: {
   aba: 'codigo' | 'qr'
   className?: string
   codigo: string
   aoMudarCodigo: (valor: string) => void
-  valido: boolean
+  situacao: SituacaoDoCodigo
 }) {
   const avisar = useAviso()
+  const encontrado = situacao.tipo === 'encontrado'
   return (
     <div
       role='tabpanel'
@@ -45,11 +50,11 @@ export function InformarCodigo({
               onChange={(e) => aoMudarCodigo(limparCodigo(e.target.value))}
               autoComplete='off'
               spellCheck={false}
-              aria-invalid={!valido}
+              aria-invalid={situacao.tipo === 'falha'}
               aria-describedby='codigo-situacao'
               className='fs-18.5 rd-14 h-51 w-full border border-[#c8d3ee] bg-white pr-56 pl-21 text-[#3338a5]'
             />
-            {valido && (
+            {encontrado && (
               <span
                 aria-hidden='true'
                 className='animate-confirmar absolute top-12 right-17 grid size-28 place-items-center rounded-full bg-[#0a9a8d] text-white'
@@ -66,10 +71,11 @@ export function InformarCodigo({
             role='status'
             className={cx(
               'fs-15 mt-12 flex min-h-24 items-center gap-8 lg:pl-2',
-              valido ? 'text-[#0b7f72]' : 'text-rose',
+              encontrado && 'text-[#0b7f72]',
+              situacao.tipo === 'falha' && 'text-rose',
             )}
           >
-            {valido ? (
+            {encontrado ? (
               <>
                 <CircleCheck
                   aria-hidden='true'
@@ -78,7 +84,7 @@ export function InformarCodigo({
                 Código válido! Criança encontrada.
               </>
             ) : (
-              'Use o formato CTEA-0000-0000, como está no convite.'
+              situacao.texto
             )}
           </p>
         </Passo>

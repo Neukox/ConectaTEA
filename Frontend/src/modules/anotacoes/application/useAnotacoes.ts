@@ -16,15 +16,24 @@ export const portaDeAnotacoesCompartilhadas =
 
 const CHAVE = ['anotacoes']
 
-export function useAnotacoes() {
+export function useAnotacoes(crianca: string) {
   const repositorio = usePorta(portaDeAnotacoes)
-  return useConsulta([...CHAVE, 'lista'], () => repositorio.listar())
+  return useConsulta([...CHAVE, 'lista', crianca], () =>
+    repositorio.listar(crianca),
+  )
 }
 
 export function useUltimasDaEquipe() {
   const repositorio = usePorta(portaDeAnotacoes)
   return useConsulta([...CHAVE, 'ultimas'], () =>
     repositorio.listarUltimasDaEquipe(),
+  )
+}
+
+export function useLeitores(crianca: string) {
+  const repositorio = usePorta(portaDeAnotacoes)
+  return useConsulta(['criancas', 'leitores', crianca], () =>
+    repositorio.listarLeitores(crianca),
   )
 }
 
@@ -35,16 +44,16 @@ export function useCriarAnotacao() {
   )
 }
 
-export function useAnotacoesCompartilhadas() {
+export function useAnotacoesCompartilhadas(crianca: string) {
   const repositorio = usePorta(portaDeAnotacoesCompartilhadas)
-  return useConsulta([...CHAVE, 'compartilhadas'], () =>
-    repositorio.listarCompartilhadas(),
+  return useConsulta([...CHAVE, 'compartilhadas', crianca], () =>
+    repositorio.listarCompartilhadas(crianca),
   )
 }
 
-export function useUltimasCompartilhadas() {
+export function useUltimasCompartilhadas(crianca: string) {
   const repositorio = usePorta(portaDeAnotacoesCompartilhadas)
-  return useConsulta([...CHAVE, 'compartilhadas', 'ultimas'], () =>
-    repositorio.listarUltimasCompartilhadas(),
+  return useConsulta([...CHAVE, 'compartilhadas', crianca, 'ultimas'], () =>
+    repositorio.listarUltimasCompartilhadas(crianca),
   )
 }

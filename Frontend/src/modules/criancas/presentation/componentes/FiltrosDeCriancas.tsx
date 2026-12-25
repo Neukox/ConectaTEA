@@ -2,6 +2,7 @@ import { Search } from 'lucide-react'
 import { comTransicao } from '~/shared/lib/transicao'
 import { CampoBusca, Cartao, Seletor } from '~/shared/ui'
 import { FiltrosExtras } from '~/shared/ui/Filtros'
+import { STATUS_DA_CRIANCA } from '../../domain/crianca'
 import { filtrosIniciais, type Filtros } from './filtros'
 
 export function FiltrosDeCriancas({
@@ -53,8 +54,9 @@ export function FiltrosDeCriancas({
           onChange={(e) => mudar('status')(e.target.value)}
         >
           <option value=''>Todos os status</option>
-          <option>Em acompanhamento</option>
-          <option>Em avaliação</option>
+          {STATUS_DA_CRIANCA.map((status) => (
+            <option key={status}>{status}</option>
+          ))}
         </Seletor>
         <Seletor
           rotulo='Metas ativas'

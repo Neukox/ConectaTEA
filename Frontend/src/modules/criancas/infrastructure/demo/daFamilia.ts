@@ -5,7 +5,9 @@ import type { CriancaDaFamilia } from '../../domain/crianca'
 
 export const criancasDaFamilia: CriancaDaFamilia[] = [
   {
+    id: 'lucas-silva',
     nome: 'Lucas Silva',
+    status: 'Em acompanhamento',
     anos: 8,
     foto: lucasCrianca,
     acompanhamento: 'Terapia ocupacional',
@@ -26,7 +28,9 @@ export const criancasDaFamilia: CriancaDaFamilia[] = [
     ],
   },
   {
+    id: 'ana-clara-silva',
     nome: 'Ana Clara Silva',
+    status: 'Em acompanhamento',
     anos: 6,
     foto: anaCrianca,
     acompanhamento: 'Fonoaudiologia',
@@ -47,7 +51,9 @@ export const criancasDaFamilia: CriancaDaFamilia[] = [
     ],
   },
   {
+    id: 'pedro-silva',
     nome: 'Pedro Silva',
+    status: 'Em acompanhamento',
     anos: 4,
     foto: pedroCrianca,
     acompanhamento: 'Intervenção precoce',
