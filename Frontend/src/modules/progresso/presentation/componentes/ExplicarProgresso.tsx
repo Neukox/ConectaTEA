@@ -1,15 +1,24 @@
-import { useState } from 'react'
+import { useState, type ComponentProps } from 'react'
 import type { CriancaEmFoco } from '~/modules/foco'
 import { BotaoInterpretar, Interpretador } from '~/modules/interpretador'
 import { maiuscula } from '~/modules/interpretador/domain'
 import { lerMissao, useMissaoAtual } from '~/modules/missoes'
+import { Opcional } from '~/shared/ui/Opcional'
 import { useHistoricoNoPeriodo } from '../../application/useProgresso'
 import { explicarPeriodo } from '../../domain/leituras'
 import { lerEvolucao } from '../../domain/lerEvolucao'
 import { EvolucaoHabilidades } from './EvolucaoHabilidades'
 
 /** A mesma evolução que a equipe acompanha, explicada para a família. */
-export function ExplicarProgresso({
+export function ExplicarProgresso(props: ComponentProps<typeof Conteudo>) {
+  return (
+    <Opcional>
+      <Conteudo {...props} />
+    </Opcional>
+  )
+}
+
+function Conteudo({
   crianca,
   curto = false,
   className,

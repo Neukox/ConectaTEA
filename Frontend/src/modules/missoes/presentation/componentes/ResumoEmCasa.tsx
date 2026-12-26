@@ -1,14 +1,24 @@
 import { HousePlus } from 'lucide-react'
+import type { ComponentProps } from 'react'
 import { rotas } from '~/shared/config/rotas'
 import type { Perfil } from '~/shared/domain/perfil'
 import { cx } from '~/shared/lib/cx'
 import { Cartao, LinkSeta, Selo } from '~/shared/ui'
+import { Opcional } from '~/shared/ui/Opcional'
 import { useMissaoAtual } from '../../application/useMissoes'
 import { contarRespostas } from '../../domain/missao'
 import { Trilha } from './Trilha'
 
 /** O que a família registrou nesta semana, ao lado dos gráficos da equipe. */
-export function ResumoEmCasa({
+export function ResumoEmCasa(props: ComponentProps<typeof Conteudo>) {
+  return (
+    <Opcional>
+      <Conteudo {...props} />
+    </Opcional>
+  )
+}
+
+function Conteudo({
   crianca,
   perfil,
   className,

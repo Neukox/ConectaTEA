@@ -12,5 +12,9 @@ export class FalhaDoServidor extends Error {
   }
 }
 
+/** O servidor não conhece o endereço pedido pelo app: um dos dois está em uma versão anterior. */
+export const versoesDiferentes = (erro: unknown) =>
+  erro instanceof FalhaDoServidor && erro.codigo === 'NOT_FOUND'
+
 export const semSessao = (erro: unknown) =>
   erro instanceof FalhaDoServidor && erro.status === 401

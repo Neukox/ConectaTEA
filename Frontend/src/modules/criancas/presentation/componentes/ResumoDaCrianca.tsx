@@ -41,28 +41,29 @@ const resumoDe = (
     rotulo: 'Idade',
     icone: Cake,
     tom: 'azul',
-    largura: 'lg:min-w-135 lg:shrink-0',
+    largura: 'lg:min-w-max lg:shrink-50 lg:basis-135',
   },
   {
     valor: f.genero,
     rotulo: 'Gênero',
     icone: iconeDoGenero[f.genero] ?? UserRound,
     tom: 'azul',
-    largura: 'lg:min-w-155 lg:shrink-0',
+    largura: 'lg:min-w-max lg:shrink-50 lg:basis-155',
   },
   {
     valor: f.serie,
     rotulo: 'Escolaridade',
     icone: BookOpen,
     tom: 'ambar',
-    largura: 'lg:min-w-169',
+    largura: 'lg:min-w-0',
   },
   {
-    valor: f.cidade,
+    // A sigla do estado nunca fica sozinha na linha de baixo.
+    valor: f.cidade.replace(' - ', '\u00a0-\u00a0'),
     rotulo: 'Localização',
     icone: House,
     tom: 'roxo',
-    largura: '',
+    largura: 'lg:min-w-0',
   },
 ]
 
@@ -118,16 +119,13 @@ export function ResumoDaCrianca({
           )}
         </div>
       </div>
-      <ul className='lg:border-line hidden lg:absolute lg:top-29 lg:right-18 lg:left-611 lg:flex lg:h-101 lg:flex-nowrap lg:items-end lg:border-l lg:pb-11 lg:pl-20'>
+      <ul className='lg:border-line hidden lg:absolute lg:top-29 lg:right-18 lg:left-611 lg:flex lg:h-101 lg:flex-nowrap lg:items-start lg:border-l lg:pt-45 lg:pl-20'>
         {resumoDe(ficha)
           .filter((r) => r.valor)
           .map((r) => (
             <li
               key={r.rotulo}
-              className={cx(
-                'flex min-w-150 lg:min-w-0 lg:pr-16 lg:last:pr-0',
-                r.largura,
-              )}
+              className={cx('flex min-w-150 lg:pr-16 lg:last:pr-0', r.largura)}
             >
               <Selo
                 tom={r.tom}

@@ -1,7 +1,10 @@
 import { QueryErrorResetBoundary } from '@tanstack/react-query'
 import { Component, Suspense, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
-import { FalhaDoServidor } from '~/shared/application/FalhaDoServidor'
+import {
+  FalhaDoServidor,
+  versoesDiferentes,
+} from '~/shared/application/FalhaDoServidor'
 import { Capi } from '~/shared/capi/Capi'
 import { rotas } from '~/shared/config/rotas'
 import { Botao, BotaoLink } from '~/shared/ui'
@@ -77,6 +80,20 @@ class LimiteDeErro extends Component<Props, Estado> {
   render() {
     if (!this.state.falhou) return this.props.children
     const { erro } = this.state
+    if (versoesDiferentes(erro))
+      return (
+        <Recado
+          titulo='O ConectaTEA está sendo atualizado'
+          texto='O app e o servidor estão em versões diferentes. Espere um instante e tente de novo. Seus dados estão salvos.'
+        >
+          <Botao
+            className={botao}
+            onClick={this.tentar}
+          >
+            Tentar de novo
+          </Botao>
+        </Recado>
+      )
     return semAcesso(erro) ? (
       <Recado
         titulo='Esta página não está disponível para você'
