@@ -1,7 +1,0 @@
-package br.com.conectatea.meta.domain;
-
-public enum StatusMeta {
-    EM_ANDAMENTO,
-    PAUSADA,
-    CONCLUIDA
-}

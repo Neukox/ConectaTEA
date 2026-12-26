@@ -1,29 +1,18 @@
-# E2E — ConectaTEA
+# E2E: ConectaTEA
 
-Suíte de homologação ponta a ponta do ConectaTEA com Playwright.
+Testes de ponta a ponta das telas, com Playwright.
 
-Arquitetura exercitada:
-
-`Chromium/Playwright → React/Vite → Spring Boot/Spring Security → JPA → PostgreSQL`.
-
-## O que cada arquivo confere
-
-- `tests/conectatea.e2e.spec.js`: o fluxo principal da API Java, com permissões, vínculos e notificações. O navegador faz as chamadas com cookies, CORS e CSRF reais.
-- `tests/telas.e2e.spec.js`: as telas novas, que por enquanto usam dados de demonstração.
-
-Quando uma tela for ligada a uma API, o teste dela deve passar a conferir os dados reais.
+`tests/telas.e2e.spec.js` abre todas as telas no tamanho de computador e de celular e percorre os fluxos principais. O frontend roda sem `VITE_API_URL`, ou seja, com os dados de demonstração. As regras da API são testadas no repositório `ConectaTEA-BackendNestJS`.
 
 ## Execução local
 
-Com PostgreSQL, backend e frontend em execução:
+Com o frontend em execução (`npm run dev` na pasta `Frontend`, sem `VITE_API_URL`):
 
 ```bash
 cd E2E
-npm install
+npm ci
 npx playwright install chromium
 npm run test:e2e
 ```
 
-No CI, o job `e2e` sobe PostgreSQL, backend Java e frontend Vite e executa Chromium headless.
-
-Em falha, trace, screenshot, vídeo e relatório HTML são preservados quando disponíveis.
+No CI, o job `e2e` sobe o frontend com o Vite e executa o Chromium sem janela. Em caso de falha, trace, captura de tela, vídeo e relatório ficam guardados.
