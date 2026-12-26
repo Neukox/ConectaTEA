@@ -1,11 +1,14 @@
 /** Os mesmos números do gráfico, para leitores de tela. */
 export function Tabela({
   titulo,
-  meses: linhas,
+  coluna,
+  datas,
   colunas,
 }: {
   titulo: string
-  meses: string[]
+  /** Nome da primeira coluna. */
+  coluna: 'Dia' | 'Mês'
+  datas: string[]
   colunas: Array<{
     nome: string
     valores: Array<number | null>
@@ -18,7 +21,7 @@ export function Tabela({
         <caption>{titulo}</caption>
         <thead>
           <tr>
-            <th scope='col'>Mês</th>
+            <th scope='col'>{coluna}</th>
             {colunas.map((c) => (
               <th
                 key={c.nome}
@@ -30,9 +33,9 @@ export function Tabela({
           </tr>
         </thead>
         <tbody>
-          {linhas.map((mes, i) => (
-            <tr key={mes}>
-              <th scope='row'>{mes}</th>
+          {datas.map((data, i) => (
+            <tr key={data}>
+              <th scope='row'>{data}</th>
               {colunas.map((c) => (
                 <td key={c.nome}>
                   {c.valores[i] == null

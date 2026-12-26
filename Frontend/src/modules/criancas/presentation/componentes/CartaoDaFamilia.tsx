@@ -142,8 +142,9 @@ export function CartaoDaFamilia({
       <BotaoLink
         to={fichaDe('responsavel', crianca.id)}
         variante='contorno'
+        cobreCartao
         aria-label={`Ver detalhes de ${crianca.nome}`}
-        className='fs-17 rd-17 group h-44 w-44 shrink-0 gap-14 font-medium after:absolute after:inset-0 max-lg:rounded-full lg:ml-auto lg:h-53 lg:w-165'
+        className='fs-17 rd-17 group h-44 w-44 shrink-0 gap-14 font-medium max-lg:rounded-full lg:ml-auto lg:h-53 lg:w-165'
       >
         <span className='max-lg:hidden'>Ver detalhes</span>
         <ChevronRight

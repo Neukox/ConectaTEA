@@ -1,26 +1,23 @@
-import type { ChangeEvent } from 'react'
 import { BotaoInterpretar } from '~/modules/interpretador'
 import { TituloCartao } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
-import { Cartao, Seletor, Selo } from '~/shared/ui'
+import { Cartao, Selo } from '~/shared/ui'
 import { BarsIcon } from '~/shared/ui/icones'
-import type { Historico, Periodo } from '../../domain/historico'
+import type { Historico } from '../../domain/historico'
 import { SessoesEProgresso } from './SessoesEProgresso'
+import { SeletorDePeriodo, type EscolhaDePeriodo } from './SeletorDePeriodo'
 import { selecao } from './estilos'
 
 /** Sessões, anotações e progresso no mesmo gráfico. */
 export function CartaoDeSessoes({
   className,
   aoExplicar,
-  escolher,
+  escolha,
   historico,
 }: {
   className?: string
   aoExplicar: () => void
-  escolher: {
-    value: Periodo
-    onChange: (e: ChangeEvent<HTMLSelectElement, Element>) => void
-  }
+  escolha: EscolhaDePeriodo
   historico: Historico
 }) {
   return (
@@ -51,15 +48,12 @@ export function CartaoDeSessoes({
             >
               Entender
             </BotaoInterpretar>
-            <Seletor
+            <SeletorDePeriodo
               rotulo='Período da relação'
-              {...escolher}
+              {...escolha}
               className='h-33 w-148'
               selectClassName={selecao}
-            >
-              <option value={3}>Últimos 3 meses</option>
-              <option value={6}>Últimos 6 meses</option>
-            </Seletor>
+            />
           </span>
         }
       />

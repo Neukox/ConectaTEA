@@ -13,8 +13,10 @@ import {
   type Comparacao,
   type Habilidade as HabilidadeBase,
   type Historico,
+  type HistoricoNoPeriodo,
 } from './historico'
 import { deslocar, SEM_COMPARACAO } from './leituras'
+import { lerEvolucaoDoMes } from './lerMesAtual'
 
 type Habilidade = HabilidadeBase<number>
 
@@ -64,24 +66,31 @@ const emPassos = (m: Medida) => {
 
 /** Leituras do gráfico "Evolução geral nas habilidades". Os valores já chegam recortados. */
 export function lerEvolucao(
-  historico: Historico,
+  historico: HistoricoNoPeriodo,
   perfil: Perfil,
   /** Nome usado no começo das frases para a família, ex.: "O Lucas". */
   crianca: string,
   /** O que a família registrou na missão da semana. */
   emCasa?: Frase[],
 ): Leitura[] {
-  const comparacao = comparar(historico)
-  const leituras = comparacao
-    ? deslocar(lerComparacao(comparacao, perfil, crianca), comparacao.inicio)
-    : [SEM_COMPARACAO]
+  const leituras =
+    historico.passo === 'dia'
+      ? lerEvolucaoDoMes(historico, perfil, crianca)
+      : lerMeses(historico, perfil, crianca)
   if (emCasa)
     leituras.push({ id: 'casa', pergunta: 'E em casa?', frases: emCasa })
   return leituras
 }
 
+function lerMeses(historico: Historico, perfil: Perfil, crianca: string) {
+  const comparacao = comparar(historico)
+  return comparacao
+    ? deslocar(lerComparacao(comparacao, perfil, crianca), comparacao.inicio)
+    : [SEM_COMPARACAO]
+}
+
 function lerComparacao(
-  { historico: { habilidades, meses }, recentes }: Comparacao,
+  { historico: { habilidades, datas: meses }, recentes }: Comparacao,
   perfil: Perfil,
   crianca: string,
 ): Leitura[] {

@@ -58,6 +58,7 @@ interface MissoesDaCrianca {
     encerradaEm: string
     respondidos: number
     conseguiu: number
+    recados: RecadoDaApi[]
   }>
 }
 
@@ -129,7 +130,7 @@ export class MissoesHttp implements RepositorioDeMissoes {
   }
 
   async listarAnteriores(crianca: string) {
-    const { anteriores } = await this.api.ler<MissoesDaCrianca>(
+    const { anteriores, hoje } = await this.api.ler<MissoesDaCrianca>(
       daCrianca(crianca),
     )
     return anteriores.map((missao): MissaoAnterior => ({
@@ -142,6 +143,7 @@ export class MissoesHttp implements RepositorioDeMissoes {
       ),
       respondidos: missao.respondidos,
       conseguiu: missao.conseguiu,
+      recados: missao.recados.map((recado) => paraRecado(recado, hoje)),
     }))
   }
 

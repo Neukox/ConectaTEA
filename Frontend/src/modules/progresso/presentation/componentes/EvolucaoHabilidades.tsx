@@ -3,7 +3,7 @@ import { cx } from '~/shared/lib/cx'
 import { SO_CELULAR, useTelaPequena } from '~/shared/lib/useTelaPequena'
 import { curva, useToqueNoMes } from '~/shared/ui/grafico'
 import { Tabela } from '~/shared/ui/Tabela'
-import { rotuloDoMes, type OpcoesDeGrafico } from './opcoesDeGrafico'
+import { marcos, rotuloDaData, type OpcoesDeGrafico } from './opcoesDeGrafico'
 
 const CORES = ['#0b78f5', '#9a55f2', '#0ca696', '#f08c00', '#d6336c', '#5c6b8a']
 
@@ -16,7 +16,7 @@ export function EvolucaoHabilidades({
   foco,
   grande = false,
 }: OpcoesDeGrafico) {
-  const { meses: rotulos, habilidades } = historico
+  const { passo, datas: rotulos, habilidades } = historico
   const series = habilidades.map((h, i) => ({
     ...h,
     cor: CORES[i % CORES.length]!,
@@ -37,7 +37,9 @@ export function EvolucaoHabilidades({
   const [W, H, x0, x1, topo, base] = pequena
     ? [350, 236, 40, 326, 14, 204]
     : [690, 164, 58, 659, 7, 134]
-  const X = rotulos.map((_, i) => x0 + ((x1 - x0) * i) / (rotulos.length - 1))
+  const X = rotulos.map(
+    (_, i) => x0 + ((x1 - x0) * i) / Math.max(1, rotulos.length - 1),
+  )
   const Y = (v: number) => base - (v / 100) * (base - topo)
   const { mes: tocado, eventos } = useToqueNoMes(X, W)
   const mes = tocado ?? foco?.mes ?? null
@@ -46,7 +48,7 @@ export function EvolucaoHabilidades({
   return (
     <figure>
       <svg
-        key={`${rotulos.length}-${pequena}`}
+        key={`${passo}-${rotulos.length}-${pequena}`}
         viewBox={`0 0 ${W} ${H}`}
         aria-hidden='true'
         className='w-full cursor-crosshair touch-pan-y overflow-visible select-none'
@@ -108,7 +110,7 @@ export function EvolucaoHabilidades({
               fontWeight={mes === i ? 700 : 400}
               fill={mes === i ? '#060563' : undefined}
             >
-              {rotuloDoMes(rotulos[i]!, rotulos, pequena)}
+              {rotuloDaData(historico, i, pequena)}
             </text>
           ))}
         </g>
@@ -151,7 +153,7 @@ export function EvolucaoHabilidades({
                 stroke={s.cor}
                 strokeWidth={destaque === s.nome ? 3.4 : 2.2}
               />
-              {pontos.map(({ mes: j, x, y }) => (
+              {marcos(passo, pontos).map(({ mes: j, x, y }, k) => (
                 <circle
                   key={rotulos[j]}
                   cx={x}
@@ -161,7 +163,7 @@ export function EvolucaoHabilidades({
                   stroke='#fff'
                   strokeWidth='1.8'
                   className='animate-confirmar origin-center transition-[r] duration-200 [transform-box:fill-box]'
-                  style={{ animationDelay: `${300 + i * 120 + j * 130}ms` }}
+                  style={{ animationDelay: `${300 + i * 120 + k * 130}ms` }}
                 />
               ))}
             </g>
@@ -174,7 +176,8 @@ export function EvolucaoHabilidades({
           {mes === null && !foco && (
             <span className='text-body font-normal'>
               {' '}
-              · toque no gráfico para ler outro mês
+              · toque no gráfico para ler{' '}
+              {passo === 'dia' ? 'outro dia' : 'outro mês'}
             </span>
           )}
         </span>
@@ -210,7 +213,8 @@ export function EvolucaoHabilidades({
       </figcaption>
       <Tabela
         titulo='Evolução geral nas habilidades'
-        meses={rotulos}
+        coluna={passo === 'dia' ? 'Dia' : 'Mês'}
+        datas={rotulos}
         colunas={series.map((s) => ({
           nome: s.nome,
           valores: s.valores,

@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react'
 import { Link, type LinkProps } from 'react-router'
+import { cx } from '~/shared/lib/cx'
 import { type VarianteBotao, classeBotao } from './classeBotao'
 
 export function Botao({
@@ -19,12 +20,24 @@ export function Botao({
 
 export function BotaoLink({
   variante = 'primario',
+  cobreCartao = false,
   className,
   ...props
-}: LinkProps & { variante?: VarianteBotao }) {
+}: LinkProps & {
+  variante?: VarianteBotao
+  /** O cartão `relative` em volta inteiro leva ao mesmo lugar que o botão. */
+  cobreCartao?: boolean
+}) {
   return (
     <Link
-      className={classeBotao(variante, className as string)}
+      className={classeBotao(
+        variante,
+        cx(
+          className as string,
+          // Encolher ao toque prenderia a área clicável ao botão, e o clique fora dele se perderia.
+          cobreCartao && 'after:absolute after:inset-0 active:!scale-none',
+        ),
+      )}
       {...props}
     />
   )

@@ -70,6 +70,7 @@ export interface MissaoAnterior {
   semana: string
   respondidos: number
   conseguiu: number
+  recados: Recado[]
 }
 
 export const respostaDeHoje = ({ dias, hoje }: Pick<Missao, 'dias' | 'hoje'>) =>

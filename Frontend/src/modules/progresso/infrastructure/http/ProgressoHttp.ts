@@ -4,20 +4,44 @@ import {
   type AtividadeDaApi,
   type CategoriaDaApi,
 } from '~/shared/infrastructure/contrato'
-import { diaEHora, diaMesAno, mesEAno } from '~/shared/lib/datas'
+import { diaEHora, diaEMes, diaMesAno, mesEAno } from '~/shared/lib/datas'
 import { habilidade } from '../../domain/habilidades'
-import type { Medicao } from '../../domain/historico'
+import type { HistoricoMensal, Medicao, MesAtual } from '../../domain/historico'
 import type { RepositorioDeProgresso } from '../../domain/RepositorioDeProgresso'
 import type { ResumoDoProgresso } from '../../domain/resumo'
 
-interface HistoricoDaApi {
-  /** `AAAA-MM`. */
-  meses: string[]
-  habilidades: Array<{ categoria: CategoriaDaApi; valores: Medicao[] }>
+interface HabilidadeDaApi {
+  categoria: CategoriaDaApi
+  valores: Medicao[]
+}
+
+interface MedicoesDaApi<H = HabilidadeDaApi> {
+  habilidades: H[]
   geral: Medicao[]
   sessoes: number[]
   anotacoes: number[]
 }
+
+/** Cada mês é `AAAA-MM`. */
+type HistoricoDaApi = MedicoesDaApi & { meses: string[] }
+/** Cada dia é `AAAA-MM-DD`, no horário de Brasília. */
+type MesAtualDaApi = MedicoesDaApi<HabilidadeDaApi & { avancos: number[] }> & {
+  dias: string[]
+}
+
+const medicoes = ({
+  habilidades,
+  geral,
+  sessoes,
+  anotacoes,
+}: MedicoesDaApi) => ({
+  habilidades: habilidades.map(({ categoria, valores }) =>
+    habilidade(temaDe[categoria], valores),
+  ),
+  geral,
+  sessoes,
+  anotacoes,
+})
 
 interface MetaDaApi {
   id: string
@@ -37,19 +61,27 @@ export class ProgressoHttp implements RepositorioDeProgresso {
     this.api = api
   }
 
-  async obterHistorico(criancaId: string) {
+  async obterHistorico(criancaId: string): Promise<HistoricoMensal> {
     const historico = await this.api.ler<HistoricoDaApi>(
       '/progresso/historico',
       { criancaId, meses: 6 },
     )
     return {
-      meses: historico.meses.map(mesEAno),
-      habilidades: historico.habilidades.map(({ categoria, valores }) =>
-        habilidade(temaDe[categoria], valores),
-      ),
-      geral: historico.geral,
-      sessoes: historico.sessoes,
-      anotacoes: historico.anotacoes,
+      passo: 'mes',
+      datas: historico.meses.map(mesEAno),
+      ...medicoes(historico),
+    }
+  }
+
+  async obterMesAtual(criancaId: string): Promise<MesAtual> {
+    const mes = await this.api.ler<MesAtualDaApi>('/progresso/mes-atual', {
+      criancaId,
+    })
+    return {
+      passo: 'dia',
+      datas: mes.dias.map(diaEMes),
+      avancos: mes.habilidades.map(({ avancos }) => avancos),
+      ...medicoes(mes),
     }
   }
 

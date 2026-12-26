@@ -1,7 +1,7 @@
 import { SO_CELULAR, useTelaPequena } from '~/shared/lib/useTelaPequena'
 import { useToqueNoMes } from '~/shared/ui/grafico'
 import { Tabela } from '~/shared/ui/Tabela'
-import { rotuloDoMes, type OpcoesDeGrafico } from './opcoesDeGrafico'
+import { marcos, rotuloDaData, type OpcoesDeGrafico } from './opcoesDeGrafico'
 
 /** Barras de sessões e anotações com a linha do progresso geral. */
 export function SessoesEProgresso({
@@ -9,7 +9,13 @@ export function SessoesEProgresso({
   foco,
   grande = false,
 }: OpcoesDeGrafico) {
-  const { meses: rotulos, sessoes, anotacoes, geral: progresso } = historico
+  const {
+    passo,
+    datas: rotulos,
+    sessoes,
+    anotacoes,
+    geral: progresso,
+  } = historico
   const colunas = [
     { nome: 'Sessões', cor: '#a77cf3', valores: sessoes },
     { nome: 'Anotações', cor: '#d3bffb', valores: anotacoes },
@@ -21,10 +27,11 @@ export function SessoesEProgresso({
     : [586, 96, 42, 544, 7, 74]
   const vao = (x1 - x0) / rotulos.length
   const X = rotulos.map((_, i) => x0 + vao * (i + 0.5))
-  /** O eixo cresce de 20 em 20 para caber o mês mais cheio. */
+  /** O eixo cresce de 20 em 20 para caber o mês mais cheio; nos dias, de 4 em 4. */
+  const degrau = passo === 'dia' ? 4 : 20
   const teto = Math.max(
-    20,
-    Math.ceil(Math.max(...sessoes, ...anotacoes) / 20) * 20,
+    degrau,
+    Math.ceil(Math.max(...sessoes, ...anotacoes) / degrau) * degrau,
   )
   const altura = (parte: number) => base - parte * (base - topo)
   const Y = (v: number) => altura(v / teto)
@@ -41,7 +48,7 @@ export function SessoesEProgresso({
   return (
     <figure>
       <svg
-        key={`${rotulos.length}-${pequena}`}
+        key={`${passo}-${rotulos.length}-${pequena}`}
         viewBox={`0 0 ${W} ${H}`}
         aria-hidden='true'
         className='w-full cursor-crosshair touch-pan-y overflow-visible select-none'
@@ -87,7 +94,7 @@ export function SessoesEProgresso({
               fontWeight={mes === i ? 700 : 400}
               fill={mes === i ? '#060563' : undefined}
             >
-              {rotuloDoMes(rotulos[i]!, rotulos, pequena)}
+              {rotuloDaData(historico, i, pequena)}
             </text>
           ))}
         </g>
@@ -106,7 +113,7 @@ export function SessoesEProgresso({
                   y={Y(v)}
                   width={barra}
                   height={base - Y(v)}
-                  rx='3'
+                  rx={Math.min(3, barra / 3)}
                   fill={c.cor}
                   opacity={apagada(c.nome)}
                   className='animate-subir origin-bottom [transform-box:fill-box]'
@@ -130,12 +137,12 @@ export function SessoesEProgresso({
             className='animate-tracar'
             style={{ animationDelay: '500ms' }}
           />
-          {linha.map(({ mes: i, x, y }) => (
+          {marcos(passo, linha).map(({ mes: i, x, y }) => (
             <circle
               key={x}
               cx={x}
               cy={y}
-              r={mes === i ? 7 : 5}
+              r={mes === i ? 7 : passo === 'dia' ? 3.5 : 5}
               fill='#0b8a7f'
               stroke='#fff'
               strokeWidth='1.5'
@@ -175,7 +182,8 @@ export function SessoesEProgresso({
       </figcaption>
       <Tabela
         titulo='Relação entre sessões, anotações e progresso'
-        meses={rotulos}
+        coluna={passo === 'dia' ? 'Dia' : 'Mês'}
+        datas={rotulos}
         colunas={[
           ...colunas.map((c) => ({ nome: c.nome, valores: c.valores })),
           { nome: 'Progresso geral', valores: progresso, unidade: '%' },

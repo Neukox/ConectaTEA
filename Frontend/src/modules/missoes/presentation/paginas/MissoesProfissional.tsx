@@ -9,6 +9,7 @@ import {
 import { AppShell } from '~/shared/layout/AppShell'
 import { CapiDoMenu } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina, TituloCartao } from '~/shared/layout/Pagina'
+import { contar } from '~/shared/lib/texto'
 import { cx } from '~/shared/lib/cx'
 import { useDestaque } from '~/shared/lib/destaque'
 import {
@@ -126,6 +127,18 @@ function MissoesDaCrianca({ crianca }: { crianca: CriancaEmFoco }) {
                       rotulo={`${a.titulo}: registros em que conseguiu`}
                       className='mt-7 h-8'
                     />
+                    {a.recados.length > 0 && (
+                      <details className='mt-6'>
+                        <summary className='fs-15 text-primary-strong flex min-h-44 cursor-pointer items-center rounded-md font-medium hover:underline'>
+                          {contar(
+                            a.recados.length,
+                            'recado da família',
+                            'recados da família',
+                          )}
+                        </summary>
+                        <ListaDeRecados recados={a.recados} />
+                      </details>
+                    )}
                   </li>
                 ))}
               </ul>

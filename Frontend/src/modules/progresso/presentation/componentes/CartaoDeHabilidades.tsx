@@ -1,26 +1,23 @@
 import { ChartSpline } from 'lucide-react'
-import type { ChangeEvent } from 'react'
 import { BotaoInterpretar } from '~/modules/interpretador'
 import { TituloCartao } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
-import { Cartao, EstadoVazio, Seletor, Selo } from '~/shared/ui'
-import type { Historico, Periodo } from '../../domain/historico'
+import { Cartao, EstadoVazio, Selo } from '~/shared/ui'
+import type { Historico } from '../../domain/historico'
 import { EvolucaoHabilidades } from './EvolucaoHabilidades'
+import { SeletorDePeriodo, type EscolhaDePeriodo } from './SeletorDePeriodo'
 import { selecao } from './estilos'
 
 /** Gráfico de evolução, com período e interpretação. */
 export function CartaoDeHabilidades({
   className,
   aoExplicar,
-  escolher,
+  escolha,
   historico,
 }: {
   className?: string
   aoExplicar: () => void
-  escolher: {
-    value: Periodo
-    onChange: (e: ChangeEvent<HTMLSelectElement, Element>) => void
-  }
+  escolha: EscolhaDePeriodo
   historico: Historico
 }) {
   return (
@@ -50,15 +47,12 @@ export function CartaoDeHabilidades({
               data-treino='interpretar'
               onClick={aoExplicar}
             />
-            <Seletor
+            <SeletorDePeriodo
               rotulo='Período das habilidades'
-              {...escolher}
+              {...escolha}
               className='h-34 w-163'
               selectClassName={selecao}
-            >
-              <option value={3}>Últimos 3 meses</option>
-              <option value={6}>Últimos 6 meses</option>
-            </Seletor>
+            />
           </span>
         }
       />

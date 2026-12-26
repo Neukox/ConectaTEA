@@ -1,5 +1,5 @@
 import { CalendarDays, ChartSpline, Star } from 'lucide-react'
-import { useState, type ChangeEvent } from 'react'
+import { useState } from 'react'
 import { TrocarCrianca, type CriancaEmFoco } from '~/modules/foco'
 import { Interpretador } from '~/modules/interpretador'
 import { lerMissao, ResumoEmCasa, useMissaoAtual } from '~/modules/missoes'
@@ -11,15 +11,16 @@ import { CapiDoMenu } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
 import { diaMesAno, somarMeses } from '~/shared/lib/datas'
-import { Cartao, Linhas, Seletor } from '~/shared/ui'
+import { Cartao, Linhas } from '~/shared/ui'
 import { AbasMoveis } from '~/shared/ui/AbasMoveis'
 import { BarsIcon, LightbulbIcon, TargetIcon } from '~/shared/ui/icones'
 import { useAbas } from '~/shared/ui/useAbas'
 import {
-  useHistorico,
+  useHistoricoNoPeriodo,
   useResumoDoProgresso,
 } from '../../application/useProgresso'
-import { recortar, type Periodo } from '../../domain/historico'
+import type { Periodo } from '../../domain/historico'
+import { explicarPeriodo } from '../../domain/leituras'
 import { lerEvolucao } from '../../domain/lerEvolucao'
 import { lerRelacao } from '../../domain/lerRelacao'
 import { CartaoDeHabilidades } from './CartaoDeHabilidades'
@@ -29,7 +30,19 @@ import { MarcosObservados } from './MarcosObservados'
 import { ProgressoPorMeta } from './ProgressoPorMeta'
 import { ResumoDoProgresso } from './ResumoDoProgresso'
 import { SessoesEProgresso } from './SessoesEProgresso'
+import { SeletorDePeriodo } from './SeletorDePeriodo'
 import { Tendencias } from './Tendencias'
+
+/** Ao trocar o período, o Capi do menu conta o que ele mostra. */
+const falaDoPeriodo: Record<Periodo, string[]> = {
+  mes: [
+    'Este é o mês atual,',
+    'dia por dia. Ele muda',
+    'quando há um registro.',
+  ],
+  3: ['Aqui dá para ver se as', 'mudanças recentes', 'continuam.'],
+  6: ['Este é o caminho mais', 'longo, com um ponto', 'por mês.'],
+}
 
 /** Evolução, metas, sessões e marcos. A leitura do Capi muda conforme quem está vendo. */
 export function PainelDoProgresso({
@@ -40,10 +53,13 @@ export function PainelDoProgresso({
   perfil: Perfil
 }) {
   const abas = useAbas<'evolucao' | 'metas' | 'sessoes' | 'marcos'>('evolucao')
-  const [periodo, setPeriodo] = useState<Periodo>(3)
+  const [escolhido, setEscolhido] = useState<Periodo>()
   const [explicar, setExplicar] = useState<'evolucao' | 'relacao' | null>(null)
   const missao = useMissaoAtual(crianca.id)
-  const historicoCompleto = useHistorico(crianca.id)
+  const { periodo, completo, historico } = useHistoricoNoPeriodo(
+    crianca.id,
+    escolhido,
+  )
   const {
     indicadores: numeros,
     metas,
@@ -51,19 +67,17 @@ export function PainelDoProgresso({
     insight,
   } = useResumoDoProgresso(crianca.id)
   const hoje = usePorta(portaDoRelogio).hoje()
-  const historico = recortar(historicoCompleto, periodo)
   const evolucao = lerEvolucao(
     historico,
     perfil,
     crianca.o,
     missao ? lerMissao(missao, perfil) : undefined,
   )
-  const subtituloDaLeitura = `${crianca.nome}, de ${historico.meses[0]} a ${historico.meses.at(-1)}`
-  const escolher = {
-    value: periodo,
-    onChange: (e: ChangeEvent<HTMLSelectElement>) =>
-      setPeriodo(Number(e.target.value) as Periodo),
-  }
+  const subtituloDaLeitura = `${crianca.nome}, de ${historico.datas[0]} a ${historico.datas.at(-1)}`
+  const sobreOPeriodo = explicarPeriodo(periodo)
+  const escolha = { periodo, aoEscolher: setEscolhido }
+  const inicioDe = (p: Periodo) =>
+    p === 'mes' ? `${hoje.slice(0, 7)}-01` : somarMeses(hoje, -p)
   return (
     <AppShell
       perfil={perfil}
@@ -71,11 +85,11 @@ export function PainelDoProgresso({
         <CapiDoMenu
           perfil={perfil}
           icone='lampada'
-          linhas={[
-            'Estou aqui para',
-            'apoiar o seu dia a dia',
-            'no ConectaTEA.',
-          ]}
+          linhas={
+            escolhido
+              ? falaDoPeriodo[escolhido]
+              : ['Estou aqui para', 'apoiar o seu dia a dia', 'no ConectaTEA.']
+          }
         />
       }
     >
@@ -92,21 +106,13 @@ export function PainelDoProgresso({
             aria-hidden='true'
             className='text-primary pointer-events-none absolute top-15 left-18 z-1 size-23'
           />
-          <Seletor
+          <SeletorDePeriodo
             rotulo='Período analisado'
-            {...escolher}
+            {...escolha}
+            detalhe={(p) => `${diaMesAno(inicioDe(p))} - ${diaMesAno(hoje)}`}
             className='h-52 max-w-full lg:w-389'
             selectClassName='fs-15.5 rd-16 border-white bg-white/90 pl-57 !pr-28 tracking-[-0.03em] shadow-card'
-          >
-            {([3, 6] as const).map((meses) => (
-              <option
-                key={meses}
-                value={meses}
-              >
-                {`Últimos ${meses} meses (${diaMesAno(somarMeses(hoje, -meses))} - ${diaMesAno(hoje)})`}
-              </option>
-            ))}
-          </Seletor>
+          />
         </div>
 
         <TrocarCrianca className='lg:mt-6' />
@@ -131,7 +137,7 @@ export function PainelDoProgresso({
           <CartaoDeHabilidades
             className={abas.em('evolucao')}
             aoExplicar={() => setExplicar('evolucao')}
-            escolher={escolher}
+            escolha={escolha}
             historico={historico}
           />
 
@@ -146,7 +152,7 @@ export function PainelDoProgresso({
           <div className='grid content-start gap-13'>
             <Tendencias
               className={abas.em('evolucao')}
-              historicoCompleto={historicoCompleto}
+              historicoCompleto={completo}
             />
 
             <MarcosObservados
@@ -160,7 +166,7 @@ export function PainelDoProgresso({
             <CartaoDeSessoes
               className={abas.em('sessoes')}
               aoExplicar={() => setExplicar('relacao')}
-              escolher={escolher}
+              escolha={escolha}
               historico={historico}
             />
             <Cartao
@@ -202,7 +208,7 @@ export function PainelDoProgresso({
         <Interpretador
           titulo='Evolução nas habilidades'
           subtitulo={subtituloDaLeitura}
-          leituras={evolucao}
+          leituras={[...evolucao, sobreOPeriodo]}
           grafico={(foco) => (
             <EvolucaoHabilidades
               historico={historico}
@@ -217,7 +223,7 @@ export function PainelDoProgresso({
         <Interpretador
           titulo='Sessões, anotações e progresso'
           subtitulo={subtituloDaLeitura}
-          leituras={lerRelacao(historico)}
+          leituras={[...lerRelacao(historico), sobreOPeriodo]}
           grafico={(foco) => (
             <SessoesEProgresso
               historico={historico}

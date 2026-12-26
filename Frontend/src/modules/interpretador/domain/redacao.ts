@@ -16,6 +16,11 @@ const NOMES_DOS_MESES: Record<string, string> = {
 /** `Mai 2025` vira `maio`. */
 export const mesPorExtenso = (mes: string) =>
   NOMES_DOS_MESES[mes.slice(0, 3)] ?? mes
+/** `15 mai` vira `15 de maio`. */
+export function dataPorExtenso(data: string) {
+  const [dia = '', mes = ''] = data.split(' ')
+  return `${Number(dia)} de ${mesPorExtenso(maiuscula(mes))}`
+}
 export const maiuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 /** Diferença entre duas medições, sem o sinal. */
 export const pontos = (n: number) =>

@@ -104,6 +104,10 @@ export function diaMesAno(iso: string) {
   return `${iso.slice(8)} ${mesCurto(data)} ${data.getFullYear()}`
 }
 
+/** `2025-05-05` vira `5 mai`. */
+export const diaEMes = (iso: string) =>
+  `${Number(iso.slice(8))} ${mesCurto(emData(iso))}`
+
 /** `2025-05` vira `Mai 2025`. */
 export function mesEAno(mes: string) {
   const nome = mesCurto(emData(`${mes}-01`))

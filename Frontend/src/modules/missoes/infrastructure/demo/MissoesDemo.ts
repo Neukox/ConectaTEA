@@ -67,7 +67,7 @@ export class MissoesDemo implements RepositorioDeMissoes {
   }
 
   async enviar({ meta, ...atividade }: NovaMissao) {
-    const { id, titulo, meta: metaAnterior } = this.atual
+    const { id, titulo, meta: metaAnterior, recados } = this.atual
     const { total, conseguiu } = contarRespostas(this.atual)
     this.anteriores = [
       {
@@ -77,6 +77,7 @@ export class MissoesDemo implements RepositorioDeMissoes {
         semana: '12 a 15 de maio',
         respondidos: total,
         conseguiu,
+        recados: recados.map((r) => ({ ...r, podeApagar: false })),
       },
       ...this.anteriores,
     ]

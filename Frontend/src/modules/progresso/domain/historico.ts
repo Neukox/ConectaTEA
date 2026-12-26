@@ -1,7 +1,10 @@
-/** Quantos meses a pessoa quer ver. */
-export type Periodo = 3 | 6
+export const PERIODOS = ['mes', 3, 6] as const
 
-/** Nulo no mês em que ainda não havia meta para medir. */
+/** O mês atual, dia a dia, ou os últimos meses, com uma medição por mês. */
+export type Periodo = (typeof PERIODOS)[number]
+export type EmMeses = Exclude<Periodo, 'mes'>
+
+/** Nulo enquanto não havia meta para medir. */
 export type Medicao = number | null
 
 export interface Habilidade<Valor extends Medicao = Medicao> {
@@ -9,25 +12,47 @@ export interface Habilidade<Valor extends Medicao = Medicao> {
   /** Nome dentro de uma frase, com artigo. */
   comArtigo: string
   plural?: boolean
-  /** Percentual em cada mês, na ordem de `Historico.meses`. */
+  /** Percentual em cada data, na ordem de `Historico.datas`. */
   valores: Valor[]
 }
 
-/** Medições mês a mês. Os gráficos e as leituras do Capi saem destes mesmos valores. */
+/** O mês atual, dia a dia, com o que cada dia mudou. */
+export interface MesAtual extends Historico {
+  passo: 'dia'
+  /**
+   * Pontos ganhos ou perdidos em cada dia, por habilidade. Não é a diferença entre os valores: uma
+   * meta nova ou retomada mexe na média sem que a criança tenha avançado.
+   */
+  avancos: number[][]
+}
+
+export interface HistoricoMensal extends Historico {
+  passo: 'mes'
+}
+
+export type HistoricoNoPeriodo = MesAtual | HistoricoMensal
+
+/** Medições ao longo do tempo. Os gráficos e as leituras do Capi saem destes mesmos valores. */
 export interface Historico<Valor extends Medicao = Medicao> {
-  meses: string[]
+  passo: 'dia' | 'mes'
+  /** `Mai 2025` em cada mês ou `15 mai` em cada dia. */
+  datas: string[]
   habilidades: Habilidade<Valor>[]
   sessoes: number[]
   anotacoes: number[]
-  /** Percentual geral de cada mês. */
+  /** Percentual geral em cada data. */
   geral: Valor[]
 }
 
 /** Os últimos 3 meses comparam quatro medições: a de partida e as três seguintes. */
-export function recortar(historico: Historico, periodo: Periodo): Historico {
+export function recortar(
+  historico: HistoricoMensal,
+  periodo: EmMeses,
+): HistoricoMensal {
   const corte = <T>(lista: T[]) => (periodo === 3 ? lista.slice(-4) : lista)
   return {
-    meses: corte(historico.meses),
+    passo: 'mes',
+    datas: corte(historico.datas),
     habilidades: historico.habilidades.map((h) => ({
       ...h,
       valores: corte(h.valores),
@@ -64,8 +89,8 @@ export interface Comparacao {
 /** Nulo enquanto não há duas medições seguidas até hoje. */
 export function comparar(historico: Historico): Comparacao | null {
   const inicio = historico.geral.findIndex(medido)
-  if (inicio < 0 || historico.meses.length - inicio < 2) return null
-  const { meses, habilidades, sessoes, anotacoes, geral } = historico
+  if (inicio < 0 || historico.datas.length - inicio < 2) return null
+  const { passo, datas, habilidades, sessoes, anotacoes, geral } = historico
   const completas: Habilidade<number>[] = []
   const recentes: Habilidade[] = []
   for (const habilidade of habilidades) {
@@ -80,7 +105,8 @@ export function comparar(historico: Historico): Comparacao | null {
     inicio,
     recentes,
     historico: {
-      meses: meses.slice(inicio),
+      passo,
+      datas: datas.slice(inicio),
       habilidades: completas,
       sessoes: sessoes.slice(inicio),
       anotacoes: anotacoes.slice(inicio),

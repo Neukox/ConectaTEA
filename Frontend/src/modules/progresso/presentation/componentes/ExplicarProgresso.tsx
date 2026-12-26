@@ -3,8 +3,8 @@ import type { CriancaEmFoco } from '~/modules/foco'
 import { BotaoInterpretar, Interpretador } from '~/modules/interpretador'
 import { maiuscula } from '~/modules/interpretador/domain'
 import { lerMissao, useMissaoAtual } from '~/modules/missoes'
-import { useHistorico } from '../../application/useProgresso'
-import { recortar } from '../../domain/historico'
+import { useHistoricoNoPeriodo } from '../../application/useProgresso'
+import { explicarPeriodo } from '../../domain/leituras'
 import { lerEvolucao } from '../../domain/lerEvolucao'
 import { EvolucaoHabilidades } from './EvolucaoHabilidades'
 
@@ -20,8 +20,8 @@ export function ExplicarProgresso({
 }) {
   const [aberto, setAberto] = useState(false)
   const missao = useMissaoAtual(crianca.id)
-  const historico = recortar(useHistorico(crianca.id), 3)
-  const { meses } = historico
+  const { historico, periodo } = useHistoricoNoPeriodo(crianca.id)
+  const { datas } = historico
   if (!historico.habilidades.length) return null
   return (
     <>
@@ -36,13 +36,16 @@ export function ExplicarProgresso({
       {aberto && (
         <Interpretador
           titulo={`Como ${crianca.o} está evoluindo`}
-          subtitulo={`De ${meses[0]} a ${meses.at(-1)}, pelos registros da equipe`}
-          leituras={lerEvolucao(
-            historico,
-            'responsavel',
-            maiuscula(crianca.o),
-            missao ? lerMissao(missao, 'responsavel') : undefined,
-          )}
+          subtitulo={`De ${datas[0]} a ${datas.at(-1)}, pelos registros da equipe`}
+          leituras={[
+            ...lerEvolucao(
+              historico,
+              'responsavel',
+              maiuscula(crianca.o),
+              missao ? lerMissao(missao, 'responsavel') : undefined,
+            ),
+            explicarPeriodo(periodo),
+          ]}
           grafico={(foco) => (
             <EvolucaoHabilidades
               historico={historico}
