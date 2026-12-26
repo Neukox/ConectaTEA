@@ -39,6 +39,15 @@ describe('Mês atual no progresso', () => {
     )
   })
 
+  it('conta também os avanços menores que um ponto', () => {
+    const pequeno = { ...mes, avancos: [[0, 0.3, 0.2]] }
+    const leitura = texto(lerEvolucao(pequeno, 'profissional', 'A Bruna'))
+    expect(leitura).toContain('Comunicação teve o maior avanço: 0,5 ponto')
+    expect(leitura).toContain(
+      'Em 2 de dezembro, a comunicação subiu 0,3 ponto.',
+    )
+  })
+
   it('não inventa avanço no primeiro dia de uma meta', () => {
     const primeiroDia: MesAtual = {
       ...mes,
@@ -50,7 +59,7 @@ describe('Mês atual no progresso', () => {
       avancos: [[0]],
     }
     const leitura = texto(lerEvolucao(primeiroDia, 'profissional', 'A Bruna'))
-    expect(leitura).toContain('Ainda não há avanço registrado neste mês.')
+    expect(leitura).toContain('Ainda não há avanço neste mês.')
     expect(leitura).not.toContain('Quando mudou?')
     expect(texto(lerRelacao(primeiroDia))).toContain(
       'Nenhuma sessão ou anotação foi registrada',

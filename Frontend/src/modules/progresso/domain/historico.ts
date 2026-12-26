@@ -20,7 +20,7 @@ export interface Habilidade<Valor extends Medicao = Medicao> {
 export interface MesAtual extends Historico {
   passo: 'dia'
   /**
-   * Pontos ganhos ou perdidos em cada dia, por habilidade. Não é a diferença entre os valores: uma
+   * Pontos ganhos ou perdidos em cada dia, por habilidade, com até uma casa decimal. Não é a diferença entre os valores: uma
    * meta nova ou retomada mexe na média sem que a criança tenha avançado.
    */
   avancos: number[][]
@@ -74,6 +74,14 @@ export const TOTAL_DE_PASSOS = 4
 /** Para a família, cada 25% de uma habilidade vale um passo. */
 export const passosDe = (valores: readonly Medicao[]) =>
   Math.floor((valores.at(-1) ?? 0) / (100 / TOTAL_DE_PASSOS))
+
+/** `, que já tem 2 de 4 passos alcançados`, para continuar uma frase; vazio antes do primeiro passo. */
+export function comPassos(valores: readonly Medicao[]) {
+  const passos = passosDe(valores)
+  return passos
+    ? `, que já tem ${passos} de ${TOTAL_DE_PASSOS} ${passos === 1 ? 'passo alcançado' : 'passos alcançados'}`
+    : ''
+}
 
 const medido = (valor: Medicao) => valor !== null
 

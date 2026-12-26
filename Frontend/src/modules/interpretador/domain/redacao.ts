@@ -22,9 +22,12 @@ export function dataPorExtenso(data: string) {
   return `${Number(dia)} de ${mesPorExtenso(maiuscula(mes))}`
 }
 export const maiuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
-/** Diferença entre duas medições, sem o sinal. */
-export const pontos = (n: number) =>
-  `${Math.abs(n)} ${Math.abs(n) === 1 ? 'ponto' : 'pontos'}`
+/** Diferença entre duas medições, sem o sinal e com até uma casa decimal. */
+export function pontos(n: number) {
+  const valor = Math.abs(Math.round(n * 10) / 10)
+  const texto = valor.toLocaleString('pt-BR')
+  return `${texto} ${valor > 0 && valor < 2 ? 'ponto' : 'pontos'}`
+}
 /** Junta itens como em uma frase: "a, b e c". */
 export const listar = (itens: string[]) =>
   itens.length < 2

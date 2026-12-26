@@ -19,7 +19,8 @@ export function ContarAlgo({ missao }: { missao: Missao }) {
   function enviar(e: FormEvent) {
     e.preventDefault()
     deixarRecado(texto.trim(), () => {
-      setTexto('')
+      // Quem já começou o próximo recado enquanto este era enviado não perde o que escreveu.
+      setTexto((agora) => (agora === texto ? '' : agora))
       avisar('Recado enviado para a equipe.')
     })
   }

@@ -9,8 +9,7 @@ import {
 import type { Perfil } from '~/shared/domain/perfil'
 import { contar } from '~/shared/lib/texto'
 import {
-  passosDe,
-  TOTAL_DE_PASSOS,
+  comPassos,
   type Habilidade,
   type Historico,
   type MesAtual,
@@ -20,7 +19,9 @@ import { O_MESMO_PERIODO } from './leituras'
 /** Quantos dias de mudança o Capi conta, do mais recente para o mais antigo. */
 const QUANTOS_DIAS = 4
 
-const somar = (lista: number[]) => lista.reduce((a, b) => a + b, 0)
+/** Até uma casa decimal, como os avanços que chegam. */
+const somar = (lista: number[]) =>
+  Math.round(lista.reduce((a, b) => a + b, 0) * 10) / 10
 
 const verbo = (h: Habilidade, um: string, varios: string) =>
   h.plural ? varios : um
@@ -47,7 +48,7 @@ export function lerEvolucaoDoMes(
     ? [
         {
           texto:
-            'Ainda não há avanço registrado neste mês. Cada habilidade tem o seu tempo.',
+            'Ainda não há avanço neste mês. Cada habilidade tem o seu tempo.',
           foco: {},
         },
         ...porAvanco
@@ -64,7 +65,7 @@ export function lerEvolucaoDoMes(
             foco: {},
           },
           {
-            texto: `O avanço mais visível foi em ${mais.h.nome.toLowerCase()}, que já tem ${passosDe(mais.h.valores)} de ${TOTAL_DE_PASSOS} passos alcançados.`,
+            texto: `O avanço mais visível foi em ${mais.h.nome.toLowerCase()}${comPassos(mais.h.valores)}.`,
             foco: { serie: mais.h.nome, mes: hoje },
           },
         ]

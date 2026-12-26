@@ -9,7 +9,7 @@ import {
 import type { Perfil } from '~/shared/domain/perfil'
 import {
   comparar,
-  passosDe,
+  comPassos,
   type Comparacao,
   type Habilidade as HabilidadeBase,
   type Historico,
@@ -59,10 +59,6 @@ function maiorSalto(valores: number[]) {
 const frasesSe = (vale: boolean, frase: Frase) => (vale ? [frase] : [])
 const verbo = (h: Habilidade, um: string, varios: string) =>
   h.plural ? varios : um
-const emPassos = (m: Medida) => {
-  const feitos = passosDe(m.h.valores)
-  return `${feitos} de 4 passos`
-}
 
 /** Leituras do gráfico "Evolução geral nas habilidades". Os valores já chegam recortados. */
 export function lerEvolucao(
@@ -129,7 +125,7 @@ function lerComparacao(
           foco: {},
         },
         ...frasesSe(mais.total > 0, {
-          texto: `O avanço mais visível foi em ${mais.h.nome.toLowerCase()}, que já tem ${emPassos(mais)} alcançados.`,
+          texto: `O avanço mais visível foi em ${mais.h.nome.toLowerCase()}${comPassos(mais.h.valores)}.`,
           foco: { serie: mais.h.nome, mes: fim },
         }),
         ...frasesSe(varias, {
