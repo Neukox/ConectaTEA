@@ -154,7 +154,7 @@ export const fichaDaFamilia: FichaDaFamilia = {
       foto: camilaResp,
     },
     {
-      id: '2',
+      id: 'lucas-1',
       dia: ['SEX', '16'],
       mes: 'MAI',
       area: 'Fonoaudiologia',
@@ -165,7 +165,7 @@ export const fichaDaFamilia: FichaDaFamilia = {
       foto: julianaResp,
     },
     {
-      id: '3',
+      id: 'lucas-2',
       dia: ['SEG', '19'],
       mes: 'MAI',
       area: 'Terapia Ocupacional',

@@ -60,7 +60,7 @@ export const missaoInicial: Missao = {
   meta: 'Comunicação funcional',
   autor: 'Dra. Camila Rocha',
   autorFoto: camila,
-  quemEscreveu: 'Mariana, mãe',
+  recados: [],
   dias: semana(['ajuda', 'ajuda', 'conseguiu']),
   hoje: QUINTA,
 }

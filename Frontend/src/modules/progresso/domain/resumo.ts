@@ -1,4 +1,4 @@
-import type { Tema } from '~/shared/domain/tema'
+import { habilidadeDoTema, type Tema } from '~/shared/domain/tema'
 import { passosDe, type Historico } from './historico'
 
 export interface ProgressoDaMeta {
@@ -32,10 +32,8 @@ export interface ResumoDoProgresso {
   insight?: string[]
 }
 
-export type AreaDaFamilia = 'comunicacao' | 'interacao' | 'rotina'
-
 export interface Avanco {
-  area: AreaDaFamilia
+  area: Tema
   titulo: string
   texto: string[]
   feitos: number
@@ -43,39 +41,56 @@ export interface Avanco {
   aCaminho: boolean
 }
 
-const PARA_A_FAMILIA: Array<
-  Omit<Avanco, 'feitos' | 'aCaminho'> & { habilidade: string }
-> = [
+/** Como cada área aparece para a família, na ordem em que é mostrada. */
+const PARA_A_FAMILIA: Array<Pick<Avanco, 'area' | 'titulo' | 'texto'>> = [
   {
     area: 'comunicacao',
-    habilidade: 'Comunicação',
     titulo: 'Comunicação funcional',
     texto: ['Evolução na expressão', 'de necessidades.'],
   },
   {
-    area: 'interacao',
-    habilidade: 'Habilidades sociais',
+    area: 'social',
     titulo: 'Interação social',
     texto: ['Participação em', 'atividades em grupo.'],
   },
   {
     area: 'rotina',
-    habilidade: 'Autonomia',
     titulo: 'Rotina e autonomia',
     texto: ['Maior independência', 'nas atividades diárias.'],
   },
+  {
+    area: 'atencao',
+    titulo: 'Atenção e foco',
+    texto: ['Tempo de atenção', 'nas atividades.'],
+  },
+  {
+    area: 'regulacao',
+    titulo: 'Regulação emocional',
+    texto: ['Formas de se acalmar', 'e lidar com emoções.'],
+  },
+  {
+    area: 'motora',
+    titulo: 'Coordenação motora',
+    texto: ['Movimentos do corpo', 'e das mãos.'],
+  },
 ]
 
-/** Os passos da família vêm dos mesmos números do gráfico que a equipe vê. */
+/**
+ * Os passos da família vêm dos mesmos números do gráfico que a equipe vê. Uma área sem meta
+ * registrada não aparece: "0 de 4" pareceria um atraso da criança.
+ */
 export const avancosDaFamilia = ({
   habilidades,
 }: Pick<Historico, 'habilidades'>): Avanco[] =>
-  PARA_A_FAMILIA.map(({ habilidade, ...avanco }) => {
-    const valores = habilidades.find((h) => h.nome === habilidade)?.valores
-    const feitos = passosDe(valores ?? [])
+  PARA_A_FAMILIA.flatMap((avanco) => {
+    const medida = habilidades.find(
+      (h) => h.nome === habilidadeDoTema[avanco.area],
+    )
+    if (!medida) return []
+    const feitos = passosDe(medida.valores)
     return {
       ...avanco,
       feitos,
-      aCaminho: !feitos && (valores?.at(-1) ?? 0) > 0,
+      aCaminho: !feitos && (medida.valores.at(-1) ?? 0) > 0,
     }
   })

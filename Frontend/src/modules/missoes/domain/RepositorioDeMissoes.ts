@@ -13,7 +13,9 @@ export interface RepositorioDeMissoes {
   listarModelos(): Promise<ModeloDeMissao[]>
   /** Registra o dia de hoje; sem resposta, limpa o registro. */
   responderHoje(missao: string, resposta?: Resposta): Promise<void>
-  deixarRecado(missao: string, recado: string): Promise<void>
+  /** Junta um recado aos que já foram enviados nesta missão. */
+  deixarRecado(missao: string, texto: string): Promise<void>
+  apagarRecado(missao: string, recado: string): Promise<void>
   /** A missão atual passa para as anteriores. */
   enviar(missao: NovaMissao): Promise<Pick<Missao, 'id'>>
 }

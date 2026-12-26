@@ -1,4 +1,4 @@
-import { paraBr, rotuloDoDia, somarMinutos } from '~/shared/lib/datas'
+import { paraBr, paraIso, rotuloDoDia, somarMinutos } from '~/shared/lib/datas'
 
 export type StatusSessao =
   | 'Em andamento'
@@ -30,6 +30,7 @@ export interface Sessao {
   prof: { nome: string; area: string; foto: string }
   tipo: TipoSessao
   online: boolean
+  local?: string
   status: StatusSessao
   /** O que foi trabalhado ou, antes do registro, o que dá para trabalhar. */
   objetivos: string[]
@@ -63,6 +64,34 @@ export type ProximaSessao = Pick<Sessao, 'id' | 'hora' | 'foto'> & {
 /** Não espera mais nada de quem atende. */
 export const encerrada = ({ status }: Pick<Sessao, 'status'>) =>
   status === 'Concluída' || status === 'Faltou'
+
+/** O que a família quer saber primeiro: quantas já foram e qual vem agora. */
+export interface ResumoDasSessoes {
+  realizadas: number
+  faltas: number
+  /** Ainda por vir, contando a que está acontecendo. */
+  marcadas: number
+  seguinte?: Sessao
+}
+
+const porVir = ({ status }: Sessao) =>
+  status === 'Agendada' || status === 'Em andamento'
+
+const momentoDe = ({ data, hora }: Sessao) => paraIso(data) + hora
+
+export function resumir(sessoes: readonly Sessao[]): ResumoDasSessoes {
+  const proximas = sessoes
+    .filter(porVir)
+    .sort((a, b) => momentoDe(a).localeCompare(momentoDe(b)))
+  const em = (status: StatusSessao) =>
+    sessoes.filter((s) => s.status === status).length
+  return {
+    realizadas: em('Concluída'),
+    faltas: em('Faltou'),
+    marcadas: proximas.length,
+    seguinte: proximas[0],
+  }
+}
 
 export const DURACAO_EM_MINUTOS = 50
 

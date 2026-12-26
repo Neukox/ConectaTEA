@@ -11,4 +11,13 @@ export const rotasDeSessoes: RotasDoModulo = {
       ),
     },
   ],
+  responsavel: [
+    {
+      path: rotas.resp.sessoes,
+      Component: tela(
+        'SessoesResponsavel',
+        () => import('./presentation/paginas/SessoesResponsavel'),
+      ),
+    },
+  ],
 }

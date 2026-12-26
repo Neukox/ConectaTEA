@@ -1,8 +1,9 @@
-import type {
-  Anotacao,
-  EdicaoDeAnotacao,
-  NovaAnotacao,
-  VersaoAnterior,
+import {
+  pedeMotivo,
+  type Anotacao,
+  type EdicaoDeAnotacao,
+  type NovaAnotacao,
+  type VersaoAnterior,
 } from '../../domain/anotacao'
 import type {
   HistoricoDeAnotacoes,
@@ -78,7 +79,7 @@ export class AnotacoesDemo
     { titulo, conteudo, visibilidade, motivo }: EdicaoDeAnotacao,
   ) {
     const antes = this.anotacoes.find((a) => a.id === id)
-    if (antes?.visibilidade === 'Compartilhada') {
+    if (antes && pedeMotivo(antes.visibilidade, visibilidade)) {
       const guardadas = this.versoes.get(id) ?? []
       const versao: VersaoAnterior = {
         numero: guardadas.length + 1,

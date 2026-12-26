@@ -1,6 +1,7 @@
 import { Activity, BookOpen, Hand } from 'lucide-react'
 import { Link } from 'react-router'
-import { rotas } from '~/shared/config/rotas'
+import { metasDe } from '~/shared/config/rotas'
+import type { Perfil } from '~/shared/domain/perfil'
 import type { Tema } from '~/shared/domain/tema'
 import { TituloCartao } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
@@ -33,9 +34,11 @@ const estiloDaArea: Record<Tema, { icone: Icone; tom: Tom; cor: string }> = {
 }
 
 export function ProgressoPorMeta({
+  perfil,
   className,
   metas,
 }: {
+  perfil: Perfil
   className?: string
   metas: ProgressoDaMeta[]
 }) {
@@ -60,7 +63,7 @@ export function ProgressoPorMeta({
         titulo='Progresso por meta'
         acao={
           <LinkSeta
-            to={rotas.prof.metas}
+            to={metasDe[perfil]}
             contexto='as metas'
             className='fs-14.75'
           >
@@ -74,7 +77,7 @@ export function ProgressoPorMeta({
           return (
             <li key={m.id}>
               <Link
-                to={rotas.prof.metas}
+                to={metasDe[perfil]}
                 className='group rd-12 flex h-57 items-center border-b border-[#eef3fc] pr-5 pl-9 hover:bg-[#f7fbff]'
               >
                 <Selo

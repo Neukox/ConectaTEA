@@ -1,19 +1,12 @@
 import { CalendarCheck2, UserRound } from 'lucide-react'
 import { Link } from 'react-router'
-import { fichaDe } from '~/shared/config/rotas'
+import { sessaoDe } from '~/shared/config/rotas'
 import { folhinha } from '~/shared/lib/datas'
 import { Cartao, EstadoVazio, SetaCircular } from '~/shared/ui'
 import type { ProximaSessao } from '../../domain/painel'
 import { Titulo } from './Titulo'
 
-export function SessaoSeguinte({
-  crianca,
-  sessao,
-}: {
-  /** Id da criança. */
-  crianca: string
-  sessao: ProximaSessao | null
-}) {
+export function SessaoSeguinte({ sessao }: { sessao: ProximaSessao | null }) {
   return (
     <Cartao
       data-treino='proxima-sessao'
@@ -26,10 +19,7 @@ export function SessaoSeguinte({
         texto='Sessão informada pelo profissional.'
       />
       {sessao ? (
-        <Dia
-          crianca={crianca}
-          sessao={sessao}
-        />
+        <Dia sessao={sessao} />
       ) : (
         <EstadoVazio>Nenhuma sessão marcada.</EstadoVazio>
       )}
@@ -37,11 +27,11 @@ export function SessaoSeguinte({
   )
 }
 
-function Dia({ crianca, sessao }: { crianca: string; sessao: ProximaSessao }) {
+function Dia({ sessao }: { sessao: ProximaSessao }) {
   const { semana, numero, mes } = folhinha(sessao.data)
   return (
     <Link
-      to={fichaDe('responsavel', crianca)}
+      to={sessaoDe('responsavel', sessao.id)}
       className='group eleva rd-16 mt-8 flex items-center bg-[linear-gradient(100deg,#edfaf9,#effdfb)] py-9 pr-15 pl-12 lg:mt-11 lg:h-110'
     >
       <time

@@ -20,6 +20,7 @@ export interface AtividadeRecente {
 }
 
 export interface ProximaSessao {
+  id: string
   /** `AAAA-MM-DD`. */
   data: string
   titulo: string

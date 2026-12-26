@@ -1,7 +1,8 @@
 import { Star } from 'lucide-react'
 import { Link } from 'react-router'
 import { retratoNa, type CriancaEmFoco } from '~/modules/foco'
-import { rotas } from '~/shared/config/rotas'
+import { metasDe } from '~/shared/config/rotas'
+import type { Perfil } from '~/shared/domain/perfil'
 import { cx } from '~/shared/lib/cx'
 import {
   Avatar,
@@ -80,9 +81,11 @@ const indicadores: Array<{
 
 /** A criança e os indicadores do período. */
 export function ResumoDoProgresso({
+  perfil,
   crianca,
   numeros,
 }: {
+  perfil: Perfil
   crianca: CriancaEmFoco
   numeros: IndicadoresDeProgresso
 }) {
@@ -113,7 +116,7 @@ export function ResumoDoProgresso({
         {indicadores.map((i) => (
           <Link
             key={i.rotulo}
-            to={rotas.prof.metas}
+            to={metasDe[perfil]}
             className={cx(
               'group eleva rd-14 relative bg-gradient-to-br px-6 py-8 max-lg:text-center lg:px-20 lg:pt-3 lg:pb-10',
               i.fundo,

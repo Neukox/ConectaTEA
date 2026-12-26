@@ -80,10 +80,7 @@ function PainelDaCrianca({ crianca }: { crianca: CriancaEmFoco }) {
           <div className='contents content-start gap-12 lg:grid'>
             <MinhaCrianca crianca={crianca} />
 
-            <SessaoSeguinte
-              crianca={crianca.id}
-              sessao={proximaSessao}
-            />
+            <SessaoSeguinte sessao={proximaSessao} />
 
             <AbasMoveis
               rotulo='Novidades'

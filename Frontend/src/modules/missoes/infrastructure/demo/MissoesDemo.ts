@@ -1,6 +1,7 @@
 import {
   contarRespostas,
   type NovaMissao,
+  type Recado,
   type Resposta,
 } from '../../domain/missao'
 import type { RepositorioDeMissoes } from '../../domain/RepositorioDeMissoes'
@@ -43,8 +44,26 @@ export class MissoesDemo implements RepositorioDeMissoes {
     }
   }
 
-  async deixarRecado(_missao: string, recado: string) {
-    this.atual = { ...this.atual, recado: recado.trim() || undefined }
+  async deixarRecado(_missao: string, texto: string) {
+    const recado: Recado = {
+      id: crypto.randomUUID(),
+      texto,
+      dia: 'Hoje',
+      hora: new Date().toLocaleTimeString('pt-BR', {
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+      quem: 'Mariana, mãe',
+      podeApagar: true,
+    }
+    this.atual = { ...this.atual, recados: [...this.atual.recados, recado] }
+  }
+
+  async apagarRecado(_missao: string, recado: string) {
+    this.atual = {
+      ...this.atual,
+      recados: this.atual.recados.filter(({ id }) => id !== recado),
+    }
   }
 
   async enviar({ meta, ...atividade }: NovaMissao) {
@@ -68,7 +87,7 @@ export class MissoesDemo implements RepositorioDeMissoes {
       tema: meta.tema,
       autor: this.autor,
       autorFoto: this.atual.autorFoto,
-      quemEscreveu: this.atual.quemEscreveu,
+      recados: [],
       dias: semana(),
       hoje: QUINTA,
     }

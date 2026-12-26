@@ -1,4 +1,8 @@
-import { useComando, useConsulta } from '~/shared/application/consultas'
+import {
+  useComando,
+  useConsulta,
+  useOcupado,
+} from '~/shared/application/consultas'
 import { criarPorta, usePorta } from '~/shared/application/portas'
 import type { NovaMissao, Resposta } from '../domain/missao'
 import type { RepositorioDeMissoes } from '../domain/RepositorioDeMissoes'
@@ -37,9 +41,19 @@ export function useResponderHoje(missao: string) {
 
 export function useDeixarRecado(missao: string) {
   const repositorio = usePorta(portaDeMissoes)
-  return useComando(CHAVE, (recado: string) =>
-    repositorio.deixarRecado(missao, recado),
+  return useComando(CHAVE, (texto: string) =>
+    repositorio.deixarRecado(missao, texto),
   )
+}
+
+export function useApagarRecado(missao: string) {
+  const repositorio = usePorta(portaDeMissoes)
+  return {
+    apagar: useComando(CHAVE, (recado: string) =>
+      repositorio.apagarRecado(missao, recado),
+    ),
+    ocupado: useOcupado(CHAVE),
+  }
 }
 
 export function useEnviarMissao() {

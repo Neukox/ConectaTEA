@@ -65,7 +65,39 @@ describe('Editar anotação', () => {
     await tocar('Editar: Dia calmo')
     const edicao = janela('Editar anotação')
     expect(within(edicao).getByLabelText('Motivo da correção')).toBeRequired()
-    expect(within(edicao).queryByText('Apagar anotação')).toBeNull()
+  })
+
+  it('apaga também o que já foi compartilhado', async () => {
+    await criar(true)
+    await tocar('Editar: Dia calmo')
+    await tocar('Apagar anotação')
+    expect(janela('Apagar esta anotação?')).toHaveTextContent(
+      'some também para a família',
+    )
+    await tocar('Apagar', janela('Apagar esta anotação?'))
+    expect(screen.queryByText('Dia calmo')).toBeNull()
+  })
+
+  it('torna privada sem pedir motivo e volta a compartilhar', async () => {
+    const escolher = (visibilidade: string) =>
+      agir(() =>
+        fireEvent.click(
+          within(janela('Editar anotação')).getByRole('radio', {
+            name: visibilidade,
+          }),
+        ),
+      )
+    await criar(true)
+    await tocar('Editar: Dia calmo')
+    await escolher('Privada')
+    expect(screen.queryByLabelText('Motivo da correção')).toBeNull()
+    await preencher({}, janela('Editar anotação'))
+    expect(aviso()).toHaveTextContent('Agora só você lê esta anotação.')
+
+    await tocar('Editar: Dia calmo')
+    await escolher('Compartilhada')
+    await preencher({}, janela('Editar anotação'))
+    expect(aviso()).toHaveTextContent('compartilhada com a família')
   })
 
   it('guarda o texto de antes da correção, com o motivo', async () => {

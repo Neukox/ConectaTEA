@@ -1,7 +1,12 @@
 import type { Relogio } from '~/shared/domain/relogio'
 import type { RepositorioDeSessoes } from '../../domain/RepositorioDeSessoes'
 import { horario, type NovaSessao, type Sessao } from '../../domain/sessao'
-import { padrao, proximasSessoes, sessoesIniciais } from './dados'
+import {
+  padrao,
+  proximasSessoes,
+  outrasDoLucas,
+  sessoesIniciais,
+} from './dados'
 
 export class SessoesDemo implements RepositorioDeSessoes {
   private sessoes = sessoesIniciais
@@ -17,6 +22,12 @@ export class SessoesDemo implements RepositorioDeSessoes {
 
   async listar() {
     return this.sessoes.filter((s) => !this.canceladas.has(s.id))
+  }
+
+  async listarDaCrianca(crianca: string) {
+    return [...(await this.listar()), ...outrasDoLucas].filter(
+      ({ criancaId }) => criancaId === crianca,
+    )
   }
 
   async listarProximas() {

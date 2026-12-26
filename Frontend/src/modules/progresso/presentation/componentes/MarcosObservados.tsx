@@ -6,7 +6,8 @@ import {
   Star,
   Utensils,
 } from 'lucide-react'
-import { rotas } from '~/shared/config/rotas'
+import { anotacoesDe } from '~/shared/config/rotas'
+import type { Perfil } from '~/shared/domain/perfil'
 import type { Tema } from '~/shared/domain/tema'
 import { TituloCartao } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
@@ -31,9 +32,11 @@ const estiloDoMarco: Record<Tema, { icone: Icone; tom: Tom; cor?: string }> = {
 }
 
 export function MarcosObservados({
+  perfil,
   className,
   marcos,
 }: {
+  perfil: Perfil
   className?: string
   marcos: Marco[]
 }) {
@@ -57,7 +60,7 @@ export function MarcosObservados({
         titulo='Últimos marcos observados'
         acao={
           <LinkSeta
-            to={rotas.prof.anotacoes}
+            to={anotacoesDe[perfil]}
             contexto='os marcos'
           >
             Ver todos

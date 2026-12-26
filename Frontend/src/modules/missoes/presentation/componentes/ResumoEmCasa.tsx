@@ -1,5 +1,6 @@
 import { HousePlus } from 'lucide-react'
 import { rotas } from '~/shared/config/rotas'
+import type { Perfil } from '~/shared/domain/perfil'
 import { cx } from '~/shared/lib/cx'
 import { Cartao, LinkSeta, Selo } from '~/shared/ui'
 import { useMissaoAtual } from '../../application/useMissoes'
@@ -9,10 +10,12 @@ import { Trilha } from './Trilha'
 /** O que a família registrou nesta semana, ao lado dos gráficos da equipe. */
 export function ResumoEmCasa({
   crianca,
+  perfil,
   className,
 }: {
   /** Id da criança. */
   crianca: string
+  perfil: Perfil
   className?: string
 }) {
   const missao = useMissaoAtual(crianca)
@@ -44,7 +47,9 @@ export function ResumoEmCasa({
             {total ? `${total} de 7 dias registrados.` : 'Ainda sem registros.'}
           </p>
           <LinkSeta
-            to={rotas.prof.missoes}
+            to={
+              perfil === 'profissional' ? rotas.prof.missoes : rotas.resp.missao
+            }
             contexto='em casa'
             className='fs-15 mt-4 min-h-28'
           >

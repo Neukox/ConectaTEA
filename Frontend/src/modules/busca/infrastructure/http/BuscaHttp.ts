@@ -61,7 +61,8 @@ export class BuscaHttp implements ServicoDeBusca {
       this.criancas(texto, !daEquipe),
       this.sessoes(texto),
       this.anotacoes(texto),
-      ...(daEquipe ? [this.metas(texto), this.profissionais(texto)] : []),
+      this.metas(texto),
+      ...(daEquipe ? [this.profissionais(texto)] : []),
     ])
     return grupos.flat()
   }

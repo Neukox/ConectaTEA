@@ -14,6 +14,13 @@ export function useSessoes() {
   return useConsulta([...CHAVE, 'lista'], () => repositorio.listar())
 }
 
+export function useSessoesDaCrianca(crianca: string) {
+  const repositorio = usePorta(portaDeSessoes)
+  return useConsulta([...CHAVE, 'crianca', crianca], () =>
+    repositorio.listarDaCrianca(crianca),
+  )
+}
+
 export function useProximasSessoes() {
   const repositorio = usePorta(portaDeSessoes)
   return useConsulta([...CHAVE, 'proximas'], () => repositorio.listarProximas())

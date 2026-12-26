@@ -2,6 +2,8 @@ import type { NovaSessao, ProximaSessao, Registro, Sessao } from './sessao'
 
 export interface RepositorioDeSessoes {
   listar(): Promise<Sessao[]>
+  /** Todas as de uma criança, desde a primeira, sem as canceladas. */
+  listarDaCrianca(crianca: string): Promise<Sessao[]>
   /** As primeiras da agenda, para o painel. */
   listarProximas(): Promise<ProximaSessao[]>
   agendar(sessao: NovaSessao): Promise<Pick<Sessao, 'id'>>

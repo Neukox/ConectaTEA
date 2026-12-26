@@ -1,6 +1,6 @@
 import { CalendarDays, MapPin, UserRound } from 'lucide-react'
 import { Link } from 'react-router'
-import { rotas } from '~/shared/config/rotas'
+import { rotas, sessaoDe } from '~/shared/config/rotas'
 import { TituloCartao } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
 import {
@@ -46,7 +46,7 @@ export function SessoesDaCrianca({
         titulo='Próximas sessões'
         acao={
           <LinkSeta
-            to={rotas.resp.notificacoes}
+            to={rotas.resp.sessoes}
             contexto='as sessões'
             className='fs-15'
           >
@@ -64,7 +64,7 @@ export function SessoesDaCrianca({
           return (
             <li key={s.id}>
               <Link
-                to={rotas.resp.anotacoes}
+                to={sessaoDe('responsavel', s.id)}
                 className='group linha-interativa rd-14 border-line relative flex h-79 items-center border pr-5 pl-2'
               >
                 <time

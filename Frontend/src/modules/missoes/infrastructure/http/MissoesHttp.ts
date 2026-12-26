@@ -5,13 +5,14 @@ import {
   type CategoriaDaApi,
   type ProfissionalCitado,
 } from '~/shared/infrastructure/contrato'
-import { diaEHora, periodoPorExtenso } from '~/shared/lib/datas'
+import { diaEHora, periodoPorExtenso, quandoFoi } from '~/shared/lib/datas'
 import {
   montarSemana,
   type Missao,
   type MissaoAnterior,
   type ModeloDeMissao,
   type NovaMissao,
+  type Recado,
   type Resposta,
 } from '../../domain/missao'
 import type { RepositorioDeMissoes } from '../../domain/RepositorioDeMissoes'
@@ -30,11 +31,19 @@ interface MetaDaMissao {
   categoria: CategoriaDaApi
 }
 
+interface RecadoDaApi {
+  id: string
+  texto: string
+  criadoEm: string
+  autor: { nome: string; parentesco: string | null } | null
+  podeApagar: boolean
+}
+
 interface MissaoDaApi extends AtividadeDaApi {
   id: string
   meta: MetaDaMissao
   autor: ProfissionalCitado
-  recado: string | null
+  recados: RecadoDaApi[]
   respostas: Array<{ dia: string; resposta: RespostaDaApi }>
 }
 
@@ -67,6 +76,21 @@ const paraResposta: Record<Resposta, RespostaDaApi> = {
 const daCrianca = (id: string) => `/criancas/${encodeURIComponent(id)}/missoes`
 const caminhoDe = (id: string) => `/missoes/${encodeURIComponent(id)}`
 
+const paraRecado = (
+  { id, texto, criadoEm, autor, podeApagar }: RecadoDaApi,
+  hoje: string,
+): Recado => ({
+  id,
+  texto,
+  ...quandoFoi(criadoEm, hoje),
+  quem: autor
+    ? [autor.nome.split(' ')[0], autor.parentesco?.toLowerCase()]
+        .filter(Boolean)
+        .join(', ')
+    : undefined,
+  podeApagar,
+})
+
 export class MissoesHttp implements RepositorioDeMissoes {
   private readonly api: ClienteHttp
 
@@ -90,7 +114,7 @@ export class MissoesHttp implements RepositorioDeMissoes {
       tema: temaDe[atual.meta.categoria],
       autor: autor.nome,
       autorFoto: autor.foto,
-      recado: atual.recado ?? undefined,
+      recados: atual.recados.map((recado) => paraRecado(recado, hoje)),
       // O dia vem da API: a resposta é guardada no dia dela, não no do aparelho.
       ...montarSemana(
         hoje,
@@ -144,10 +168,15 @@ export class MissoesHttp implements RepositorioDeMissoes {
     else await this.api.alterar('DELETE', caminho)
   }
 
-  async deixarRecado(missao: string, recado: string) {
-    await this.api.alterar('PUT', `${caminhoDe(missao)}/recado`, {
-      recado: recado.trim(),
-    })
+  async deixarRecado(missao: string, texto: string) {
+    await this.api.alterar('POST', `${caminhoDe(missao)}/recados`, { texto })
+  }
+
+  async apagarRecado(missao: string, recado: string) {
+    await this.api.alterar(
+      'DELETE',
+      `${caminhoDe(missao)}/recados/${encodeURIComponent(recado)}`,
+    )
   }
 
   enviar({ crianca, meta, titulo, quando, passos, porque }: NovaMissao) {

@@ -1,5 +1,4 @@
-import { HousePlus, Lightbulb, MessageCircleHeart } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { HousePlus, Lightbulb } from 'lucide-react'
 import {
   ComCriancaEmFoco,
   TrocarCrianca,
@@ -8,13 +7,13 @@ import {
 import { AppShell } from '~/shared/layout/AppShell'
 import { CapiDoMenu } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina, TituloCartao } from '~/shared/layout/Pagina'
-import { Avatar, Botao, Cartao, EstadoVazio, Etiqueta, Selo } from '~/shared/ui'
+import { Avatar, Cartao, EstadoVazio, Etiqueta, Selo } from '~/shared/ui'
 import { BotaoOuvir } from '~/shared/ui/BotaoOuvir'
-import { useAviso } from '~/shared/ui/useAviso'
 import { useVoz } from '~/shared/voz'
-import { useDeixarRecado, useMissaoAtual } from '../../application/useMissoes'
+import { useMissaoAtual } from '../../application/useMissoes'
 import { lerMissao } from '../../domain/leituras'
 import { textoDaMissao, type Missao } from '../../domain/missao'
+import { ContarAlgo } from '../componentes/ContarAlgo'
 import { RespostaDeHoje } from '../componentes/RespostaDeHoje'
 import { Trilha } from '../componentes/Trilha'
 import { useResponder } from '../componentes/useResponder'
@@ -73,21 +72,9 @@ function PaginaDaMissao({ crianca }: { crianca: CriancaEmFoco }) {
 }
 
 function Atividade({ missao }: { missao: Missao }) {
-  const deixarRecado = useDeixarRecado(missao.id)
   const responder = useResponder(missao)
-  const avisar = useAviso()
   const voz = useVoz()
-  const [recado, setRecado] = useState(missao.recado ?? '')
   const leitura = textoDaMissao(missao)
-
-  function enviar(e: FormEvent) {
-    e.preventDefault()
-    deixarRecado(recado, () =>
-      avisar(
-        recado.trim() ? 'Recado enviado para a equipe.' : 'Recado retirado.',
-      ),
-    )
-  }
 
   return (
     <div className='grid grid-cols-1 gap-12 lg:grid-cols-[790fr_537fr] lg:gap-14'>
@@ -189,37 +176,7 @@ function Atividade({ missao }: { missao: Missao }) {
             </Etiqueta>
           </p>
         </Cartao>
-        <Cartao className='atraso-3 animate-surgir px-16 pt-14 pb-16 lg:px-20'>
-          <form onSubmit={enviar}>
-            <label
-              htmlFor='recado'
-              className='fs-18.25 text-navy flex items-center gap-12 leading-24 font-bold'
-            >
-              <Selo
-                icone={MessageCircleHeart}
-                tom='roxo'
-                className='size-40'
-              />
-              Quer contar algo?
-            </label>
-            <textarea
-              id='recado'
-              value={recado}
-              maxLength={400}
-              onChange={(e) => setRecado(e.target.value)}
-              placeholder='Opcional. Ex.: hoje apontou para a banana.'
-              className='fs-16 rd-13 text-ink mt-10 block h-84 w-full resize-y border border-[#c3cfec] bg-white px-14 py-10 leading-22'
-            />
-            <Botao
-              type='submit'
-              variante='suave'
-              disabled={recado.trim() === (missao.recado ?? '')}
-              className='fs-16 rd-13 mt-10 h-48 w-full'
-            >
-              Enviar recado
-            </Botao>
-          </form>
-        </Cartao>
+        <ContarAlgo missao={missao} />
       </div>
     </div>
   )
