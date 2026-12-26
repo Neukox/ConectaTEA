@@ -60,7 +60,7 @@ export const missaoInicial: Missao = {
   meta: 'Comunicação funcional',
   autor: 'Dra. Camila Rocha',
   autorFoto: camila,
-  quemEscreveu: 'Mariana, mãe',
+  recados: [],
   dias: semana(['ajuda', 'ajuda', 'conseguiu']),
   hoje: QUINTA,
 }
@@ -73,6 +73,7 @@ export const missoesAnteriores: MissaoAnterior[] = [
     semana: '5 a 11 de maio',
     respondidos: 5,
     conseguiu: 2,
+    recados: [],
   },
   {
     id: '2',
@@ -81,5 +82,6 @@ export const missoesAnteriores: MissaoAnterior[] = [
     semana: '28 de abril a 4 de maio',
     respondidos: 6,
     conseguiu: 4,
+    recados: [],
   },
 ]

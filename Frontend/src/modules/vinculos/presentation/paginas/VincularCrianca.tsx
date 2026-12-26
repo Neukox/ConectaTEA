@@ -28,6 +28,7 @@ import {
   InformarCodigo,
   type SituacaoDoCodigo,
 } from '../componentes/InformarCodigo'
+import { PedidosFeitos } from '../componentes/PedidosFeitos'
 import { QuemPodeVincular } from '../componentes/QuemPodeVincular'
 import { VinculoConfirmado } from '../componentes/VinculoConfirmado'
 
@@ -140,124 +141,127 @@ function VincularCrianca({ perfil }: { perfil: Perfil }) {
           className='lg:h-130 lg:pt-18 lg:pl-9'
         />
         <div className='grid gap-15 lg:grid-cols-[870fr_448fr]'>
-          <form
-            onSubmit={confirmar}
-            noValidate
-          >
-            <Cartao
-              aria-label='Vínculo'
-              className='animate-surgir px-16 pt-14 pb-10 lg:min-h-745 lg:pr-28 lg:pl-27'
+          <div>
+            <form
+              onSubmit={confirmar}
+              noValidate
             >
-              <div
-                aria-hidden='true'
-                className='mb-10 flex gap-6 lg:hidden'
+              <Cartao
+                aria-label='Vínculo'
+                className='animate-surgir px-16 pt-14 pb-10 lg:min-h-745 lg:pr-28 lg:pl-27'
               >
-                {[1, 2, 3].map((n) => (
-                  <span
-                    key={n}
-                    className='h-6 flex-1 overflow-hidden rounded-full bg-[#e3e9f7]'
-                  >
-                    <span
-                      className={cx(
-                        'bg-primary block h-full rounded-full transition-[width] duration-500',
-                        n <= passo ? 'w-full' : 'w-0',
-                      )}
-                    />
-                  </span>
-                ))}
-              </div>
-              <FormaDeVinculo
-                className={noPasso(1)}
-                aba={aba}
-                aoMudar={setAba}
-              />
-
-              <div className='mt-16 grid gap-20 lg:mt-24'>
-                <InformarCodigo
-                  perfil={perfil}
-                  aba={aba}
-                  className={noPasso(1)}
-                  codigo={codigo}
-                  aoMudarCodigo={setCodigo}
-                  aoLerQr={(lido) => {
-                    setCodigo(lido)
-                    // Volta ao campo, que conta se o convite vale.
-                    setAba('codigo')
-                  }}
-                  situacao={situacaoDe(codigo, conferencia)}
-                  conferindo={conferencia.buscando}
-                  aoConferirDeNovo={conferencia.tentarDeNovo}
-                />
-
-                <ConferirCrianca
-                  className={noPasso(2)}
-                  convite={convite}
-                  parentesco={parentesco}
-                  aoMudarParentesco={setParentesco}
-                />
-                <Consentimento
-                  className={noPasso(3)}
-                  autorizo={autorizo}
-                  aoAutorizar={setAutorizo}
-                  tentou={tentou}
-                  convite={convite}
-                />
-              </div>
-              <div className='mt-18 flex gap-10 lg:hidden'>
-                {passo > 1 && (
-                  <Botao
-                    variante='neutro'
-                    aria-label='Voltar um passo'
-                    className='rd-15 h-54 w-60 shrink-0'
-                    onClick={() => setPasso((p) => p - 1)}
-                  >
-                    <ArrowLeft
-                      aria-hidden='true'
-                      className='size-22'
-                    />
-                  </Botao>
-                )}
-                {passo < 3 && (
-                  <Botao
-                    className='fs-17 rd-15 h-54 flex-1 gap-10'
-                    disabled={!convite}
-                    onClick={continuar}
-                  >
-                    {passo === 1 ? 'Conferir a criança' : 'Continuar'}
-                    <ArrowRight
-                      aria-hidden='true'
-                      className='size-20'
-                    />
-                  </Botao>
-                )}
-                {passo === 3 && (
-                  <Botao
-                    type='submit'
-                    disabled={ocupado}
-                    className='fs-17 rd-15 h-54 flex-1'
-                  >
-                    Confirmar vínculo
-                  </Botao>
-                )}
-              </div>
-              <Botao
-                type='submit'
-                disabled={!convite || ocupado}
-                className='fs-18.5 rd-13 mt-11 h-49 w-full max-lg:hidden'
-              >
-                Confirmar vínculo
-              </Botao>
-              <div className='text-center'>
-                <BotaoLink
-                  to={lista}
-                  variante='contorno'
-                  className='fs-16 rd-10 h-44 border-none !bg-transparent px-16 font-medium hover:underline'
+                <div
+                  aria-hidden='true'
+                  className='mb-10 flex gap-6 lg:hidden'
                 >
-                  Cancelar
-                </BotaoLink>
-              </div>
-            </Cartao>
-          </form>
+                  {[1, 2, 3].map((n) => (
+                    <span
+                      key={n}
+                      className='h-6 flex-1 overflow-hidden rounded-full bg-[#e3e9f7]'
+                    >
+                      <span
+                        className={cx(
+                          'bg-primary block h-full rounded-full transition-[width] duration-500',
+                          n <= passo ? 'w-full' : 'w-0',
+                        )}
+                      />
+                    </span>
+                  ))}
+                </div>
+                <FormaDeVinculo
+                  className={noPasso(1)}
+                  aba={aba}
+                  aoMudar={setAba}
+                />
+
+                <div className='mt-16 grid gap-20 lg:mt-24'>
+                  <InformarCodigo
+                    perfil={perfil}
+                    aba={aba}
+                    className={noPasso(1)}
+                    codigo={codigo}
+                    aoMudarCodigo={setCodigo}
+                    aoLerQr={(lido) => {
+                      setCodigo(lido)
+                      // Volta ao campo, que conta se o convite vale.
+                      setAba('codigo')
+                    }}
+                    situacao={situacaoDe(codigo, conferencia)}
+                    conferindo={conferencia.buscando}
+                    aoConferirDeNovo={conferencia.tentarDeNovo}
+                  />
+
+                  <ConferirCrianca
+                    className={noPasso(2)}
+                    convite={convite}
+                    parentesco={parentesco}
+                    aoMudarParentesco={setParentesco}
+                  />
+                  <Consentimento
+                    className={noPasso(3)}
+                    autorizo={autorizo}
+                    aoAutorizar={setAutorizo}
+                    tentou={tentou}
+                    convite={convite}
+                  />
+                </div>
+                <div className='mt-18 flex gap-10 lg:hidden'>
+                  {passo > 1 && (
+                    <Botao
+                      variante='neutro'
+                      aria-label='Voltar um passo'
+                      className='rd-15 h-54 w-60 shrink-0'
+                      onClick={() => setPasso((p) => p - 1)}
+                    >
+                      <ArrowLeft
+                        aria-hidden='true'
+                        className='size-22'
+                      />
+                    </Botao>
+                  )}
+                  {passo < 3 && (
+                    <Botao
+                      className='fs-17 rd-15 h-54 flex-1 gap-10'
+                      disabled={!convite}
+                      onClick={continuar}
+                    >
+                      {passo === 1 ? 'Conferir a criança' : 'Continuar'}
+                      <ArrowRight
+                        aria-hidden='true'
+                        className='size-20'
+                      />
+                    </Botao>
+                  )}
+                  {passo === 3 && (
+                    <Botao
+                      type='submit'
+                      disabled={ocupado}
+                      className='fs-17 rd-15 h-54 flex-1'
+                    >
+                      Confirmar vínculo
+                    </Botao>
+                  )}
+                </div>
+                <Botao
+                  type='submit'
+                  disabled={!convite || ocupado}
+                  className='fs-18.5 rd-13 mt-11 h-49 w-full max-lg:hidden'
+                >
+                  Confirmar vínculo
+                </Botao>
+                <div className='text-center'>
+                  <BotaoLink
+                    to={lista}
+                    variante='contorno'
+                    className='fs-16 rd-10 h-44 border-none !bg-transparent px-16 font-medium hover:underline'
+                  >
+                    Cancelar
+                  </BotaoLink>
+                </div>
+              </Cartao>
+            </form>
+            <PedidosFeitos />
+          </div>
 
           <Explicacao titulo='Quem pode vincular uma criança?'>
             <QuemPodeVincular crianca={convite?.crianca.nome.split(' ')[0]} />

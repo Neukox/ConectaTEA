@@ -57,16 +57,13 @@ export interface ConteudoDaAnotacao {
 
 /** Quem já leu precisa saber por que o texto mudou. */
 export interface EdicaoDeAnotacao extends ConteudoDaAnotacao {
-  /** Só nas anotações que já eram compartilhadas. */
+  /** Só quando a anotação já era compartilhada e continua assim. */
   motivo?: string
 }
 
-/** O que já foi lido pela família e pela equipe não some. */
-export const podeApagar = ({
-  podeEditar,
-  visibilidade,
-}: Pick<Anotacao, 'podeEditar' | 'visibilidade'>) =>
-  podeEditar && visibilidade === 'Privada'
+/** Só o texto que continua à vista de quem já leu precisa de explicação. */
+export const pedeMotivo = (antes: Visibilidade, depois: Visibilidade) =>
+  antes === 'Compartilhada' && depois === 'Compartilhada'
 
 export interface NovaAnotacao extends ConteudoDaAnotacao {
   /** Id da criança. */

@@ -43,6 +43,16 @@ export function useAceitarConvite() {
   }
 }
 
+/** Solta: se os pedidos não abrirem, ainda dá para usar um código. */
+export function usePedidosFeitos() {
+  const servico = usePorta(portaDeVinculos)
+  return useConsultaSolta(
+    [...CRIANCAS, 'pedidos-feitos'],
+    () => servico.listarPedidosFeitos(),
+    true,
+  )
+}
+
 export function useCirculo(crianca: string, perfil: Perfil) {
   const circulos = usePorta(portaDeCirculos)
   return useConsulta([...CRIANCAS, 'circulo', crianca, perfil], () =>

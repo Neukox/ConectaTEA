@@ -16,3 +16,9 @@ export const temasDeMeta: Record<Tema, { icone: Icone; tom: Tom }> = {
   regulacao: { icone: HeartIcon, tom: 'ambar' },
   motora: { icone: Activity, tom: 'teal' },
 }
+
+export const estiloStatus = {
+  'Em andamento': { tom: 'teal', barra: 'bg-[#17aa9c]' },
+  Pausada: { tom: 'roxo', barra: 'bg-[#a673f2]' },
+  Concluída: { tom: 'azul', barra: 'bg-[#1767f5]' },
+} as const

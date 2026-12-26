@@ -11,17 +11,18 @@ import type { Tema } from '~/shared/domain/tema'
 import { cx } from '~/shared/lib/cx'
 import { diaResumido } from '~/shared/lib/datas'
 import { useTelaPequena } from '~/shared/lib/useTelaPequena'
-import { Barra, Etiqueta, Linhas, Selo, type Icone } from '~/shared/ui'
+import {
+  Barra,
+  Etiqueta,
+  Linhas,
+  Selo,
+  SetaCircular,
+  type Icone,
+} from '~/shared/ui'
 import { GroupIcon, HeartIcon, HomeSolidIcon } from '~/shared/ui/icones'
 import { Numero } from '~/shared/ui/Numero'
 import type { Meta } from '../../domain/meta'
-import { temasDeMeta } from './temasDeMeta'
-
-const estiloStatus = {
-  'Em andamento': { tom: 'teal', barra: 'bg-[#17aa9c]' },
-  Pausada: { tom: 'roxo', barra: 'bg-[#a673f2]' },
-  Concluída: { tom: 'azul', barra: 'bg-[#1767f5]' },
-} as const
+import { estiloStatus, temasDeMeta } from './temasDeMeta'
 
 const botaoDoCanto =
   'rd-12 border-line text-primary hover:border-primary grid size-43 place-items-center border bg-white transition-colors'
@@ -53,15 +54,20 @@ function Festa() {
   )
 }
 
+interface AcoesDaMeta {
+  aoAvancar: () => void
+  aoPausar: () => void
+  aoEditar: () => void
+}
+
 /** Uma meta com progresso, prazo e ações. */
 export function ItemDeMeta({
   meta,
   posicao,
   nova,
   emFesta,
-  aoAvancar,
-  aoPausar,
-  aoEditar,
+  aoAbrir,
+  acoes,
 }: {
   meta: Meta
   posicao: number
@@ -69,11 +75,12 @@ export function ItemDeMeta({
   nova: boolean
   /** Acabou de chegar a 100%. */
   emFesta: boolean
-  aoAvancar: () => void
-  aoPausar: () => void
-  aoEditar: () => void
+  aoAbrir: () => void
+  /** Ausente para quem só acompanha a meta. */
+  acoes?: AcoesDaMeta
 }) {
   const pequena = useTelaPequena()
+  const podeMudar = acoes && meta.podeEditar
   const pausada = meta.status === 'Pausada'
   const { tom, barra } = estiloStatus[meta.status]
   const IconeArea = iconeDaArea[meta.tema]
@@ -95,9 +102,16 @@ export function ItemDeMeta({
         className='size-48 lg:mt-12 lg:ml-19 lg:size-82'
         iconeClassName='size-27 lg:size-44'
       />
-      <div className='min-w-0 flex-1 max-lg:min-h-92 lg:mt-11 lg:ml-37 lg:w-412 lg:flex-none'>
+      <div className='min-w-0 flex-1 max-lg:min-h-92 lg:mt-11 lg:ml-37'>
         <h2 className='fs-18 lg:fs-21.25 pr-44 leading-24 lg:pr-0 lg:leading-29'>
-          {meta.titulo}
+          <button
+            type='button'
+            title='Ver detalhes da meta'
+            onClick={aoAbrir}
+            className='hover:text-primary rounded-md text-left transition-colors'
+          >
+            {meta.titulo}
+          </button>
         </h2>
         <p className='fs-15 lg:fs-16.25 mt-2 pr-44 leading-20 max-lg:line-clamp-2 lg:mt-3 lg:pr-0 lg:leading-21'>
           <Linhas>{meta.texto}</Linhas>
@@ -112,7 +126,7 @@ export function ItemDeMeta({
           {meta.area}
         </p>
       </div>
-      <div className='w-full lg:mt-12 lg:w-295'>
+      <div className='w-full lg:mt-12 lg:mr-14 lg:ml-16 lg:w-261 lg:shrink-0'>
         <Etiqueta
           key={meta.status}
           tom={tom}
@@ -136,12 +150,12 @@ export function ItemDeMeta({
             />
           </strong>
           &nbsp;concluído
-          {meta.podeEditar && meta.valor < 100 && (
+          {podeMudar && meta.valor < 100 && (
             <button
               type='button'
               data-treino={posicao === 0 ? 'avancar-meta' : undefined}
               aria-label={`Somar 10% em ${meta.titulo}`}
-              onClick={aoAvancar}
+              onClick={acoes.aoAvancar}
               className='fs-15 text-teal-strong ml-auto inline-flex h-34 items-center gap-4 rounded-full bg-[#e0f7f3] px-13 font-bold transition hover:bg-[#c8f0e9] active:scale-94'
             >
               <Plus
@@ -158,17 +172,28 @@ export function ItemDeMeta({
           valor={meta.valor}
           rotulo={`Progresso de ${meta.titulo}`}
           cor={barra}
-          className='h-13 lg:ml-4 lg:w-291'
+          className='h-13'
         />
+        {!podeMudar && (
+          <button
+            type='button'
+            aria-label={`Ver detalhes de ${meta.titulo}`}
+            onClick={aoAbrir}
+            className='group fs-15.5 text-primary mt-8 ml-auto flex min-h-34 items-center gap-10 rounded-md font-semibold hover:underline'
+          >
+            Ver detalhes
+            <SetaCircular className='size-30' />
+          </button>
+        )}
       </div>
-      {meta.podeEditar && (
-        <div className='absolute top-10 right-10 grid gap-8 lg:top-12 lg:right-14'>
+      {podeMudar && (
+        <div className='absolute top-10 right-10 grid content-start gap-8 lg:static lg:mt-12 lg:mr-14'>
           {meta.status !== 'Concluída' && (
             <button
               type='button'
               aria-label={`${pausada ? 'Retomar' : 'Pausar'} ${meta.titulo}`}
               title={pausada ? 'Retomar meta' : 'Pausar meta'}
-              onClick={aoPausar}
+              onClick={acoes.aoPausar}
               className={botaoDoCanto}
             >
               {pausada ? (
@@ -188,7 +213,7 @@ export function ItemDeMeta({
             type='button'
             aria-label={`Editar ${meta.titulo}`}
             title='Editar meta'
-            onClick={aoEditar}
+            onClick={acoes.aoEditar}
             className={botaoDoCanto}
           >
             <Pencil

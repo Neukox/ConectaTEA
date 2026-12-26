@@ -10,6 +10,7 @@ const daEquipe: ResumoDaEquipe = {
 
 const daFamilia: ResumoDaFamilia = {
   proximaSessao: {
+    id: 'lucas-9',
     data: '2025-05-15',
     titulo: 'Sessão com fonoaudióloga',
     horario: '15:00 – 15:50',

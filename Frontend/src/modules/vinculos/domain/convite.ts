@@ -18,6 +18,17 @@ export interface Aceite {
 /** O convite por código aberto passa antes pelo responsável principal. */
 export type ResultadoDoVinculo = 'vinculado' | 'aguardando'
 
+/** Pedido que a própria pessoa fez para entrar no círculo de uma criança. */
+export interface PedidoFeito {
+  id: string
+  /** Só o primeiro nome, até o pedido ser aprovado. */
+  crianca: string
+  papel: PapelNoCirculo
+  situacao: 'aguardando' | 'aprovado' | 'recusado'
+  /** Dia do pedido ou, se já houve resposta, o dia dela. */
+  dia: string
+}
+
 export const PARENTESCOS = [
   'Mãe',
   'Pai',

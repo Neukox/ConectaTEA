@@ -11,9 +11,19 @@ import { useState } from 'react'
 /**
  * Leitura de dados. O componente recebe o valor pronto: a espera e a falha são tratadas uma única
  * vez, em `app/Fronteira`.
+ *
+ * Com `aCadaSegundos`, a leitura se repete enquanto a tela está visível.
  */
-export function useConsulta<T>(chave: QueryKey, buscar: () => Promise<T>): T {
-  return useSuspenseQuery({ queryKey: chave, queryFn: buscar }).data
+export function useConsulta<T>(
+  chave: QueryKey,
+  buscar: () => Promise<T>,
+  { aCadaSegundos }: { aCadaSegundos?: number } = {},
+): T {
+  return useSuspenseQuery({
+    queryKey: chave,
+    queryFn: buscar,
+    refetchInterval: aCadaSegundos ? aCadaSegundos * 1000 : false,
+  }).data
 }
 
 /** Leitura que não segura a tela: a pessoa continua digitando enquanto a resposta não chega. */

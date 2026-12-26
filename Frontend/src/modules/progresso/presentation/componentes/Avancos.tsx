@@ -1,15 +1,23 @@
-import { Check } from 'lucide-react'
+import { Activity, BookOpen, Check } from 'lucide-react'
 import { cx } from '~/shared/lib/cx'
 import { EstadoVazio, Linhas, Selo } from '~/shared/ui'
-import { ChatsSolidIcon, DocIcon, GroupIcon } from '~/shared/ui/icones'
+import {
+  ChatsSolidIcon,
+  DocIcon,
+  GroupIcon,
+  HeartIcon,
+} from '~/shared/ui/icones'
 import { useHistorico } from '../../application/useProgresso'
 import { TOTAL_DE_PASSOS } from '../../domain/historico'
 import { avancosDaFamilia } from '../../domain/resumo'
 
 const estilo = {
   comunicacao: { icone: ChatsSolidIcon, tom: 'azul', cor: 'bg-[#138f92]' },
-  interacao: { icone: GroupIcon, tom: 'roxo', cor: 'bg-[#8f4cf0]' },
+  social: { icone: GroupIcon, tom: 'roxo', cor: 'bg-[#8f4cf0]' },
   rotina: { icone: DocIcon, tom: 'teal', cor: 'bg-[#138f92]' },
+  atencao: { icone: BookOpen, tom: 'ambar', cor: 'bg-[#c26a00]' },
+  regulacao: { icone: HeartIcon, tom: 'ambar', cor: 'bg-[#c26a00]' },
+  motora: { icone: Activity, tom: 'teal', cor: 'bg-[#138f92]' },
 } as const
 
 /** Cada passo alcançado acende na ordem, mais concreto do que uma porcentagem. */
@@ -57,7 +65,7 @@ function Marcos({
   )
 }
 
-/** Três cartões de "Progresso compartilhado", usados no painel e no detalhe da criança. */
+/** Um cartão por área com meta em "Progresso compartilhado", usados no painel e no detalhe da criança. */
 export function Avancos({
   crianca,
   compacto = false,
@@ -74,13 +82,18 @@ export function Avancos({
       </EstadoVazio>
     )
   const avancos = avancosDaFamilia(historico)
+  const tres = avancos.length > 2
   return (
     <ul
       className={cx(
-        'grid gap-8 sm:grid-cols-3 lg:gap-10',
-        compacto
-          ? 'lg:grid-cols-[238fr_242fr_253fr] lg:gap-7'
-          : 'lg:grid-cols-[242fr_228fr_228fr] lg:gap-11',
+        'grid gap-8',
+        avancos.length === 2 && 'sm:grid-cols-2',
+        tres && 'sm:grid-cols-3',
+        compacto ? 'lg:gap-7' : 'lg:gap-11',
+        tres &&
+          (compacto
+            ? 'lg:grid-cols-[238fr_242fr_253fr]'
+            : 'lg:grid-cols-[242fr_228fr_228fr]'),
       )}
     >
       {avancos.map((a) => {

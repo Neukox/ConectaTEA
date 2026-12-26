@@ -81,13 +81,30 @@ export class SessoesHttp implements RepositorioDeSessoes {
       }),
       this.api.ler<MetaDaApi[]>('/metas', { status: 'EM_ANDAMENTO' }),
     ])
-    const sessoes = todas
-      .filter(({ status }) => status !== 'CANCELADA')
-      .map((sessao) => this.traduzir(sessao, metas))
-    return [
-      ...sessoes.filter((s) => !encerrada(s)),
-      ...sessoes.filter(encerrada).reverse(),
-    ]
+    return this.organizar(todas, metas)
+  }
+
+  /** Um pedido por situação: o limite da API vale para cada um, e a conta sai certa. */
+  async listarDaCrianca(criancaId: string) {
+    const em = (status: SessaoDaApi['status']) =>
+      this.api.ler<SessaoDaApi[]>('/sessoes', {
+        criancaId,
+        status,
+        limite: MAXIMO,
+      })
+    const [agendadas, realizadas, faltas, metas] = await Promise.all([
+      em('AGENDADA'),
+      em('REALIZADA'),
+      em('NAO_COMPARECEU'),
+      this.api.ler<MetaDaApi[]>('/metas', {
+        criancaId,
+        status: 'EM_ANDAMENTO',
+      }),
+    ])
+    const todas = [...agendadas, ...realizadas, ...faltas].sort(
+      (a, b) => inicioDe(a) - inicioDe(b),
+    )
+    return this.organizar(todas, metas)
   }
 
   async listarProximas() {
@@ -154,6 +171,16 @@ export class SessoesHttp implements RepositorioDeSessoes {
     await this.api.alterar('PATCH', `${caminhoDe(id)}/status`, { status })
   }
 
+  private organizar(todas: SessaoDaApi[], metas: MetaDaApi[]) {
+    const sessoes = todas
+      .filter(({ status }) => status !== 'CANCELADA')
+      .map((sessao) => this.traduzir(sessao, metas))
+    return [
+      ...sessoes.filter((s) => !encerrada(s)),
+      ...sessoes.filter(encerrada).reverse(),
+    ]
+  }
+
   private traduzir(sessao: SessaoDaApi, metas: MetaDaApi[]): Sessao {
     const { crianca } = sessao
     const hoje = this.relogio.hoje()
@@ -169,6 +196,7 @@ export class SessoesHttp implements RepositorioDeSessoes {
       prof: autoriaDe(sessao.profissional, this.api),
       tipo: tipoDe[sessao.tipo],
       online: sessao.modalidade === 'ONLINE',
+      local: sessao.local ?? undefined,
       status: situacaoDe(sessao, agora),
       objetivos:
         sessao.status === 'REALIZADA'

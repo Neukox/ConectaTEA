@@ -14,6 +14,8 @@ const telaDe: Record<Perfil, Partial<Record<Assunto, string>>> = {
   },
   responsavel: {
     anotacao: rotas.resp.anotacoes,
+    sessao: rotas.resp.sessoes,
+    meta: rotas.resp.metas,
     missao: rotas.resp.missao,
     passaporte: rotas.resp.passaporte,
   },

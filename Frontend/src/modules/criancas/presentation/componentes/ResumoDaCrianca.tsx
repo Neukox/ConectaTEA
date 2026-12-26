@@ -41,21 +41,21 @@ const resumoDe = (
     rotulo: 'Idade',
     icone: Cake,
     tom: 'azul',
-    largura: 'lg:w-135',
+    largura: 'lg:min-w-135 lg:shrink-0',
   },
   {
     valor: f.genero,
     rotulo: 'Gênero',
     icone: iconeDoGenero[f.genero] ?? UserRound,
     tom: 'azul',
-    largura: 'lg:w-155',
+    largura: 'lg:min-w-155 lg:shrink-0',
   },
   {
     valor: f.serie,
     rotulo: 'Escolaridade',
     icone: BookOpen,
     tom: 'ambar',
-    largura: 'lg:w-169',
+    largura: 'lg:min-w-169',
   },
   {
     valor: f.cidade,
@@ -118,23 +118,26 @@ export function ResumoDaCrianca({
           )}
         </div>
       </div>
-      <ul className='lg:border-line hidden lg:absolute lg:top-29 lg:left-611 lg:flex lg:h-101 lg:flex-nowrap lg:items-end lg:border-l lg:pb-11 lg:pl-20'>
+      <ul className='lg:border-line hidden lg:absolute lg:top-29 lg:right-18 lg:left-611 lg:flex lg:h-101 lg:flex-nowrap lg:items-end lg:border-l lg:pb-11 lg:pl-20'>
         {resumoDe(ficha)
           .filter((r) => r.valor)
           .map((r) => (
             <li
               key={r.rotulo}
-              className={cx('flex min-w-150 lg:min-w-0', r.largura)}
+              className={cx(
+                'flex min-w-150 lg:min-w-0 lg:pr-16 lg:last:pr-0',
+                r.largura,
+              )}
             >
               <Selo
                 tom={r.tom}
                 icone={r.icone}
-                className='mt-1 size-43'
+                className='mt-1 size-43 shrink-0'
                 strokeWidth={2}
               />
-              <div className='ml-12 flex flex-col'>
+              <div className='ml-12 flex min-w-0 flex-col'>
                 <span className='fs-14.5 order-2 leading-21'>{r.rotulo}</span>
-                <span className='fs-15.75 text-navy leading-23 font-semibold whitespace-nowrap'>
+                <span className='fs-15.75 text-navy pt-1 pb-2 leading-20 font-semibold'>
                   {r.valor}
                 </span>
               </div>

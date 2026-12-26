@@ -5,6 +5,7 @@ import { MetasHttp } from './MetasHttp'
 
 const pausada = {
   id: '5',
+  autor: { nome: 'Lia Prado', profissao: null, fotoUrl: null },
   titulo: 'Pedir ajuda',
   descricao: null,
   categoria: 'COMUNICACAO',
@@ -20,6 +21,7 @@ describe('MetasHttp', () => {
     const api = {
       ler: vi.fn(async () => [pausada]),
       alterar: vi.fn(async () => undefined),
+      enderecoDe: (caminho: string) => caminho,
     }
     const metas = new MetasHttp(api as unknown as ClienteHttp, {
       hoje: () => '2026-12-25',
@@ -38,6 +40,36 @@ describe('MetasHttp', () => {
       ['POST', '/metas/5/progresso', { progresso: 100 }],
       ['POST', '/metas/5/conclusao', {}],
     ])
+  })
+
+  it('conta o caminho da meta com o que mudou em cada passo', async () => {
+    const api = {
+      ler: vi.fn(async () => [
+        {
+          tipo: 'PAUSA',
+          data: '2026-12-24T15:00:00Z',
+          progressoAnterior: null,
+          progressoAtual: null,
+          texto: 'Férias',
+        },
+        {
+          tipo: 'PROGRESSO',
+          data: '2026-12-10T15:00:00Z',
+          progressoAnterior: 0,
+          progressoAtual: 40,
+          texto: null,
+        },
+      ]),
+    }
+    const metas = new MetasHttp(api as unknown as ClienteHttp, {
+      hoje: () => '2026-12-25',
+    })
+
+    expect(await metas.listarPassos('5')).toMatchObject([
+      { tipo: 'pausa', dia: 'Ontem', nota: 'Férias' },
+      { tipo: 'progresso', dia: '10/12', de: 0, ate: 40 },
+    ])
+    expect(api.ler).toHaveBeenCalledWith('/metas/5/historico')
   })
 
   it('envia o conteúdo editado sem mexer no progresso', async () => {

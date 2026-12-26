@@ -1,4 +1,10 @@
-import { fichaDe, rotas } from '~/shared/config/rotas'
+import {
+  anotacoesDe,
+  fichaDe,
+  metasDe,
+  rotas,
+  sessaoDe,
+} from '~/shared/config/rotas'
 import type { Perfil } from '~/shared/domain/perfil'
 import type { Achado } from '../../domain/achado'
 
@@ -7,12 +13,10 @@ export function destinoDe(
   { id, tipo, titulo, crianca }: Achado,
   perfil: Perfil,
 ) {
-  const daEquipe = perfil === 'profissional'
-  if (tipo === 'anotacao')
-    return daEquipe ? rotas.prof.anotacoes : rotas.resp.anotacoes
-  if (daEquipe && tipo === 'sessao') return `${rotas.prof.sessoes}?sessao=${id}`
-  if (daEquipe && tipo === 'meta') return rotas.prof.metas
-  if (daEquipe && tipo === 'profissional')
+  if (tipo === 'anotacao') return anotacoesDe[perfil]
+  if (tipo === 'sessao') return sessaoDe(perfil, id)
+  if (tipo === 'meta') return metasDe[perfil]
+  if (perfil === 'profissional' && tipo === 'profissional')
     return `${rotas.prof.rede}?busca=${encodeURIComponent(titulo)}`
   return fichaDe(perfil, crianca!)
 }

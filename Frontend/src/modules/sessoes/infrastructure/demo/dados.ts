@@ -26,6 +26,12 @@ const pessoas = {
   },
 }
 
+const tipoDe = {
+  camila: 'individual',
+  rafael: 'ocupacional',
+  juliana: 'fonoaudiologia',
+} as const
+
 /** O que toda sessão da demonstração tem igual. */
 export const padrao = {
   duracao: DURACAO_EM_MINUTOS,
@@ -163,6 +169,37 @@ export const sessoesIniciais: Sessao[] = [
     status: 'Agendada',
   },
 ]
+
+/** As outras do Lucas. Só a família vê a lista completa de uma criança. */
+export const outrasDoLucas: Sessao[] = (
+  [
+    ['16/05/2025', 'Amanhã', '14:00', '15:00', 'juliana', 'Agendada'],
+    ['19/05/2025', 'Segunda', '16:00', '17:00', 'rafael', 'Agendada'],
+    ['12/05/2025', 'Segunda', '15:00', '15:50', 'juliana', 'Concluída'],
+    ['08/05/2025', 'Quinta', '10:00', '10:50', 'camila', 'Concluída'],
+    ['06/05/2025', 'Terça', '14:00', '14:50', 'rafael', 'Concluída'],
+    ['05/05/2025', 'Segunda', '15:00', '15:50', 'juliana', 'Faltou'],
+    ['30/04/2025', 'Quarta', '10:00', '10:50', 'camila', 'Concluída'],
+    ['28/04/2025', 'Segunda', '15:00', '15:50', 'juliana', 'Concluída'],
+    ['15/05/2025', 'Hoje', '15:00', '15:50', 'juliana', 'Agendada'],
+  ] as const
+).map(([data, dia, hora, fim, prof, status], i) => ({
+  ...padrao,
+  id: `lucas-${i + 1}`,
+  criancaId: 'lucas-silva',
+  crianca: 'Lucas Silva',
+  anos: 8,
+  foto: lucasDash,
+  retrato: lucasSessao,
+  data,
+  dia,
+  hora,
+  fim,
+  duracao: fim.endsWith(':00') ? 60 : DURACAO_EM_MINUTOS,
+  prof: pessoas[prof],
+  tipo: tipoDe[prof],
+  status,
+}))
 
 export const proximasSessoes: ProximaSessao[] = [
   {

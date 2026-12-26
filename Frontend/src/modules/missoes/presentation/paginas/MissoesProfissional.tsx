@@ -9,6 +9,7 @@ import {
 import { AppShell } from '~/shared/layout/AppShell'
 import { CapiDoMenu } from '~/shared/layout/CapiMenu'
 import { CabecalhoPagina, TituloCartao } from '~/shared/layout/Pagina'
+import { contar } from '~/shared/lib/texto'
 import { cx } from '~/shared/lib/cx'
 import { useDestaque } from '~/shared/lib/destaque'
 import {
@@ -28,6 +29,7 @@ import {
 import { lerMissao } from '../../domain/leituras'
 import { contarRespostas, respostas, type Missao } from '../../domain/missao'
 import { estiloDaResposta, ordem } from '../componentes/estilos'
+import { ListaDeRecados } from '../componentes/ListaDeRecados'
 import { NovaMissao } from '../componentes/NovaMissao'
 import { Trilha } from '../componentes/Trilha'
 
@@ -125,6 +127,18 @@ function MissoesDaCrianca({ crianca }: { crianca: CriancaEmFoco }) {
                       rotulo={`${a.titulo}: registros em que conseguiu`}
                       className='mt-7 h-8'
                     />
+                    {a.recados.length > 0 && (
+                      <details className='mt-6'>
+                        <summary className='fs-15 text-primary-strong flex min-h-44 cursor-pointer items-center rounded-md font-medium hover:underline'>
+                          {contar(
+                            a.recados.length,
+                            'recado da família',
+                            'recados da família',
+                          )}
+                        </summary>
+                        <ListaDeRecados recados={a.recados} />
+                      </details>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -226,24 +240,29 @@ function MissaoAtiva({
           .map((f) => f.texto)
           .join(' ')}
       </p>
-      <div className='rd-15 mt-14 flex items-start gap-12 bg-[#f6f1ff] px-15 py-12'>
-        <MessageCircleHeart
-          aria-hidden='true'
-          className='text-purple-strong mt-1 size-22 shrink-0'
-        />
-        <p className='fs-15.5 text-ink min-w-0 leading-21 break-words'>
-          {missao.recado ? (
-            <>
-              <strong className='text-navy font-semibold'>
-                {missao.quemEscreveu ?? 'Recado da família'}:
-              </strong>{' '}
-              {missao.recado}
-            </>
-          ) : (
-            'Se a família deixar um recado, ele aparece aqui.'
-          )}
+      {missao.recados.length ? (
+        <>
+          <h3 className='fs-16.5 mt-18 flex items-center gap-10 leading-22'>
+            <MessageCircleHeart
+              aria-hidden='true'
+              className='text-purple-strong size-22'
+            />
+            Recados da família
+          </h3>
+          <ListaDeRecados
+            recados={missao.recados}
+            className='mt-10'
+          />
+        </>
+      ) : (
+        <p className='rd-15 fs-15.5 text-ink mt-14 flex items-center gap-12 bg-[#f6f1ff] px-15 py-12 leading-21'>
+          <MessageCircleHeart
+            aria-hidden='true'
+            className='text-purple-strong size-22 shrink-0'
+          />
+          Se a família deixar um recado, ele aparece aqui.
         </p>
-      </div>
+      )}
     </Cartao>
   )
 }

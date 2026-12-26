@@ -80,6 +80,7 @@ export class PainelHttp implements ServicoDoPainel {
     const { dia, hora } = diaEHora(sessao.inicio)
     const { nome, area } = autoriaDe(sessao.profissional, this.api)
     return {
+      id: sessao.id,
       data: dia,
       titulo: nomeDoTipo[sessao.tipo],
       horario: `${hora} – ${somarMinutos(hora, sessao.duracao)}`,

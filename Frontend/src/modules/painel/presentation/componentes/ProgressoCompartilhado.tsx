@@ -1,6 +1,6 @@
 import type { CriancaEmFoco } from '~/modules/foco'
 import { Avancos, ExplicarProgresso } from '~/modules/progresso'
-import { fichaDe } from '~/shared/config/rotas'
+import { rotas } from '~/shared/config/rotas'
 import { cx } from '~/shared/lib/cx'
 import { Cartao, LinkSeta } from '~/shared/ui'
 import { TargetIcon } from '~/shared/ui/icones'
@@ -17,7 +17,7 @@ export function ProgressoCompartilhado({
     <Cartao
       data-treino='progresso'
       className={cx(
-        'atraso-1 animate-surgir px-15 pt-11 pb-11 lg:h-222',
+        'atraso-1 animate-surgir px-15 pt-11 pb-11 lg:min-h-222',
         className,
       )}
     >
@@ -35,7 +35,7 @@ export function ProgressoCompartilhado({
               className='max-lg:hidden'
             />
             <LinkSeta
-              to={fichaDe('responsavel', crianca.id)}
+              to={rotas.resp.progresso}
               contexto='os avanços'
               className='fs-15.5 mr-12'
             >

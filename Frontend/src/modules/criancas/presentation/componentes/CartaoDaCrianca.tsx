@@ -70,7 +70,7 @@ export function CartaoDaCrianca({
     <Cartao
       aria-label={crianca.nome}
       className={cx(
-        'eleva relative flex items-center gap-8 p-12 lg:grid lg:h-143 lg:grid-cols-[22.1875rem_16.9375rem_14.25rem_20.3125rem_1fr] lg:gap-0 lg:p-0 lg:pr-18 lg:pl-19',
+        'eleva relative flex items-center gap-8 p-12 lg:grid lg:h-143 lg:grid-cols-[21.5rem_14.75rem_12.75rem_minmax(0,1fr)_auto] lg:gap-0 lg:p-0 lg:pr-18 lg:pl-19',
         nova && 'animate-novo',
       )}
     >
@@ -106,7 +106,7 @@ export function CartaoDaCrianca({
         </div>
       </div>
       <div
-        className={cx('hidden w-full gap-16 lg:flex lg:h-94 lg:pl-25', divisor)}
+        className={cx('hidden w-full gap-16 lg:flex lg:h-94 lg:pl-20', divisor)}
       >
         <PersonIcon className='text-primary mt-2 size-23 shrink-0' />
         <div>
@@ -120,7 +120,7 @@ export function CartaoDaCrianca({
           </ul>
         </div>
       </div>
-      <div className={cx('hidden w-full lg:block lg:h-94 lg:pl-30', divisor)}>
+      <div className={cx('hidden w-full lg:block lg:h-94 lg:pl-22', divisor)}>
         <h3 className='fs-15.75 flex items-center gap-14 font-semibold lg:-mt-6'>
           <Selo
             tom='teal'
@@ -136,7 +136,12 @@ export function CartaoDaCrianca({
           de {contar(crianca.total, 'meta', 'metas')} no total
         </p>
       </div>
-      <div className={cx('hidden w-full lg:block lg:h-94 lg:pl-34', divisor)}>
+      <div
+        className={cx(
+          'hidden w-full lg:block lg:h-94 lg:pr-16 lg:pl-26',
+          divisor,
+        )}
+      >
         <h3 className='fs-15.75 flex items-center gap-15 font-semibold lg:-mt-6'>
           <Selo
             tom='roxo'
@@ -146,11 +151,11 @@ export function CartaoDaCrianca({
           Próxima sessão
         </h3>
         <p className='fs-16 mt-1 flex gap-7 font-medium tracking-[-0.025em] text-[#0a5cf0]'>
-          <span className='flex h-39 items-center rounded-full bg-[#e6f2ff] px-13 whitespace-nowrap'>
+          <span className='flex h-39 items-center rounded-full bg-[#e6f2ff] px-12 whitespace-nowrap'>
             {proxima ? diaPorExtenso(proxima.dia) : SEM_DATA}
           </span>
           {proxima && (
-            <span className='flex h-39 items-center gap-10 rounded-full bg-[#e6f2ff] px-13'>
+            <span className='flex h-39 shrink-0 items-center gap-8 rounded-full bg-[#e6f2ff] px-12'>
               <Clock
                 aria-hidden='true'
                 className='size-18'
@@ -167,7 +172,8 @@ export function CartaoDaCrianca({
         to={fichaDe('profissional', crianca.id)}
         aria-label={`Ver perfil de ${crianca.nome}`}
         variante='neutro'
-        className='fs-16.5 rd-16 group text-primary h-44 w-44 shrink-0 gap-18 after:absolute after:inset-0 max-lg:rounded-full lg:ml-auto lg:h-55 lg:w-141'
+        cobreCartao
+        className='fs-16.5 rd-16 group text-primary h-44 w-44 shrink-0 gap-18 max-lg:rounded-full lg:ml-auto lg:h-55 lg:w-141'
       >
         <span className='max-lg:hidden'>Ver perfil</span>
         <ChevronRight

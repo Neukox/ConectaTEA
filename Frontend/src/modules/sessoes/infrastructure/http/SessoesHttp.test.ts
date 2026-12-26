@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ClienteHttp } from '~/shared/infrastructure/ClienteHttp'
 import { emInstante } from '~/shared/lib/datas'
+import { resumir } from '../../domain/sessao'
 import { SessoesHttp } from './SessoesHttp'
 
 const relogio = { hoje: () => '2026-12-25' }
@@ -48,6 +49,34 @@ describe('SessoesHttp', () => {
     vi.setSystemTime(emInstante('2026-12-25', '10:20'))
   })
   afterEach(() => vi.useRealTimers())
+
+  it('a família recebe todas as da criança, desde a primeira', async () => {
+    const { api, sessoes } = montar({ '/metas': [] })
+    const porStatus: Record<string, unknown[]> = {
+      AGENDADA: [sessao('3', '11:00')],
+      REALIZADA: [
+        sessao('1', '08:00', {
+          status: 'REALIZADA',
+          inicio: emInstante('2025-01-10', '08:00'),
+        }),
+      ],
+      NAO_COMPARECEU: [sessao('2', '09:00', { status: 'NAO_COMPARECEU' })],
+    }
+    api.ler.mockImplementation((async (
+      caminho: string,
+      filtros: { status: string },
+    ) => (caminho === '/metas' ? [] : porStatus[filtros.status])) as never)
+
+    const lista = await sessoes.listarDaCrianca('7')
+
+    expect(lista.map(({ id }) => id)).toEqual(['3', '2', '1'])
+    expect(resumir(lista)).toMatchObject({
+      realizadas: 1,
+      faltas: 1,
+      marcadas: 1,
+      seguinte: { id: '3' },
+    })
+  })
 
   it('diz a situação pelo relógio e deixa as encerradas por último', async () => {
     const { sessoes } = montar({

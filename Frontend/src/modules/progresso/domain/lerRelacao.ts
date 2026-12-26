@@ -4,13 +4,16 @@ import {
   pontos,
   type Leitura,
 } from '~/modules/interpretador/domain'
+import { contar } from '~/shared/lib/texto'
 import { comparar, type Historico } from './historico'
-import { deslocar, SEM_COMPARACAO } from './leituras'
+import { deslocar, O_MESMO_PERIODO, SEM_COMPARACAO } from './leituras'
+import { lerRelacaoDoMes } from './lerMesAtual'
 
-const emAnotacoes = (n: number) => `${n} ${n === 1 ? 'anotação' : 'anotações'}`
+const emAnotacoes = (n: number) => contar(n, 'anotação', 'anotações')
 
 /** Leituras de "Sessões, anotações e progresso". */
 export function lerRelacao(historico: Historico): Leitura[] {
+  if (historico.passo === 'dia') return lerRelacaoDoMes(historico)
   const comparacao = comparar(historico)
   return comparacao
     ? deslocar(lerComparacao(comparacao.historico), comparacao.inicio)
@@ -21,7 +24,7 @@ function lerComparacao({
   sessoes,
   anotacoes,
   geral: progresso,
-  meses,
+  datas: meses,
 }: Historico<number>): Leitura[] {
   const fim = meses.length - 1
   const inicio = mesPorExtenso(meses[0]!)
@@ -60,11 +63,7 @@ function lerComparacao({
               },
             ]
           : []),
-        {
-          texto:
-            'O gráfico mostra o que aconteceu no mesmo mês. Ele não prova que uma coisa causou a outra.',
-          foco: {},
-        },
+        O_MESMO_PERIODO,
       ],
     },
     {

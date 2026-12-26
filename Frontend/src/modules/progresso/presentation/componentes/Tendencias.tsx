@@ -3,7 +3,7 @@ import { TituloCartao } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
 import { Cartao, EstadoVazio, Linhas, Selo, type Icone } from '~/shared/ui'
 import { BarsIcon } from '~/shared/ui/icones'
-import type { Historico } from '../../domain/historico'
+import type { HistoricoMensal } from '../../domain/historico'
 import { avancoDe, recortar } from '../../domain/historico'
 
 /** Na ordem das cores do gráfico. */
@@ -41,16 +41,26 @@ const faixas: Array<{ de: number; texto: string[]; icone: Icone }> = [
   { de: -100, texto: ['Vale rever', 'com a equipe'], icone: ChevronDown },
 ]
 
+const PRIMEIRO_MES = { texto: ['Primeiro mês', 'de medição'], icone: Minus }
+
 /** Comparação dos últimos três meses. */
 export function Tendencias({
   className,
   historicoCompleto,
 }: {
   className?: string
-  historicoCompleto: Historico
+  historicoCompleto: HistoricoMensal
 }) {
   const maiores = recortar(historicoCompleto, 3)
-    .habilidades.map((h) => ({ nome: h.nome, avanco: avancoDe(h) }))
+    .habilidades.map((h) => ({
+      nome: h.nome,
+      avanco: avancoDe(h),
+      // Com um mês só não há tendência: a primeira medição aparece como ponto de partida.
+      partida:
+        h.valores.filter((v) => v !== null).length < 2
+          ? h.valores.at(-1)
+          : null,
+    }))
     .sort((a, b) => b.avanco - a.avanco)
     .slice(0, cores.length)
   return (
@@ -74,9 +84,12 @@ export function Tendencias({
         titulo='Tendência dos últimos 3 meses'
       />
       <ul className='mt-10 grid grid-cols-2 gap-12 lg:-mr-5 lg:grid-cols-4'>
-        {maiores.map(({ nome, avanco }, i) => {
+        {maiores.map(({ nome, avanco, partida }, i) => {
           const t = cores[i]!
-          const faixa = faixas.find(({ de }) => avanco >= de)!
+          const faixa =
+            partida == null
+              ? faixas.find(({ de }) => avanco >= de)!
+              : PRIMEIRO_MES
           return (
             <li
               key={nome}
@@ -101,8 +114,15 @@ export function Tendencias({
                   />
                 </span>
                 <span>
-                  {avanco > 0 && '+'}
-                  {avanco} <span className='fs-13.5 font-semibold'>pontos</span>
+                  {partida == null ? (
+                    <>
+                      {avanco > 0 && '+'}
+                      {avanco}{' '}
+                      <span className='fs-13.5 font-semibold'>pontos</span>
+                    </>
+                  ) : (
+                    `${partida}%`
+                  )}
                 </span>
               </p>
               <h3 className='fs-14.75 text-ink mt-4 leading-21 font-medium whitespace-nowrap'>

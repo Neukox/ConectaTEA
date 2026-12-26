@@ -1,8 +1,9 @@
-import type { Historico } from '../../domain/historico'
+import type { HistoricoMensal, MesAtual } from '../../domain/historico'
 import type { ResumoDoProgresso } from '../../domain/resumo'
 
-export const historicoDoLucas: Historico = {
-  meses: [
+export const historicoDoLucas: HistoricoMensal = {
+  passo: 'mes',
+  datas: [
     'Dez 2024',
     'Jan 2025',
     'Fev 2025',
@@ -36,6 +37,27 @@ export const historicoDoLucas: Historico = {
   sessoes: [6, 8, 10, 7, 8, 11],
   anotacoes: [7, 10, 13, 9, 10, 15],
   geral: [18, 27, 37, 53, 71, 89],
+}
+
+const valoresDeMaio = [
+  [71, 71, 71, 71, 76, 76, 76, 82, 82, 82, 82, 82, 86, 86, 90],
+  [52, 52, 52, 52, 52, 57, 57, 57, 57, 57, 57, 63, 63, 63, 68],
+  [43, 43, 43, 43, 43, 43, 45, 45, 45, 45, 45, 45, 45, 47, 47],
+  [21, 21, 21, 21, 21, 21, 21, 21, 25, 25, 25, 25, 25, 25, 29],
+]
+
+/** De 1 a 15 de maio, a partir do ponto em que abril terminou. */
+export const mesDoLucas: MesAtual = {
+  passo: 'dia',
+  avancos: valoresDeMaio.map((v) => v.map((n, i) => n - (v[i - 1] ?? n))),
+  datas: Array.from({ length: 15 }, (_, i) => `${i + 1} mai`),
+  habilidades: valoresDeMaio.map((valores, i) => ({
+    ...historicoDoLucas.habilidades[i]!,
+    valores,
+  })),
+  sessoes: [0, 1, 0, 0, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 2],
+  anotacoes: [0, 1, 0, 0, 2, 1, 1, 2, 1, 0, 0, 2, 1, 1, 3],
+  geral: [71, 71, 71, 71, 74, 76, 77, 79, 80, 80, 80, 83, 85, 86, 89],
 }
 
 export const resumoDoLucas: ResumoDoProgresso = {

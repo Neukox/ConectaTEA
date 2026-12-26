@@ -16,10 +16,18 @@ const NOMES_DOS_MESES: Record<string, string> = {
 /** `Mai 2025` vira `maio`. */
 export const mesPorExtenso = (mes: string) =>
   NOMES_DOS_MESES[mes.slice(0, 3)] ?? mes
+/** `15 mai` vira `15 de maio`. */
+export function dataPorExtenso(data: string) {
+  const [dia = '', mes = ''] = data.split(' ')
+  return `${Number(dia)} de ${mesPorExtenso(maiuscula(mes))}`
+}
 export const maiuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
-/** Diferença entre duas medições, sem o sinal. */
-export const pontos = (n: number) =>
-  `${Math.abs(n)} ${Math.abs(n) === 1 ? 'ponto' : 'pontos'}`
+/** Diferença entre duas medições, sem o sinal e com até uma casa decimal. */
+export function pontos(n: number) {
+  const valor = Math.abs(Math.round(n * 10) / 10)
+  const texto = valor.toLocaleString('pt-BR')
+  return `${texto} ${valor > 0 && valor < 2 ? 'ponto' : 'pontos'}`
+}
 /** Junta itens como em uma frase: "a, b e c". */
 export const listar = (itens: string[]) =>
   itens.length < 2

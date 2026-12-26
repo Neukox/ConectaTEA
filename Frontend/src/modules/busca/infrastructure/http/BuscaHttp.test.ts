@@ -64,6 +64,7 @@ describe('BuscaHttp', () => {
     expect(achados).toMatchObject([
       { tipo: 'profissional', titulo: 'Davi Bruno', crianca: '7' },
       { tipo: 'sessao' },
+      { tipo: 'meta' },
     ])
     expect(ler).not.toHaveBeenCalledWith('/profissionais', expect.anything())
   })

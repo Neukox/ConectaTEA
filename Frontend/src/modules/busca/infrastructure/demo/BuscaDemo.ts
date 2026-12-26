@@ -6,9 +6,9 @@ import type {
   RepositorioDeCriancas,
   RepositorioDeCriancasDaFamilia,
 } from '~/modules/criancas'
-import type { RepositorioDeMetas } from '~/modules/metas'
+import type { Meta, RepositorioDeMetas } from '~/modules/metas'
 import type { DiretorioDeProfissionais } from '~/modules/profissionais'
-import type { RepositorioDeSessoes } from '~/modules/sessoes'
+import type { RepositorioDeSessoes, Sessao } from '~/modules/sessoes'
 import type { Perfil } from '~/shared/domain/perfil'
 import { contem } from '~/shared/lib/texto'
 import type { Achado } from '../../domain/achado'
@@ -26,6 +26,22 @@ export interface FontesDaBusca {
 
 /** As fichas da demonstração são todas do Lucas. */
 const LUCAS = 'lucas-silva'
+
+const sessaoAchada = (sessao: Sessao): Achado => ({
+  id: sessao.id,
+  tipo: 'sessao',
+  titulo: `Sessão com ${sessao.crianca}`,
+  detalhe: `${sessao.data} às ${sessao.hora} · ${sessao.prof.nome}`,
+  crianca: sessao.criancaId,
+})
+
+const metaAchada = ({ id, titulo, valor }: Meta): Achado => ({
+  id,
+  tipo: 'meta',
+  titulo,
+  detalhe: `Lucas Silva · ${valor}% concluído`,
+  crianca: LUCAS,
+})
 
 /** Procura no que os outros módulos da demonstração mostram. */
 export class BuscaDemo implements ServicoDeBusca {
@@ -66,13 +82,7 @@ export class BuscaDemo implements ServicoDeBusca {
         titulo: nome,
         detalhe: profissao,
       })),
-      ...sessoes.map(({ id, crianca, criancaId, data, hora, prof }) => ({
-        id,
-        tipo: 'sessao' as const,
-        titulo: `Sessão com ${crianca}`,
-        detalhe: `${data} às ${hora} · ${prof.nome}`,
-        crianca: criancaId,
-      })),
+      ...sessoes.map(sessaoAchada),
       ...anotacoes.map(({ id, titulo, autor }) => ({
         id,
         tipo: 'anotacao' as const,
@@ -80,21 +90,17 @@ export class BuscaDemo implements ServicoDeBusca {
         detalhe: `Lucas Silva · ${autor}`,
         crianca: LUCAS,
       })),
-      ...metas.map(({ id, titulo, valor }) => ({
-        id,
-        tipo: 'meta' as const,
-        titulo,
-        detalhe: `Lucas Silva · ${valor}% concluído`,
-        crianca: LUCAS,
-      })),
+      ...metas.map(metaAchada),
     ]
   }
 
   private async daFamilia(): Promise<Achado[]> {
     const { fontes } = this
-    const [criancas, anotacoes] = await Promise.all([
+    const [criancas, sessoes, anotacoes, metas] = await Promise.all([
       fontes.criancasDaFamilia.listar(),
+      fontes.sessoes.listarDaCrianca(LUCAS),
       fontes.compartilhadas.listarCompartilhadas(LUCAS),
+      fontes.metas.listar(LUCAS),
     ])
     return [
       ...criancas.map(({ id, nome, status }) => ({
@@ -113,6 +119,7 @@ export class BuscaDemo implements ServicoDeBusca {
           crianca: id,
         })),
       ),
+      ...sessoes.map(sessaoAchada),
       ...anotacoes.map(({ id, titulo, autor }) => ({
         id,
         tipo: 'anotacao' as const,
@@ -120,6 +127,7 @@ export class BuscaDemo implements ServicoDeBusca {
         detalhe: `Lucas Silva · ${autor}`,
         crianca: LUCAS,
       })),
+      ...metas.map(metaAchada),
     ]
   }
 }

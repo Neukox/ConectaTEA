@@ -1,4 +1,8 @@
-import { useComando, useConsulta } from '~/shared/application/consultas'
+import {
+  useComando,
+  useConsulta,
+  useConsultaSolta,
+} from '~/shared/application/consultas'
 import { criarPorta, usePorta } from '~/shared/application/portas'
 import type { ConteudoDaMeta, Meta, NovaMeta, Situacao } from '../domain/meta'
 import type { RepositorioDeMetas } from '../domain/RepositorioDeMetas'
@@ -18,6 +22,15 @@ export function usePrazos(crianca: string) {
   const repositorio = usePorta(portaDeMetas)
   return useConsulta([...CHAVE, 'prazos', crianca], () =>
     repositorio.listarPrazos(crianca),
+  )
+}
+
+export function usePassosDaMeta(id: string) {
+  const repositorio = usePorta(portaDeMetas)
+  return useConsultaSolta(
+    [...CHAVE, 'passos', id],
+    () => repositorio.listarPassos(id),
+    true,
   )
 }
 

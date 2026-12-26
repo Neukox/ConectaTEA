@@ -1,5 +1,6 @@
 import { CalendarDays } from 'lucide-react'
-import { rotas } from '~/shared/config/rotas'
+import { metasDe } from '~/shared/config/rotas'
+import type { Perfil } from '~/shared/domain/perfil'
 import { TituloCartao } from '~/shared/layout/Pagina'
 import { cx } from '~/shared/lib/cx'
 import { Cartao, EstadoVazio, LinkSeta, Selo } from '~/shared/ui'
@@ -7,9 +8,11 @@ import { usePrazos } from '../../application/useMetas'
 import { temasDeMeta } from './temasDeMeta'
 
 export function ProximosPrazos({
+  perfil,
   crianca,
   className,
 }: {
+  perfil: Perfil
   crianca: string
   className?: string
 }) {
@@ -34,7 +37,7 @@ export function ProximosPrazos({
         titulo='Próximos prazos'
         acao={
           <LinkSeta
-            to={rotas.prof.metas}
+            to={metasDe[perfil]}
             contexto='os prazos'
             className='fs-15.25'
           >

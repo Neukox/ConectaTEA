@@ -11,4 +11,13 @@ export const rotasDeProgresso: RotasDoModulo = {
       ),
     },
   ],
+  responsavel: [
+    {
+      path: rotas.resp.progresso,
+      Component: tela(
+        'ProgressoResponsavel',
+        () => import('./presentation/paginas/ProgressoResponsavel'),
+      ),
+    },
+  ],
 }

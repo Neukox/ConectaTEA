@@ -1,6 +1,11 @@
 import type { Perfil } from '~/shared/domain/perfil'
 import type { Circulo, ConviteCriado, NovoConvite } from './circulo'
-import type { Aceite, Convite, ResultadoDoVinculo } from './convite'
+import type {
+  Aceite,
+  Convite,
+  PedidoFeito,
+  ResultadoDoVinculo,
+} from './convite'
 
 /** Entrada no círculo de uma criança com o código do convite. */
 export interface ServicoDeVinculos {
@@ -8,6 +13,8 @@ export interface ServicoDeVinculos {
   readonly codigoDeExemplo: string
   conferir(codigo: string): Promise<Convite>
   aceitar(aceite: Aceite): Promise<ResultadoDoVinculo>
+  /** Do mais novo ao mais antigo. */
+  listarPedidosFeitos(): Promise<PedidoFeito[]>
 }
 
 /** Gestão do círculo de cuidado de uma criança. */

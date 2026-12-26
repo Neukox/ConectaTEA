@@ -22,10 +22,14 @@ import {
   modelos,
   semana,
 } from '~/modules/missoes/infrastructure/demo/dados'
-import { recortar, type Periodo } from '~/modules/progresso/domain/historico'
+import { PERIODOS, recortar } from '~/modules/progresso/domain/historico'
+import { explicarPeriodo } from '~/modules/progresso/domain/leituras'
 import { lerEvolucao } from '~/modules/progresso/domain/lerEvolucao'
 import { lerRelacao } from '~/modules/progresso/domain/lerRelacao'
-import { historicoDoLucas } from '~/modules/progresso/infrastructure/demo/dados'
+import {
+  historicoDoLucas,
+  mesDoLucas,
+} from '~/modules/progresso/infrastructure/demo/dados'
 import {
   apresentacaoDaSimulacao,
   despedida,
@@ -52,8 +56,9 @@ function frasesDaDemonstracao() {
     ...modelos.map((m) => ({ ...missaoInicial, ...m, dias: semana() })),
   ]
   const leituras: Leitura[] = []
-  for (const periodo of [3, 6] as Periodo[]) {
-    const historico = recortar(historicoDoLucas, periodo)
+  for (const periodo of PERIODOS) {
+    const historico =
+      periodo === 'mes' ? mesDoLucas : recortar(historicoDoLucas, periodo)
     for (const missao of missoes.flatMap(noDia))
       leituras.push(
         ...lerEvolucao(
@@ -69,7 +74,7 @@ function frasesDaDemonstracao() {
           lerMissao(missao, 'responsavel'),
         ),
       )
-    leituras.push(...lerRelacao(historico))
+    leituras.push(...lerRelacao(historico), explicarPeriodo(periodo))
   }
   const ler = (lista: Array<Pick<Meta, 'status'>>) =>
     lerMetas(contarMetas(lista, metasDeOutrasCriancas))

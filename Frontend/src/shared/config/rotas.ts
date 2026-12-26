@@ -35,7 +35,10 @@ export const rotas = {
     dashboard: '/responsavel',
     criancas: '/responsavel/criancas',
     crianca: '/responsavel/criancas/lucas-silva',
+    metas: '/responsavel/metas',
     missao: '/responsavel/missao',
+    progresso: '/responsavel/progresso',
+    sessoes: '/responsavel/sessoes',
     passaporte: '/responsavel/passaporte',
     vincular: '/responsavel/vincular',
     anotacoes: '/responsavel/anotacoes',
@@ -54,6 +57,21 @@ export const vinculoDe: Record<Perfil, string> = {
   profissional: rotas.prof.vincular,
   responsavel: rotas.resp.vincular,
 }
+
+/** As mesmas telas, na área de quem está vendo. */
+export const metasDe: Record<Perfil, string> = {
+  profissional: rotas.prof.metas,
+  responsavel: rotas.resp.metas,
+}
+
+export const anotacoesDe: Record<Perfil, string> = {
+  profissional: rotas.prof.anotacoes,
+  responsavel: rotas.resp.anotacoes,
+}
+
+/** Abre a agenda já nesta sessão. */
+export const sessaoDe = (perfil: Perfil, sessao: string) =>
+  `${perfil === 'profissional' ? rotas.prof.sessoes : rotas.resp.sessoes}?sessao=${sessao}`
 
 export const buscaDe: Record<Perfil, string> = {
   profissional: rotas.prof.busca,

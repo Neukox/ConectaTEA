@@ -14,9 +14,23 @@ export interface Meta {
   prazo: string
   /** Percentual concluído, de 0 a 100. */
   valor: number
+  /** Quem criou e acompanha a meta. */
+  autor?: { nome: string; area: string; foto: string }
   /** Só quem criou a meta pode mudá-la. */
   podeEditar: boolean
   motivoDaPausa?: string
+}
+
+/** Um passo na história da meta: um avanço ou uma mudança de situação. */
+export interface PassoDaMeta {
+  tipo: 'progresso' | 'pausa' | 'retomada' | 'conclusao' | 'reabertura'
+  dia: string
+  hora: string
+  /** Percentual antes e depois, quando o passo é um avanço. */
+  de?: number
+  ate?: number
+  /** O que quem registrou escreveu. */
+  nota?: string
 }
 
 /** Onde a meta deve chegar. O motivo acompanha uma pausa. */
